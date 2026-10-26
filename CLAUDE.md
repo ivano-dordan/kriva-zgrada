@@ -16,7 +16,8 @@ An unofficial, better-designed schedule app for FERIT that shows each student **
 
 - Platform: Android/iOS only (Flutter web is not a goal – CORS would block reading FERIT's site).
 - UI language: Croatian.
-- **v1 has no AAI@EduHr login.** The student picks study program → year → their groups, and the choice is saved on the phone. Login may come later, only with FERIT's permission.
+- **No login.** The student picks study program → year → their groups once, and the choice is saved on the phone. There are no accounts and no guest mode. (AAI@EduHr login is out of scope; it would only be considered with FERIT's permission.)
+- The app must clearly say it's unofficial: "Neslužbena aplikacija, nije povezana s FERIT-om."
 
 ## Data source
 The schedule is public HTML on FERIT's site:
@@ -61,7 +62,8 @@ Phone frame 390×844. Font: **Inter** (400/500/600/700).
 | text | `#0F1B33` | body text |
 | textMuted | `#52607A` | secondary text |
 | border | `#CBD4E4` / `#DDE3EE` | outlines, timeline lines |
-| danger | `#B3261E` | "Odjava" (logout) |
+| onNavyMuted | `#C9D6F2` | secondary text on navy (step counter, disclaimer) |
+| weekHighlight | `#DCE6FD` | other days of the selected week in Kalendar |
 | accentYellow | `#FFB224` | logo accents |
 | accentBlue | `#6CB6FF` | logo accents |
 
@@ -71,22 +73,30 @@ Class-type colors (card background / label color):
 - KV (construction exercises): `#FFF0B3` / `#6B4E00` (yellow)
 - AV (auditory exercises): `#E0E9FF` / `#1A45B8` (blue)
 
-### Screens
-1. **Prijava (welcome):** logo, title "Neslužbeni FERIT raspored", buttons "Prijava s AAI@EduHr" (later) and "Nastavi kao gost". Navy curved bottom half.
-2. **Odabir studija (picker):** tabs Sveuč. prijediplomski / Stručni / Sveuč. diplomski / Razlikovne; program sections with year chips; "Nedavno" (recent). Variant B: Godina 1/2/3 + Smjer chips, button "Prikaži raspored · …".
-3. **Group picker (to add):** choose own groups from labels found on the program page.
-4. **Dan (day view):** navy header with logo + program chip (tap to change), segmented control "Moji termini / Svi termini", day buttons Pon–Sub with date; body shows date + "N. nastavni tj." and a vertical timeline 08:00–… (48 px per hour) with class cards (time, subject, group · room). In "Svi termini", my classes have a navy outline.
-5. **Kalendar:** month grid (Pon–Ned), selected week highlighted, button "Prikaži tjedan 19. – 24. 10.", semester info text.
-6. **Detalji termina (bottom sheet/dialog):** type badge, subject, time, date, room, professor, group, "Termin u semestru 5/15" progress bar, button "Dodaj u Google kalendar".
-7. **Profil:** for guests – button to log in; later name/email + Odjava.
+### App flow
+First launch: **Početni zaslon → Korak 1 (studij) → Korak 2 (grupe) → Moji termini.**
+Later launches open straight into **Moji termini** with the saved choice. The onboarding screens come back only from Postavke ("Promijeni").
 
-Bottom nav: floating white pill with 3 items – Dan, Kalendar, Profil (active = `#E5ECFD` pill, `#1A45B8` text).
+### Screens
+1. **Početni zaslon (welcome):** logo (96 px), title "Neslužbeni FERIT raspored", subtitle "Odaberi studij i grupe jednom i odmah vidi samo svoje termine." Navy curved bottom half with a graduation-cap icon, one white button **"Započni"**, and the small disclaimer "Neslužbena aplikacija, nije povezana s FERIT-om." Shown only on first launch.
+2. **Korak 1/2 – Odaberi studij:** navy header with logo, title, and "Korak 1/2". Section label "Sveučilišni prijediplomski" with expandable program cards ("Elektrotehnika i informacijska tehnologija", "Računarstvo"). An open card shows **Godina** chips (1. / 2. / 3.) and **Smjer** chips (e.g. IKT / ET / Stari plan; for Računarstvo: PI / RI / stari). Below that, "Ostali studiji" with collapsed rows: Stručni studiji, Sveučilišni diplomski, Razlikovne obveze. Bottom button: **"Dalje: odaberi grupe"**. The chips map to a `{year}-{programId}` from the "ODABIR STUDIJA I GODINE" list.
+3. **Korak 2/2 – Odaberi grupe:** header shows the chosen program (e.g. "IKT 1. godina") and "Korak 2/2". Helper text: *Označi grupe u kojima si. Samo će se ti termini prikazivati u "Moji termini".* Groups are listed in sections by type: **Predavanja** (PR…), **Auditorne vježbe** (AV…), **Laboratorijske vježbe** (LV…), **Konstrukcijske vježbe** (KV…). Each group is a toggle chip outlined in its type color (e.g. LV chips `#8F3208`). The list is built from group labels found in the downloaded schedule, not hardcoded. Bottom button: **"Prikaži raspored"**.
+4. **Moji termini (day view, main screen):** navy header with logo and program chip (tap → change study), segmented control "Moji termini / Svi termini", day buttons Pon–Sub with dates. Body: date (e.g. "Četvrtak, 22. listopada") + "N. nastavni tj.", then a vertical timeline from 08:00 (48 px per hour; a card's top = minutes since 08:00 × 0.8) with class cards colored by type, showing time, subject, and "group · room". Only my groups are shown.
+5. **Svi termini:** same layout, but shows every class for the program. Overlapping classes go side by side in columns (50% / 50%). My classes get a navy outline (`inset 0 0 0 2px #0F2A5C`). Caption: "obrub = moj termin".
+6. **Kalendar:** month grid (Pon–Ned), selected day `#1F4FD8`, rest of its week `#DCE6FD`, days outside the month muted. Text "Nastava u zimskom semestru: 1.10. – 23.12.2026. i 7.1. – 23.1.2027." Button "Prikaži tjedan 19. – 24. 10." jumps to that week.
+7. **Postavke (settings):** rows "Studij" (e.g. IKT 1. godina · Sveuč. prijediplomski) and "Moje grupe" (e.g. IKT-PR, IKT-AV2, IKT-LV1, IKT-KV2), each with a **"Promijeni"** button that reopens Korak 1 or Korak 2. Footer: "Neslužbena aplikacija · podaci s ferit.unios.hr". No login and no logout.
+8. **Detalji termina (dialog over day view):** dark scrim; a card in the class-type background color with a close button (44 px), type badge (e.g. "LV · Laboratorijske vježbe"), subject, time (large, in the type's label color), date, room, professor, group, and "Termin u semestru" with count "5/15" and a progress bar. No Google Calendar button in the current design.
+9. **Dan bez nastave (empty state):** when a day has no classes for my groups: "Danas nema nastave" / "Slobodan dan za tvoje grupe. Uživaj u pauzi."
+
+Also needed in code (not drawn): loading and error states (e.g. no internet → show the cached schedule with a note).
+
+Bottom nav: floating white pill (64 px tall, 14 px from the bottom, shadow) with 3 items: **Dan**, **Kalendar**, **Postavke** (sliders icon). Active item = `#E5ECFD` pill with `#1A45B8` bold text.
 
 ## Planned phases
 1. `Lecture` model + hardcoded data in a simple list
 2. Download one real page with `http`
 3. Parse HTML into `Lecture` objects with `html`
 4. State management (Riverpod) with loading/error states
-5. Onboarding (program → year → groups) + local storage (`shared_preferences`)
-6. Real UI from the design
+5. Onboarding (Započni → Korak 1 studij → Korak 2 grupe) + local storage (`shared_preferences`); skip onboarding when a choice is saved
+6. Real UI from the design (Dan, Svi termini, Kalendar, Postavke, Detalji, empty state)
 7. Extras: offline cache, notifications, highlighting changes/makeup classes
