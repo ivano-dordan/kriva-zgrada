@@ -1,6 +1,20 @@
 import 'package:flutter/material.dart';
 
+import 'package:ferit_raspored/data/dummy_lectures.dart';
+
+const myGroups = {'PI-PR', 'PI-AV', 'PI-AV1', 'PI-LV1', 'PI-KV1'};
+
 void main() {
+  // Temporary check of the dummy data – removed in step 3.
+  final myLectures = dummyLectures.where(
+    (lecture) => lecture.group == null || myGroups.contains(lecture.group),
+  );
+  debugPrint('Svi termini: ${dummyLectures.length}');
+  debugPrint('Moji termini: ${myLectures.length}');
+  for (final lecture in myLectures) {
+    debugPrint(lecture.toString());
+  }
+
   runApp(const MyApp());
 }
 
@@ -105,10 +119,7 @@ class _MyHomePageState extends State<MyHomePage> {
           mainAxisAlignment: .center,
           children: [
             const Text('You have pushed the button this many times:'),
-            Text(
-              '$_counter',
-              style: Theme.of(context).textTheme.headlineMedium,
-            ),
+            Text('$_counter', style: Theme.of(context).textTheme.headlineMedium),
           ],
         ),
       ),

@@ -7,7 +7,7 @@
   - Before writing code, explain in a few sentences *what* we're doing and *why*.
   - Work in small steps. Each step must end with something I can run.
   - Explain new concepts (async/await, futures, parsing, state management) when they first appear.
-  - Prefer showing me the code and letting me type it over silently editing many files.
+  - Write the code into the files yourself (I prefer faster learning), then walk me through what you wrote and why. Don't make large silent changes across many files.
   - Point out when something is a common pattern I'll see again.
 - I'll commit to Git after each working step.
 
