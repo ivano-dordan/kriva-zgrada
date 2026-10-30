@@ -6,6 +6,7 @@ import 'package:ferit_raspored/providers/schedule_provider.dart';
 import 'package:ferit_raspored/theme/app_colors.dart';
 import 'package:ferit_raspored/utils/dates.dart';
 import 'package:ferit_raspored/widgets/app_header.dart';
+import 'package:ferit_raspored/widgets/big_button.dart';
 
 /// Zimski (October–February) or ljetni semester for [day].
 String _semesterName(DateTime day) =>
@@ -93,24 +94,10 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
                   ),
                 ),
                 const SizedBox(height: 12),
-                SizedBox(
-                  height: 56,
-                  child: FilledButton(
-                    style: FilledButton.styleFrom(
-                      backgroundColor: AppColors.primary,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(16),
-                      ),
-                      textStyle: const TextStyle(
-                        fontSize: 18,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                    onPressed: _showWeek,
-                    child: Text(
+                BigButton(
+                  label:
                       'Prikaži tjedan ${formatWeekRange(mondayOf(_selected))}',
-                    ),
-                  ),
+                  onPressed: _showWeek,
                 ),
               ],
             ),

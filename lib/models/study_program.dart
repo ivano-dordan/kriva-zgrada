@@ -1,7 +1,7 @@
 enum StudyCategory {
   undergraduate('Sveučilišni prijediplomski', 'Sveuč. prijediplomski'),
   graduate('Sveučilišni diplomski', 'Sveuč. diplomski'),
-  professional('Stručni studiji', 'Stručni studij'),
+  professional('Stručni prijediplomski', 'Stručni prijediplomski'),
   bridging('Razlikovne obveze', 'Razlikovne obveze');
 
   const StudyCategory(this.label, this.shortLabel);

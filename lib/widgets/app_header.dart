@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:ferit_raspored/providers/settings_provider.dart';
-import 'package:ferit_raspored/screens/study_screen.dart';
+import 'package:ferit_raspored/screens/study_category_screen.dart';
 import 'package:ferit_raspored/theme/app_colors.dart';
 import 'package:ferit_raspored/widgets/app_logo.dart';
 
@@ -19,6 +19,9 @@ double bottomNavSpace(BuildContext context) =>
     bottomNavClearance + MediaQuery.paddingOf(context).bottom;
 
 /// Navy header: logo + [title] in the first row, then optional [below].
+///
+/// On a screen opened on top of another (e.g. Korak 1 from Postavke) the
+/// logo becomes a back button, since these screens have no AppBar.
 class AppHeader extends StatelessWidget {
   const AppHeader({super.key, required this.title, this.below = const []});
 
@@ -42,7 +45,10 @@ class AppHeader extends StatelessWidget {
             children: [
               Row(
                 children: [
-                  const _HeaderLogo(),
+                  if (ModalRoute.of(context)?.canPop ?? false)
+                    const _BackButton()
+                  else
+                    const _HeaderLogo(),
                   const SizedBox(width: 12),
                   Expanded(child: title),
                 ],
@@ -55,6 +61,82 @@ class AppHeader extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+/// Same size and place as the logo: a 46 px back button.
+class _BackButton extends StatelessWidget {
+  const _BackButton();
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: AppColors.navyLight,
+      borderRadius: BorderRadius.circular(12),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(12),
+        onTap: () => Navigator.of(context).pop(),
+        child: const SizedBox(
+          width: 46,
+          height: 46,
+          child: Icon(Icons.arrow_back, color: Colors.white),
+        ),
+      ),
+    );
+  }
+}
+
+/// Onboarding header title: "Odaberi studij" (+ optional subtitle) on the
+/// left, "Korak 1/2" on the right.
+class StepTitle extends StatelessWidget {
+  const StepTitle({
+    super.key,
+    required this.title,
+    this.subtitle,
+    required this.step,
+  });
+
+  final String title;
+  final String? subtitle;
+  final String step;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                title,
+                style: const TextStyle(
+                  fontSize: 24,
+                  fontWeight: FontWeight.w700,
+                  color: Colors.white,
+                ),
+              ),
+              if (subtitle case final subtitle?)
+                Text(
+                  subtitle,
+                  style: const TextStyle(
+                    fontSize: 15,
+                    color: AppColors.onNavyMuted,
+                  ),
+                ),
+            ],
+          ),
+        ),
+        Text(
+          step,
+          style: const TextStyle(
+            fontSize: 15,
+            fontWeight: FontWeight.w600,
+            color: AppColors.onNavyMuted,
+          ),
+        ),
+      ],
     );
   }
 }
@@ -88,8 +170,9 @@ class ProgramChip extends ConsumerWidget {
       borderRadius: BorderRadius.circular(14),
       child: InkWell(
         borderRadius: BorderRadius.circular(14),
-        onTap: () => Navigator.of(context)
-            .push(MaterialPageRoute(builder: (context) => const StudyScreen())),
+        onTap: () => Navigator.of(context).push(
+          MaterialPageRoute(builder: (context) => const StudyCategoryScreen()),
+        ),
         child: Padding(
           padding: const EdgeInsets.fromLTRB(12, 6, 12, 6),
           child: Row(

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import 'package:ferit_raspored/screens/study_screen.dart';
+import 'package:ferit_raspored/screens/study_category_screen.dart';
 import 'package:ferit_raspored/theme/app_colors.dart';
 import 'package:ferit_raspored/widgets/app_logo.dart';
 
@@ -92,7 +92,8 @@ class WelcomeScreen extends StatelessWidget {
                             ),
                             onPressed: () => Navigator.of(context).push(
                               MaterialPageRoute(
-                                builder: (context) => const StudyScreen(),
+                                builder: (context) =>
+                                    const StudyCategoryScreen(),
                               ),
                             ),
                             child: const Text('Započni'),

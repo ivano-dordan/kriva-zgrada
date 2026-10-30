@@ -64,7 +64,9 @@ StudyProgram? _parseProgram(Element paragraph) {
 StudyOption? _parseOption(Element link) {
   final label = link.text.trim();
   final match = _codePattern.firstMatch(link.attributes['href'] ?? '');
-  if (label.isEmpty || match == null) {
+  // FERIT hides old programs (class 'stari', style 'display:none').
+  final isHidden = (link.attributes['style'] ?? '').contains('display:none');
+  if (label.isEmpty || match == null || isHidden) {
     return null;
   }
 

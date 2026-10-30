@@ -150,7 +150,7 @@ void main() {
 
     await tester.tap(find.text('Uredi'));
     await tester.pumpAndSettle();
-    expect(find.text('PI 3. godina · Korak 2/2'), findsOneWidget);
+    expect(find.text('Korak 3/3'), findsOneWidget);
 
     // Saving goes back to Postavke.
     await tester.tap(find.text('Prikaži raspored'));
@@ -197,6 +197,54 @@ void main() {
     expect(find.text('Studeni 2026.'), findsOneWidget);
   });
 
+  testWidgets('Promijeni studij: current study pre-selected, back arrow', (
+    tester,
+  ) async {
+    final prefs = await _startApp(tester, saved: _savedSetup);
+
+    await tester.tap(find.text('Postavke'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Promijeni'));
+    await tester.pumpAndSettle();
+
+    // Opened on top of Postavke: back arrow instead of the logo.
+    expect(find.text('Korak 1/3'), findsOneWidget);
+    expect(find.byIcon(Icons.arrow_back), findsOneWidget);
+
+    await tester.tap(find.text('Sveučilišni prijediplomski'));
+    await tester.pumpAndSettle();
+    expect(find.text('Korak 2/3'), findsOneWidget);
+
+    // 3. + PI already chosen, so "Dalje" works straight away and keeps
+    // the groups (same study). Both study screens close together.
+    await tester.tap(find.text('Dalje: odaberi grupe · PI 3. godina'));
+    await tester.pumpAndSettle();
+    expect(find.text('Moje grupe'), findsOneWidget);
+    expect(prefs.getStringList('myGroups'), isNotEmpty);
+
+    // Back arrow just closes the screen.
+    await tester.tap(find.text('Promijeni'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byIcon(Icons.arrow_back));
+    await tester.pumpAndSettle();
+    expect(find.text('Moje grupe'), findsOneWidget);
+  });
+
+  testWidgets('Korak 2 back arrow goes back to Korak 1', (tester) async {
+    await _startApp(tester, saved: {});
+    await tester.tap(find.text('Započni'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Sveučilišni prijediplomski'));
+    await tester.pumpAndSettle();
+
+    // Nothing picked yet -> plain, disabled button.
+    expect(find.text('Dalje: odaberi grupe'), findsOneWidget);
+
+    await tester.tap(find.byIcon(Icons.arrow_back));
+    await tester.pumpAndSettle();
+    expect(find.text('Korak 1/3'), findsOneWidget);
+  });
+
   testWidgets('day without my classes shows the empty state', (tester) async {
     await _startApp(tester, saved: _savedSetup);
 
@@ -225,18 +273,25 @@ void main() {
     await tester.tap(find.text('Započni'));
     await tester.pumpAndSettle();
 
-    // Korak 1
-    expect(find.textContaining('Korak 1/2'), findsOneWidget);
-    await tester.tap(find.widgetWithText(ChoiceChip, '3.'));
-    await tester.pump();
-    await tester.tap(find.widgetWithText(ChoiceChip, 'PI'));
-    await tester.pump();
-    await tester.tap(find.text('Dalje: odaberi grupe'));
+    // Korak 1: vrsta studija
+    expect(find.text('Korak 1/3'), findsOneWidget);
+    await tester.tap(find.text('Sveučilišni prijediplomski'));
     await tester.pumpAndSettle();
 
-    // Korak 2
-    expect(find.text('PI 3. godina · Korak 2/2'), findsOneWidget);
-    await tester.tap(find.widgetWithText(FilterChip, 'PI-AV2'));
+    // Korak 2: program, year, smjer
+    expect(find.text('Korak 2/3'), findsOneWidget);
+    await tester.tap(find.text('3.'));
+    await tester.pumpAndSettle(); // let the card grow to show Smjer
+    await tester.tap(find.text('PI'));
+    await tester.pump();
+    await tester.tap(find.text('Dalje: odaberi grupe · PI 3. godina'));
+    await tester.pumpAndSettle();
+
+    // Korak 3: groups
+    expect(find.text('Korak 3/3'), findsOneWidget);
+    expect(find.text('Odaberi grupe'), findsOneWidget);
+    expect(find.text('PI 3. godina'), findsOneWidget);
+    await tester.tap(find.text('PI-AV2'));
     await tester.pump();
     await tester.tap(find.text('Prikaži raspored'));
     await tester.pumpAndSettle();

@@ -31,11 +31,15 @@ void main() {
     expect(pi.code, '3-59');
     expect(pi.year, 3);
     expect(pi.track, 'PI');
-    expect(programs[0].options[2].track, 'EE (stari)');
   });
 
   test('skips empty links', () {
     expect(programs[1].options.length, 2);
+  });
+
+  test('skips old programs FERIT hides', () {
+    // "EE 2.g. (stari)" has style='display:none' on the page.
+    expect(programs[0].options.map((o) => o.track), ['IKT', 'ET']);
   });
 
   test('program without smjer gets the program name in the header', () {
@@ -48,8 +52,6 @@ void main() {
   });
 
   test('old program keeps the program name in the header', () {
-    final program = programs[0];
-    expect(program.displayName(program.options[2]), 'EE (stari) 2. godina');
     const old = StudyOption(code: '3-2', year: 3, track: '(stari)');
     expect(programs[1].displayName(old), 'Računarstvo (stari) 3. godina');
   });
