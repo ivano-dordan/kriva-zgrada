@@ -3,10 +3,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:ferit_raspored/data/ferit_api.dart';
 import 'package:ferit_raspored/data/schedule_parser.dart';
 import 'package:ferit_raspored/models/lecture.dart';
+import 'package:ferit_raspored/providers/settings_provider.dart';
 
-// Hardcoded until onboarding saves the choice (phase 5).
+// Hardcoded until Korak 1 saves the chosen study (next step).
 const studyCode = '3-59';
-const myGroups = {'PI-PR', 'PI-PR1', 'PI-AV', 'PI-AV1', 'PI-LV1', 'PI-KV1'};
 
 /// Every class of the current week for the study program.
 ///
@@ -23,6 +23,7 @@ final scheduleProvider = FutureProvider<List<Lecture>>(
 /// Only the classes for my groups. Classes without a group are for everyone.
 final myLecturesProvider = FutureProvider<List<Lecture>>(
   (ref) async {
+    final myGroups = ref.watch(myGroupsProvider) ?? {};
     final lectures = await ref.watch(scheduleProvider.future);
     return lectures
         .where(

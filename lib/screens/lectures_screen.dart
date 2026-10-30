@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:ferit_raspored/models/lecture.dart';
 import 'package:ferit_raspored/providers/schedule_provider.dart';
+import 'package:ferit_raspored/screens/groups_screen.dart';
+import 'package:ferit_raspored/widgets/error_message.dart';
 
 const _dayNames = ['Pon', 'Uto', 'Sri', 'Čet', 'Pet', 'Sub', 'Ned'];
 
@@ -20,12 +22,23 @@ class LecturesScreen extends ConsumerWidget {
     final myLectures = ref.watch(myLecturesProvider);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Moji termini')),
+      appBar: AppBar(
+        title: const Text('Moji termini'),
+        actions: [
+          // Temporary until Postavke (phase 6).
+          IconButton(
+            tooltip: 'Promijeni grupe',
+            icon: const Icon(Icons.tune),
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute(builder: (context) => const GroupsScreen()),
+            ),
+          ),
+        ],
+      ),
       body: myLectures.when(
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (error, stackTrace) => _ErrorMessage(
-          onRetry: () => ref.invalidate(scheduleProvider),
-        ),
+        error: (error, stackTrace) =>
+            ErrorMessage(onRetry: () => ref.invalidate(scheduleProvider)),
         data: (lectures) => lectures.isEmpty
             ? const Center(child: Text('Ovaj tjedan nema nastave.'))
             : _LectureList(lectures: lectures),
@@ -59,35 +72,6 @@ class _LectureList extends StatelessWidget {
           isThreeLine: true,
         );
       },
-    );
-  }
-}
-
-class _ErrorMessage extends StatelessWidget {
-  const _ErrorMessage({required this.onRetry});
-
-  final VoidCallback onRetry;
-
-  @override
-  Widget build(BuildContext context) {
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(24),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const Text(
-              'Raspored se ne može učitati. Provjeri internetsku vezu.',
-              textAlign: TextAlign.center,
-            ),
-            const SizedBox(height: 16),
-            FilledButton(
-              onPressed: onRetry,
-              child: const Text('Pokušaj ponovno'),
-            ),
-          ],
-        ),
-      ),
     );
   }
 }
