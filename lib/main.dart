@@ -5,7 +5,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:ferit_raspored/providers/settings_provider.dart';
 import 'package:ferit_raspored/screens/groups_screen.dart';
 import 'package:ferit_raspored/screens/lectures_screen.dart';
-import 'package:ferit_raspored/screens/study_screen.dart';
+import 'package:ferit_raspored/screens/welcome_screen.dart';
+import 'package:ferit_raspored/theme/app_colors.dart';
 
 Future<void> main() async {
   // Needed before using plugins (like shared_preferences) ahead of runApp.
@@ -28,10 +29,11 @@ class MyApp extends ConsumerWidget {
     final hasStudy = ref.watch(studyProvider) != null;
     final hasGroups = ref.watch(myGroupsProvider) != null;
 
-    // Onboarding order: Korak 1 (study) -> Korak 2 (groups) -> Moji termini.
+    // Onboarding: Početni zaslon -> Korak 1 (study, opened by "Započni")
+    // -> Korak 2 (groups) -> Moji termini.
     final Widget home;
     if (!hasStudy) {
-      home = const StudyScreen();
+      home = const WelcomeScreen();
     } else if (!hasGroups) {
       home = const GroupsScreen();
     } else {
@@ -41,7 +43,7 @@ class MyApp extends ConsumerWidget {
     return MaterialApp(
       title: 'FERIT Raspored',
       theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF0F2A5C)),
+        colorScheme: ColorScheme.fromSeed(seedColor: AppColors.navy),
       ),
       home: home,
     );

@@ -79,7 +79,7 @@ void main() {
     expect(find.text('Pokušaj ponovno'), findsOneWidget);
   });
 
-  testWidgets('first launch: study, then groups, then my classes', (
+  testWidgets('first launch: welcome, study, groups, then my classes', (
     tester,
   ) async {
     final prefs = await _startApp(
@@ -87,6 +87,14 @@ void main() {
       saved: {},
       schedule: (ref) => dummyLectures,
     );
+
+    // Početni zaslon
+    expect(
+      find.text('Neslužbena aplikacija, nije povezana s FERIT-om.'),
+      findsOneWidget,
+    );
+    await tester.tap(find.text('Započni'));
+    await tester.pumpAndSettle();
 
     // Korak 1
     expect(find.textContaining('Korak 1/2'), findsOneWidget);
