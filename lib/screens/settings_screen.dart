@@ -1,0 +1,240 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import 'package:ferit_raspored/models/lecture.dart';
+import 'package:ferit_raspored/providers/settings_provider.dart';
+import 'package:ferit_raspored/screens/groups_screen.dart';
+import 'package:ferit_raspored/screens/study_screen.dart';
+import 'package:ferit_raspored/theme/app_colors.dart';
+import 'package:ferit_raspored/theme/lecture_type_colors.dart';
+import 'package:ferit_raspored/widgets/app_header.dart';
+
+const _actionColor = Color(0xFF1A45B8);
+
+/// Postavke – change study or groups. No login, no logout.
+class SettingsScreen extends ConsumerWidget {
+  const SettingsScreen({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final study = ref.watch(studyProvider);
+    final groups = [...?ref.watch(myGroupsProvider)]
+      // Design order: PR, AV, LV, KV, then by name inside each type.
+      ..sort((a, b) {
+        final byType = LectureType.fromGroupLabel(a).index
+            .compareTo(LectureType.fromGroupLabel(b).index);
+        return byType != 0 ? byType : a.compareTo(b);
+      });
+
+    return Scaffold(
+      backgroundColor: AppColors.bg,
+      body: Column(
+        children: [
+          const AppHeader(
+            title: Text(
+              'Postavke',
+              style: TextStyle(
+                fontSize: 28,
+                fontWeight: FontWeight.w700,
+                color: Colors.white,
+              ),
+            ),
+          ),
+          Expanded(
+            child: ListView(
+              padding: const EdgeInsets.fromLTRB(
+                screenSidePadding,
+                20,
+                screenSidePadding,
+                16,
+              ),
+              children: [
+                _SettingsCard(
+                  icon: Icons.school_outlined,
+                  label: 'Moj studij',
+                  action: 'Promijeni',
+                  onAction: () => _open(context, const StudyScreen()),
+                  children: [
+                    Text(
+                      study?.name ?? '',
+                      style: const TextStyle(
+                        fontSize: 22,
+                        fontWeight: FontWeight.w700,
+                        color: AppColors.text,
+                      ),
+                    ),
+                    // Older saves have no full name; fall back to the subtitle.
+                    if (study?.fullName ?? study?.subtitle case final text?)
+                      Text(
+                        text,
+                        style: const TextStyle(
+                          fontSize: 15,
+                          height: 1.3,
+                          color: AppColors.textMuted,
+                        ),
+                      ),
+                  ],
+                ),
+                const SizedBox(height: 14),
+                _SettingsCard(
+                  icon: Icons.people_outline,
+                  label: 'Moje grupe',
+                  action: 'Uredi',
+                  onAction: () => _open(context, const GroupsScreen()),
+                  children: [
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
+                      children: [
+                        for (final group in groups) _GroupChip(group: group),
+                      ],
+                    ),
+                    const SizedBox(height: 12),
+                    const Text(
+                      'Samo ti termini prikazuju se u "Moji termini".',
+                      style: TextStyle(
+                        fontSize: 15,
+                        color: AppColors.textMuted,
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+          Padding(
+            // 16 px of extra air between the footer and the nav pill.
+            padding: EdgeInsets.fromLTRB(
+              screenSidePadding,
+              8,
+              screenSidePadding,
+              bottomNavSpace(context) + 16,
+            ),
+            child: const Text(
+              'Neslužbena aplikacija · podaci s ferit.unios.hr',
+              textAlign: TextAlign.center,
+              style: TextStyle(fontSize: 15, color: AppColors.textMuted),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  void _open(BuildContext context, Widget screen) {
+    Navigator.of(context).push(MaterialPageRoute(builder: (context) => screen));
+  }
+}
+
+/// White rounded card: icon tile + label + action in the top row,
+/// then [children].
+class _SettingsCard extends StatelessWidget {
+  const _SettingsCard({
+    required this.icon,
+    required this.label,
+    required this.action,
+    required this.onAction,
+    required this.children,
+  });
+
+  final IconData icon;
+  final String label;
+  final String action;
+  final VoidCallback onAction;
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.fromLTRB(16, 16, 16, 20),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(24),
+        boxShadow: const [
+          BoxShadow(
+            color: Color(0x0F0F1B33),
+            blurRadius: 16,
+            offset: Offset(0, 4),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Container(
+                width: 40,
+                height: 40,
+                decoration: BoxDecoration(
+                  color: AppColors.primarySoft,
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Icon(icon, size: 22, color: _actionColor),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Text(
+                  label,
+                  style: const TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600,
+                    color: AppColors.textMuted,
+                  ),
+                ),
+              ),
+              TextButton(
+                onPressed: onAction,
+                style: TextButton.styleFrom(
+                  foregroundColor: _actionColor,
+                  padding: const EdgeInsets.only(left: 12, right: 4),
+                  textStyle: const TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(action),
+                    const Icon(Icons.chevron_right, size: 20),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 16),
+          ...children,
+        ],
+      ),
+    );
+  }
+}
+
+/// Group label in its class-type colors, e.g. PI-LV1 in orange.
+class _GroupChip extends StatelessWidget {
+  const _GroupChip({required this.group});
+
+  final String group;
+
+  @override
+  Widget build(BuildContext context) {
+    final type = LectureType.fromGroupLabel(group);
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+      decoration: BoxDecoration(
+        color: type.background,
+        borderRadius: BorderRadius.circular(100),
+      ),
+      child: Text(
+        group,
+        style: TextStyle(
+          fontSize: 15,
+          fontWeight: FontWeight.w700,
+          color: type.labelColor,
+        ),
+      ),
+    );
+  }
+}

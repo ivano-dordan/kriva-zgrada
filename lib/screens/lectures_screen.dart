@@ -4,18 +4,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:ferit_raspored/models/lecture.dart';
 import 'package:ferit_raspored/providers/schedule_provider.dart';
 import 'package:ferit_raspored/providers/settings_provider.dart';
-import 'package:ferit_raspored/screens/groups_screen.dart';
-import 'package:ferit_raspored/screens/study_screen.dart';
 import 'package:ferit_raspored/theme/app_colors.dart';
 import 'package:ferit_raspored/theme/lecture_type_colors.dart';
 import 'package:ferit_raspored/utils/dates.dart';
 import 'package:ferit_raspored/utils/timeline_layout.dart';
-import 'package:ferit_raspored/widgets/app_logo.dart';
+import 'package:ferit_raspored/widgets/app_header.dart';
 import 'package:ferit_raspored/widgets/error_message.dart';
 import 'package:ferit_raspored/widgets/lecture_details_dialog.dart';
-
-// Side padding used by the header and the body (design: 20 px).
-const _sidePadding = 20.0;
 
 /// The day view: Moji termini, or Svi termini with the switch in the header.
 class LecturesScreen extends ConsumerWidget {
@@ -50,11 +45,11 @@ class LecturesScreen extends ConsumerWidget {
                       ..sort((a, b) => a.start.compareTo(b.start));
 
                 return ListView(
-                  padding: const EdgeInsets.fromLTRB(
-                    _sidePadding,
+                  padding: EdgeInsets.fromLTRB(
+                    screenSidePadding,
                     20,
-                    _sidePadding,
-                    32,
+                    screenSidePadding,
+                    bottomNavSpace(context),
                   ),
                   children: [
                     _DayTitle(day: day, weekLabel: week.weekLabel),
@@ -84,109 +79,9 @@ class _Header extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      color: AppColors.navy,
-      child: const SafeArea(
-        bottom: false,
-        child: Padding(
-          padding: EdgeInsets.fromLTRB(_sidePadding, 12, _sidePadding, 16),
-          child: Column(
-            children: [
-              Row(
-                children: [
-                  _HeaderLogo(),
-                  SizedBox(width: 12),
-                  Expanded(child: _ProgramChip()),
-                ],
-              ),
-              SizedBox(height: 12),
-              _ModeSwitch(),
-              SizedBox(height: 12),
-              _DayButtons(),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-/// 46 px logo with a thin light border, as in the design.
-class _HeaderLogo extends StatelessWidget {
-  const _HeaderLogo();
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: Colors.white24),
-      ),
-      child: const AppLogo(size: 46),
-    );
-  }
-}
-
-/// Two-line chip with the chosen study. Tap -> change study.
-class _ProgramChip extends ConsumerWidget {
-  const _ProgramChip();
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final study = ref.watch(studyProvider);
-
-    return Material(
-      color: AppColors.navyLight,
-      borderRadius: BorderRadius.circular(14),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(14),
-        onTap: () => Navigator.of(context)
-            .push(MaterialPageRoute(builder: (context) => const StudyScreen())),
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(12, 6, 4, 6),
-          child: Row(
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      study?.name ?? '',
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w700,
-                        color: Colors.white,
-                      ),
-                    ),
-                    if (study?.subtitle case final subtitle?)
-                      Text(
-                        subtitle,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          fontSize: 12,
-                          color: AppColors.onNavyMuted,
-                        ),
-                      ),
-                  ],
-                ),
-              ),
-              // Temporary until Postavke (phase 6, step 4).
-              IconButton(
-                tooltip: 'Promijeni grupe',
-                visualDensity: VisualDensity.compact,
-                icon: const Icon(Icons.tune, color: AppColors.onNavyMuted),
-                onPressed: () => Navigator.of(context).push(
-                  MaterialPageRoute(builder: (context) => const GroupsScreen()),
-                ),
-              ),
-              const Icon(Icons.expand_more, color: Colors.white),
-            ],
-          ),
-        ),
-      ),
+    return const AppHeader(
+      title: ProgramChip(),
+      below: [_ModeSwitch(), _DayButtons()],
     );
   }
 }

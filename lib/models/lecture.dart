@@ -9,6 +9,15 @@ enum LectureType {
 
   final String code;
   final String label;
+
+  /// Type from a group label: "PI-LV1" -> lv, "IKT-PR" -> pr.
+  static LectureType fromGroupLabel(String group) {
+    final match = RegExp(r'-(PR|AV|LV|KV)\d*$').firstMatch(group);
+    return LectureType.values.firstWhere(
+      (type) => type.code == match?.group(1),
+      orElse: () => LectureType.unknown,
+    );
+  }
 }
 
 class Lecture {

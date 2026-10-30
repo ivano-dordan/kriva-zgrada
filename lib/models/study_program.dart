@@ -55,4 +55,13 @@ class StudyProgram {
 
   /// Second line of the header chip, e.g. "Sveuč. prijediplomski · Računarstvo".
   String get subtitle => '${category.shortLabel} · $name';
+
+  /// The heading as FERIT writes it, e.g. "Sveučilišni prijediplomski
+  /// studij Računarstvo" (the parser cut the prefix off; this puts it back).
+  String get fullName => switch (category) {
+    StudyCategory.undergraduate => 'Sveučilišni prijediplomski studij $name',
+    StudyCategory.graduate => 'Sveučilišni diplomski studij $name',
+    StudyCategory.professional => 'Stručni studij $name',
+    StudyCategory.bridging => 'Razlikovne obveze, $name',
+  };
 }

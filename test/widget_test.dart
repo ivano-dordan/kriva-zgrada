@@ -127,6 +127,37 @@ void main() {
     expect(find.text('Termin u semestru'), findsNothing);
   });
 
+  testWidgets('Postavke shows my choice and opens Korak 2', (tester) async {
+    await _startApp(tester, saved: _savedSetup);
+
+    await tester.tap(find.text('Postavke'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Moje grupe'), findsOneWidget);
+    // Each group is its own chip.
+    for (final group in _myGroups) {
+      expect(find.text(group), findsOneWidget);
+    }
+    expect(
+      find.text('Neslužbena aplikacija · podaci s ferit.unios.hr'),
+      findsOneWidget,
+    );
+
+    await tester.tap(find.text('Uredi'));
+    await tester.pumpAndSettle();
+    expect(find.text('PI 3. godina · Korak 2/2'), findsOneWidget);
+
+    // Saving goes back to Postavke.
+    await tester.tap(find.text('Prikaži raspored'));
+    await tester.pumpAndSettle();
+    expect(find.text('Moje grupe'), findsOneWidget);
+
+    // Back to Dan.
+    await tester.tap(find.text('Dan'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('PI-AV1'), findsOneWidget);
+  });
+
   testWidgets('day without my classes shows the empty state', (tester) async {
     await _startApp(tester, saved: _savedSetup);
 

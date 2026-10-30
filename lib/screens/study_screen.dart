@@ -43,6 +43,7 @@ class _StudyScreenState extends ConsumerState<StudyScreen> {
             code: option.code,
             name: program.displayName(option),
             subtitle: program.subtitle,
+            fullName: program.fullName,
           ),
         );
     // Opened from Moji termini -> go back. First launch -> main.dart

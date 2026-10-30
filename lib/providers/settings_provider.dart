@@ -8,11 +8,17 @@ final sharedPreferencesProvider = Provider<SharedPreferences>(
 
 /// The study picked in Korak 1.
 class SavedStudy {
-  const SavedStudy({required this.code, required this.name, this.subtitle});
+  const SavedStudy({
+    required this.code,
+    required this.name,
+    this.subtitle,
+    this.fullName,
+  });
 
   final String code; // '3-59'
   final String name; // 'PI 3. godina'
   final String? subtitle; // 'Sveuč. prijediplomski · Računarstvo'
+  final String? fullName; // 'Sveučilišni prijediplomski studij Računarstvo'
 }
 
 /// The study picked in Korak 1, or null if not picked yet.
@@ -20,6 +26,7 @@ class StudyNotifier extends Notifier<SavedStudy?> {
   static const _codeKey = 'studyCode';
   static const _nameKey = 'studyName';
   static const _subtitleKey = 'studySubtitle';
+  static const _fullNameKey = 'studyFullName';
 
   @override
   SavedStudy? build() {
@@ -32,8 +39,9 @@ class StudyNotifier extends Notifier<SavedStudy?> {
     return SavedStudy(
       code: code,
       name: name,
-      // Missing for studies saved before the subtitle existed.
+      // Missing for studies saved before these fields existed.
       subtitle: prefs.getString(_subtitleKey),
+      fullName: prefs.getString(_fullNameKey),
     );
   }
 
@@ -43,6 +51,9 @@ class StudyNotifier extends Notifier<SavedStudy?> {
     await prefs.setString(_nameKey, study.name);
     if (study.subtitle case final subtitle?) {
       await prefs.setString(_subtitleKey, subtitle);
+    }
+    if (study.fullName case final fullName?) {
+      await prefs.setString(_fullNameKey, fullName);
     }
     // Groups belong to one study, so a different study needs new groups.
     if (study.code != state?.code) {

@@ -5,7 +5,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:ferit_raspored/providers/settings_provider.dart';
 import 'package:ferit_raspored/screens/groups_screen.dart';
-import 'package:ferit_raspored/screens/lectures_screen.dart';
+import 'package:ferit_raspored/screens/home_screen.dart';
 import 'package:ferit_raspored/screens/welcome_screen.dart';
 import 'package:ferit_raspored/theme/app_colors.dart';
 
@@ -31,14 +31,14 @@ class MyApp extends ConsumerWidget {
     final hasGroups = ref.watch(myGroupsProvider) != null;
 
     // Onboarding: Početni zaslon -> Korak 1 (study, opened by "Započni")
-    // -> Korak 2 (groups) -> Moji termini.
+    // -> Korak 2 (groups) -> HomeScreen (Dan / Kalendar / Postavke).
     final Widget home;
     if (!hasStudy) {
       home = const WelcomeScreen();
     } else if (!hasGroups) {
       home = const GroupsScreen();
     } else {
-      home = const LecturesScreen();
+      home = const HomeScreen();
     }
 
     return MaterialApp(

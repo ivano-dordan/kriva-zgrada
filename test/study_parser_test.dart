@@ -53,4 +53,12 @@ void main() {
     const old = StudyOption(code: '3-2', year: 3, track: '(stari)');
     expect(programs[1].displayName(old), 'Računarstvo (stari) 3. godina');
   });
+
+  test('full name puts back the prefix the parser removed', () {
+    expect(
+      programs[1].fullName,
+      'Sveučilišni prijediplomski studij Računarstvo',
+    );
+    expect(programs[2].fullName, 'Stručni studij Računarstvo');
+  });
 }
