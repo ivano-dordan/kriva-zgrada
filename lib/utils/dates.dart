@@ -26,6 +26,22 @@ const _monthNames = [
   'prosinca',
 ];
 
+// Nominative, as in "Listopad 2026.".
+const _monthTitles = [
+  'Siječanj',
+  'Veljača',
+  'Ožujak',
+  'Travanj',
+  'Svibanj',
+  'Lipanj',
+  'Srpanj',
+  'Kolovoz',
+  'Rujan',
+  'Listopad',
+  'Studeni',
+  'Prosinac',
+];
+
 /// Midnight of the same day, so dates can be compared with ==.
 DateTime dateOnly(DateTime date) => DateTime(date.year, date.month, date.day);
 
@@ -48,6 +64,22 @@ String formatTime(DateTime time) {
   final minutes = time.minute.toString().padLeft(2, '0');
   return '$hours:$minutes';
 }
+
+/// "Listopad 2026."
+String formatMonthYear(DateTime date) =>
+    '${_monthTitles[date.month - 1]} ${date.year}.';
+
+/// Mon–Sat of [monday]'s week: "19. – 24. 10." or "28. 9. – 3. 10."
+String formatWeekRange(DateTime monday) {
+  final saturday = addDays(monday, 5);
+  final start = monday.month == saturday.month
+      ? '${monday.day}.'
+      : '${monday.day}. ${monday.month}.';
+  return '$start – ${saturday.day}. ${saturday.month}.';
+}
+
+/// Number of days in [date]'s month (day 0 of next month = last day).
+int daysInMonth(DateTime date) => DateTime(date.year, date.month + 1, 0).day;
 
 /// "Četvrtak, 22.10.2026."
 String formatNumericDate(DateTime date) =>

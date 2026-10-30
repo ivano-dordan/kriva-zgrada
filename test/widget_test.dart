@@ -43,6 +43,11 @@ Future<SharedPreferences> _startApp(
   required Map<String, Object> saved,
   bool offline = false,
 }) async {
+  // Phone-sized screen, like the design frame (390 × 844).
+  tester.view.physicalSize = const Size(390, 844) * 3;
+  tester.view.devicePixelRatio = 3;
+  addTearDown(tester.view.reset);
+
   SharedPreferences.setMockInitialValues(saved);
   final prefs = await SharedPreferences.getInstance();
 
@@ -156,6 +161,40 @@ void main() {
     await tester.tap(find.text('Dan'));
     await tester.pumpAndSettle();
     expect(find.textContaining('PI-AV1'), findsOneWidget);
+  });
+
+  testWidgets('Kalendar: pick a day, then show its week in Dan', (
+    tester,
+  ) async {
+    await _startApp(tester, saved: _savedSetup);
+
+    await tester.tap(find.text('Kalendar'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Listopad 2026.'), findsOneWidget);
+    expect(find.text('Zimski semestar'), findsOneWidget);
+    expect(find.text('Prikaži tjedan 19. – 24. 10.'), findsOneWidget);
+
+    // Picking a day only changes the button, Dan stays on Monday 19.10.
+    await tester.tap(find.text('27'));
+    await tester.pumpAndSettle();
+    expect(find.text('Prikaži tjedan 26. – 31. 10.'), findsOneWidget);
+
+    await tester.tap(find.text('Prikaži tjedan 26. – 31. 10.'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Utorak, 27. listopada'), findsOneWidget);
+  });
+
+  testWidgets('Kalendar month arrows go to November', (tester) async {
+    await _startApp(tester, saved: _savedSetup);
+
+    await tester.tap(find.text('Kalendar'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Sljedeći mjesec'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Studeni 2026.'), findsOneWidget);
   });
 
   testWidgets('day without my classes shows the empty state', (tester) async {
