@@ -8,10 +8,27 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:ferit_raspored/data/dummy_lectures.dart';
 import 'package:ferit_raspored/main.dart';
 import 'package:ferit_raspored/models/lecture.dart';
+import 'package:ferit_raspored/models/study_program.dart';
 import 'package:ferit_raspored/providers/schedule_provider.dart';
 import 'package:ferit_raspored/providers/settings_provider.dart';
 
 const _myGroups = ['PI-PR', 'PI-PR1', 'PI-AV', 'PI-AV1', 'PI-LV1', 'PI-KV1'];
+const _savedSetup = {
+  'studyCode': '3-59',
+  'studyName': 'PI 3. godina',
+  'myGroups': _myGroups,
+};
+
+const _programs = [
+  StudyProgram(
+    category: StudyCategory.undergraduate,
+    name: 'Računarstvo',
+    options: [
+      StudyOption(code: '3-59', year: 3, track: 'PI'),
+      StudyOption(code: '3-60', year: 3, track: 'RI'),
+    ],
+  ),
+];
 
 /// Starts the app with fake saved settings and a fake schedule, so the
 /// tests never touch the phone's storage or FERIT's server.
@@ -28,6 +45,7 @@ Future<SharedPreferences> _startApp(
       overrides: [
         sharedPreferencesProvider.overrideWithValue(prefs),
         scheduleProvider.overrideWith(schedule),
+        studyProgramsProvider.overrideWith((ref) => _programs),
       ],
       child: const MyApp(),
     ),
@@ -40,7 +58,7 @@ void main() {
   testWidgets('shows only my groups, matched exactly', (tester) async {
     await _startApp(
       tester,
-      saved: {'myGroups': _myGroups},
+      saved: _savedSetup,
       schedule: (ref) => dummyLectures,
     );
 
@@ -54,14 +72,14 @@ void main() {
   testWidgets('shows a retry button when the download fails', (tester) async {
     await _startApp(
       tester,
-      saved: {'myGroups': _myGroups},
+      saved: _savedSetup,
       schedule: (ref) => throw Exception('offline'),
     );
 
     expect(find.text('Pokušaj ponovno'), findsOneWidget);
   });
 
-  testWidgets('first launch: pick groups, save them, show my classes', (
+  testWidgets('first launch: study, then groups, then my classes', (
     tester,
   ) async {
     final prefs = await _startApp(
@@ -70,8 +88,17 @@ void main() {
       schedule: (ref) => dummyLectures,
     );
 
-    expect(find.textContaining('Korak 2/2'), findsOneWidget);
+    // Korak 1
+    expect(find.textContaining('Korak 1/2'), findsOneWidget);
+    await tester.tap(find.widgetWithText(ChoiceChip, '3.'));
+    await tester.pump();
+    await tester.tap(find.widgetWithText(ChoiceChip, 'PI'));
+    await tester.pump();
+    await tester.tap(find.text('Dalje: odaberi grupe'));
+    await tester.pumpAndSettle();
 
+    // Korak 2
+    expect(find.text('PI 3. godina · Korak 2/2'), findsOneWidget);
     await tester.tap(find.widgetWithText(FilterChip, 'PI-AV2'));
     await tester.pump();
     await tester.tap(find.text('Prikaži raspored'));
@@ -80,6 +107,7 @@ void main() {
     expect(find.text('Moji termini'), findsOneWidget);
     expect(find.textContaining('PI-AV2'), findsOneWidget);
     expect(find.textContaining('PI-AV1'), findsNothing);
+    expect(prefs.getString('studyCode'), '3-59');
     expect(prefs.getStringList('myGroups'), ['PI-AV2']);
   });
 }

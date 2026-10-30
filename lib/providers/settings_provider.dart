@@ -6,6 +6,46 @@ final sharedPreferencesProvider = Provider<SharedPreferences>(
   (ref) => throw UnimplementedError('Overridden in main()'),
 );
 
+/// The study picked in Korak 1.
+class SavedStudy {
+  const SavedStudy({required this.code, required this.name});
+
+  final String code; // '3-59'
+  final String name; // 'PI 3. godina'
+}
+
+/// The study picked in Korak 1, or null if not picked yet.
+class StudyNotifier extends Notifier<SavedStudy?> {
+  static const _codeKey = 'studyCode';
+  static const _nameKey = 'studyName';
+
+  @override
+  SavedStudy? build() {
+    final prefs = ref.watch(sharedPreferencesProvider);
+    final code = prefs.getString(_codeKey);
+    final name = prefs.getString(_nameKey);
+    if (code == null || name == null) {
+      return null;
+    }
+    return SavedStudy(code: code, name: name);
+  }
+
+  Future<void> save(SavedStudy study) async {
+    final prefs = ref.read(sharedPreferencesProvider);
+    await prefs.setString(_codeKey, study.code);
+    await prefs.setString(_nameKey, study.name);
+    // Groups belong to one study, so a different study needs new groups.
+    if (study.code != state?.code) {
+      await ref.read(myGroupsProvider.notifier).clear();
+    }
+    state = study;
+  }
+}
+
+final studyProvider = NotifierProvider<StudyNotifier, SavedStudy?>(
+  StudyNotifier.new,
+);
+
 /// The groups the student picked in Korak 2, or null if not picked yet.
 class MyGroupsNotifier extends Notifier<Set<String>?> {
   static const _key = 'myGroups';
@@ -21,6 +61,11 @@ class MyGroupsNotifier extends Notifier<Set<String>?> {
         .read(sharedPreferencesProvider)
         .setStringList(_key, groups.toList());
     state = groups;
+  }
+
+  Future<void> clear() async {
+    await ref.read(sharedPreferencesProvider).remove(_key);
+    state = null;
   }
 }
 

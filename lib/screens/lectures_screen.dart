@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:ferit_raspored/models/lecture.dart';
 import 'package:ferit_raspored/providers/schedule_provider.dart';
 import 'package:ferit_raspored/screens/groups_screen.dart';
+import 'package:ferit_raspored/screens/study_screen.dart';
 import 'package:ferit_raspored/widgets/error_message.dart';
 
 const _dayNames = ['Pon', 'Uto', 'Sri', 'Čet', 'Pet', 'Sub', 'Ned'];
@@ -26,6 +27,13 @@ class LecturesScreen extends ConsumerWidget {
         title: const Text('Moji termini'),
         actions: [
           // Temporary until Postavke (phase 6).
+          IconButton(
+            tooltip: 'Promijeni studij',
+            icon: const Icon(Icons.school),
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute(builder: (context) => const StudyScreen()),
+            ),
+          ),
           IconButton(
             tooltip: 'Promijeni grupe',
             icon: const Icon(Icons.tune),

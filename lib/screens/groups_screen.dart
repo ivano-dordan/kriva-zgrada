@@ -40,9 +40,10 @@ class _GroupsScreenState extends ConsumerState<GroupsScreen> {
   @override
   Widget build(BuildContext context) {
     final schedule = ref.watch(scheduleProvider);
+    final studyName = ref.watch(studyProvider)?.name ?? 'Odaberi grupe';
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Odaberi grupe · Korak 2/2')),
+      appBar: AppBar(title: Text('$studyName · Korak 2/2')),
       body: schedule.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (error, stackTrace) =>

@@ -24,8 +24,9 @@ List<Lecture> parseSchedule(String html) {
 
 /// Returns null if the block is missing something we can't do without.
 Lecture? _parseBlock(Element block) {
-  final calendarHref =
-      block.querySelector('a[href*="google.com/calendar"]')?.attributes['href'];
+  final calendarHref = block
+      .querySelector('a[href*="google.com/calendar"]')
+      ?.attributes['href'];
   final dates = _datesPattern.firstMatch(calendarHref ?? '');
   final title = block.querySelector('p');
   if (dates == null || title == null) {
