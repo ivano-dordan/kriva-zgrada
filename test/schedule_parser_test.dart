@@ -1,0 +1,54 @@
+import 'package:flutter_test/flutter_test.dart';
+
+import 'package:ferit_raspored/data/schedule_parser.dart';
+import 'package:ferit_raspored/models/lecture.dart';
+
+// One real block from 2026-10-19/3-59, and one made-up block without a group.
+const _html = '''
+<div class='blokovi blok828172 LV' style='top:160.65px;'>
+<div class='thumbnail' >
+ <p style='height:136.7px;'>Arhitektura računala  <br /> K3-13 (4/15)</p>
+<span class='hide dodatno828172'>LV - laboratorijske vježbe<br />
+<a href='https://www.ferit.unios.hr/upisi-i-studijski-programi/sveucilisni-prijediplomski-studij#programsko-inzenjerstvo#PR5-01'>Arhitektura računala (PR5-01)</a>  <br />
+11:30 - 14:30<br />
+<a href='https://www.ferit.unios.hr/fakultet/imenik-djelatnika#lukrecia-vulic'>VULIĆ LUKRECIA</a> <br />
+ (4/15)<br />
+<br /><a href='#87092' class='otvorigrupestudenata'>Otvori grupu PI-LV3</a><br />
+<a href='https://www.google.com/calendar/render?action=TEMPLATE&text=x&dates=20261019T093000Z/20261019T123000Z&details=x' target='_blank'>Dodaj u google kalendar</a>
+</span></div></div>
+<div class='blokovi blok1 Nepoznato'>
+<div class='thumbnail' >
+ <p>Nadoknada predavanja  <br /> P1 (1/1)</p>
+<span class='hide'>Nepoznato<br />
+<a href='https://www.google.com/calendar/render?action=TEMPLATE&dates=20261022T140000Z%2F20261022T153000Z'>Dodaj u google kalendar</a>
+</span></div></div>
+''';
+
+void main() {
+  final lectures = parseSchedule(_html);
+
+  test('finds every block', () {
+    expect(lectures.length, 2);
+  });
+
+  test('reads all fields of a normal block', () {
+    final lab = lectures[0];
+    expect(lab.subject, 'Arhitektura računala');
+    expect(lab.type, LectureType.lv);
+    expect(lab.room, 'K3-13');
+    expect(lab.professor, 'VULIĆ LUKRECIA');
+    expect(lab.group, 'PI-LV3');
+    expect(lab.occurrence, 4);
+    expect(lab.totalOccurrences, 15);
+    expect(lab.start.toUtc(), DateTime.utc(2026, 10, 19, 9, 30));
+    expect(lab.end.toUtc(), DateTime.utc(2026, 10, 19, 12, 30));
+  });
+
+  test('block without a group label gets group null', () {
+    final makeup = lectures[1];
+    expect(makeup.group, isNull);
+    expect(makeup.type, LectureType.unknown);
+    expect(makeup.professor, '');
+    expect(makeup.start.toUtc(), DateTime.utc(2026, 10, 22, 14, 0));
+  });
+}

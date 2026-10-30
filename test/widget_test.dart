@@ -9,6 +9,7 @@ void main() {
     expect(find.text('Moji termini'), findsOneWidget);
     expect(find.textContaining('PI-AV1'), findsOneWidget);
     expect(find.textContaining('PI-AV2'), findsNothing);
-    expect(find.textContaining('PI-PR1'), findsNothing);
+    expect(find.textContaining('PI-PR1'), findsOneWidget);
+    expect(find.textContaining('PI-PR2'), findsNothing);
   });
 }

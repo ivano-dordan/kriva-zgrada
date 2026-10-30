@@ -44,7 +44,7 @@ Be polite to FERIT's server: cache results locally, don't refetch on every scree
 Filter by **exact group label**, never by prefix. Labels seen for Računarstvo 3.g. PI (week of 19.10.2026):
 `PI-PR, PI-PR1, PI-PR2, PI-AV, PI-AV1, PI-AV2, PI-LV1…PI-LV5` (KV groups appear in other weeks).
 
-My groups: `PI-PR`, `PI-AV`, `PI-AV1`, `PI-LV1`, `PI-KV1` (+ probably `PI-PR1` or `PI-PR2` for Engleski jezik II – still to confirm).
+My groups: `PI-PR`, `PI-PR1`, `PI-AV`, `PI-AV1`, `PI-LV1`, `PI-KV1` (`PI-PR1`/`PI-AV1` are Engleski jezik II).
 Classes with no group label should show for everyone in the program (marked as "unknown group").
 
 ## Design (from Claude Design canvas "FERIT Raspored – App Design")
