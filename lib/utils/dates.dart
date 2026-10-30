@@ -49,6 +49,10 @@ String formatTime(DateTime time) {
   return '$hours:$minutes';
 }
 
+/// "Četvrtak, 22.10.2026."
+String formatNumericDate(DateTime date) =>
+    '${_dayNames[date.weekday - 1]}, ${date.day}.${date.month}.${date.year}.';
+
 /// "Četvrtak, 22. listopada"
 String formatLongDate(DateTime date) =>
     '${_dayNames[date.weekday - 1]}, ${date.day}. ${_monthNames[date.month - 1]}';

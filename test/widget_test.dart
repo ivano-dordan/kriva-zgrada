@@ -107,6 +107,26 @@ void main() {
     expect(find.textContaining('PI-AV2'), findsNothing);
   });
 
+  testWidgets('tapping a class opens Detalji termina', (tester) async {
+    await _startApp(tester, saved: _savedSetup);
+
+    // Monday's AV1 class: Baze podataka, 11:00–12:30, K2-12, 4/15.
+    await tester.tap(find.textContaining('PI-AV1'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('AV · Auditorne vježbe'), findsOneWidget);
+    expect(find.text('11:00 – 12:30'), findsOneWidget);
+    expect(find.text('Ponedjeljak, 19.10.2026.'), findsOneWidget);
+    expect(find.text('Marko Kovač'), findsOneWidget);
+    expect(find.text('Termin u semestru'), findsOneWidget);
+    expect(find.text('4/15'), findsOneWidget);
+
+    await tester.tap(find.byIcon(Icons.close));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Termin u semestru'), findsNothing);
+  });
+
   testWidgets('day without my classes shows the empty state', (tester) async {
     await _startApp(tester, saved: _savedSetup);
 

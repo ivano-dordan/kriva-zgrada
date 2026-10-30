@@ -12,6 +12,7 @@ import 'package:ferit_raspored/utils/dates.dart';
 import 'package:ferit_raspored/utils/timeline_layout.dart';
 import 'package:ferit_raspored/widgets/app_logo.dart';
 import 'package:ferit_raspored/widgets/error_message.dart';
+import 'package:ferit_raspored/widgets/lecture_details_dialog.dart';
 
 // Side padding used by the header and the body (design: 20 px).
 const _sidePadding = 20.0;
@@ -510,50 +511,53 @@ class _LectureCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final type = lecture.type;
 
-    return Container(
-      margin: const EdgeInsets.only(bottom: 2),
-      padding: const EdgeInsets.all(8),
-      decoration: BoxDecoration(
-        color: type.background,
-        borderRadius: BorderRadius.circular(12),
-        // Flutter draws the border inside the box, like CSS "inset".
-        border: isMine ? Border.all(color: AppColors.navy) : null,
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            '${formatTime(lecture.start)}–${formatTime(lecture.end)}',
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: TextStyle(
-              fontSize: 12,
-              fontWeight: FontWeight.w700,
-              color: type.labelColor,
-            ),
-          ),
-          // Flexible: in a short card the subject gives up space first,
-          // so the time and room lines always stay visible.
-          Flexible(
-            child: Text(
-              lecture.subject,
-              maxLines: 2,
+    return GestureDetector(
+      onTap: () => showLectureDetails(context, lecture),
+      child: Container(
+        margin: const EdgeInsets.only(bottom: 2),
+        padding: const EdgeInsets.all(8),
+        decoration: BoxDecoration(
+          color: type.background,
+          borderRadius: BorderRadius.circular(12),
+          // Flutter draws the border inside the box, like CSS "inset".
+          border: isMine ? Border.all(color: AppColors.navy) : null,
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              '${formatTime(lecture.start)}–${formatTime(lecture.end)}',
+              maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
-                fontSize: 15,
-                height: 1.3,
+              style: TextStyle(
+                fontSize: 12,
                 fontWeight: FontWeight.w700,
-                color: AppColors.text,
+                color: type.labelColor,
               ),
             ),
-          ),
-          Text(
-            '${lecture.group ?? '[nepoznata grupa]'} · ${lecture.room}',
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: const TextStyle(fontSize: 12, color: AppColors.textMuted),
-          ),
-        ],
+            // Flexible: in a short card the subject gives up space first,
+            // so the time and room lines always stay visible.
+            Flexible(
+              child: Text(
+                lecture.subject,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  fontSize: 15,
+                  height: 1.3,
+                  fontWeight: FontWeight.w700,
+                  color: AppColors.text,
+                ),
+              ),
+            ),
+            Text(
+              '${lecture.group ?? '[nepoznata grupa]'} · ${lecture.room}',
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(fontSize: 12, color: AppColors.textMuted),
+            ),
+          ],
+        ),
       ),
     );
   }
