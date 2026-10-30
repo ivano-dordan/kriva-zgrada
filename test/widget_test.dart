@@ -85,6 +85,28 @@ void main() {
     expect(find.textContaining('PI-PR2'), findsNothing);
   });
 
+  testWidgets('Svi termini shows every group, mine outlined', (tester) async {
+    await _startApp(tester, saved: _savedSetup);
+
+    await tester.tap(find.text('Svi termini'));
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('PI-AV1'), findsOneWidget);
+    expect(find.textContaining('PI-AV2'), findsOneWidget);
+
+    // AV1 and AV2 run at the same time -> side by side, same width.
+    final av1 = tester.getRect(find.textContaining('PI-AV1'));
+    final av2 = tester.getRect(find.textContaining('PI-AV2'));
+    // Same row (my card's text sits 1 px lower because of the outline).
+    expect(av1.top, closeTo(av2.top, 1));
+    expect(av1.left, lessThan(av2.left));
+
+    await tester.tap(find.text('Moji termini'));
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('PI-AV2'), findsNothing);
+  });
+
   testWidgets('day without my classes shows the empty state', (tester) async {
     await _startApp(tester, saved: _savedSetup);
 

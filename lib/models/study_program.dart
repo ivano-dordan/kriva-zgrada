@@ -1,12 +1,13 @@
 enum StudyCategory {
-  undergraduate('Sveučilišni prijediplomski'),
-  graduate('Sveučilišni diplomski'),
-  professional('Stručni studiji'),
-  bridging('Razlikovne obveze');
+  undergraduate('Sveučilišni prijediplomski', 'Sveuč. prijediplomski'),
+  graduate('Sveučilišni diplomski', 'Sveuč. diplomski'),
+  professional('Stručni studiji', 'Stručni studij'),
+  bridging('Razlikovne obveze', 'Razlikovne obveze');
 
-  const StudyCategory(this.label);
+  const StudyCategory(this.label, this.shortLabel);
 
   final String label;
+  final String shortLabel; // for the header chip's second line
 }
 
 /// One link in "ODABIR STUDIJA I GODINE", e.g. "3.g. PI" -> 3-59.
@@ -51,4 +52,7 @@ class StudyProgram {
     };
     return '$prefix ${option.year}. godina';
   }
+
+  /// Second line of the header chip, e.g. "Sveuč. prijediplomski · Računarstvo".
+  String get subtitle => '${category.shortLabel} · $name';
 }

@@ -33,6 +33,18 @@ final selectedDayProvider = NotifierProvider<SelectedDayNotifier, DateTime>(
   SelectedDayNotifier.new,
 );
 
+/// false = Moji termini, true = Svi termini.
+class ShowAllNotifier extends Notifier<bool> {
+  @override
+  bool build() => false;
+
+  void set(bool showAll) => state = showAll;
+}
+
+final showAllProvider = NotifierProvider<ShowAllNotifier, bool>(
+  ShowAllNotifier.new,
+);
+
 /// Monday of the selected day's week. Picking another day in the same
 /// week gives the same Monday, so nothing that watches this rebuilds.
 final selectedWeekProvider = Provider<DateTime>(

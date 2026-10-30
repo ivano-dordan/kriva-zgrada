@@ -8,16 +8,18 @@ final sharedPreferencesProvider = Provider<SharedPreferences>(
 
 /// The study picked in Korak 1.
 class SavedStudy {
-  const SavedStudy({required this.code, required this.name});
+  const SavedStudy({required this.code, required this.name, this.subtitle});
 
   final String code; // '3-59'
   final String name; // 'PI 3. godina'
+  final String? subtitle; // 'Sveuč. prijediplomski · Računarstvo'
 }
 
 /// The study picked in Korak 1, or null if not picked yet.
 class StudyNotifier extends Notifier<SavedStudy?> {
   static const _codeKey = 'studyCode';
   static const _nameKey = 'studyName';
+  static const _subtitleKey = 'studySubtitle';
 
   @override
   SavedStudy? build() {
@@ -27,13 +29,21 @@ class StudyNotifier extends Notifier<SavedStudy?> {
     if (code == null || name == null) {
       return null;
     }
-    return SavedStudy(code: code, name: name);
+    return SavedStudy(
+      code: code,
+      name: name,
+      // Missing for studies saved before the subtitle existed.
+      subtitle: prefs.getString(_subtitleKey),
+    );
   }
 
   Future<void> save(SavedStudy study) async {
     final prefs = ref.read(sharedPreferencesProvider);
     await prefs.setString(_codeKey, study.code);
     await prefs.setString(_nameKey, study.name);
+    if (study.subtitle case final subtitle?) {
+      await prefs.setString(_subtitleKey, subtitle);
+    }
     // Groups belong to one study, so a different study needs new groups.
     if (study.code != state?.code) {
       await ref.read(myGroupsProvider.notifier).clear();

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'package:ferit_raspored/screens/study_screen.dart';
 import 'package:ferit_raspored/theme/app_colors.dart';
+import 'package:ferit_raspored/widgets/app_logo.dart';
 
 /// Početni zaslon – shown until the student has chosen a study.
 class WelcomeScreen extends StatelessWidget {
@@ -9,36 +10,42 @@ class WelcomeScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme;
-
     return Scaffold(
-      backgroundColor: AppColors.bg,
+      backgroundColor: Colors.white,
       body: Column(
         children: [
-          Expanded(
-            child: SafeArea(
+          // At least 46% of the screen (as in the design), more if the text
+          // needs it on a small phone or with a large system font.
+          ConstrainedBox(
+            constraints: BoxConstraints(
+              minHeight: MediaQuery.sizeOf(context).height * 0.46,
+            ),
+            child: const SafeArea(
               bottom: false,
               child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 32),
+                padding: EdgeInsets.fromLTRB(28, 24, 28, 0),
                 child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const _Logo(),
-                    const SizedBox(height: 24),
+                    AppLogo(size: 96),
+                    SizedBox(height: 24),
                     Text(
                       'Neslužbeni FERIT raspored',
-                      textAlign: TextAlign.center,
-                      style: textTheme.headlineSmall?.copyWith(
-                        color: AppColors.navy,
+                      style: TextStyle(
+                        fontSize: 34,
+                        height: 1.15,
                         fontWeight: FontWeight.w700,
+                        color: AppColors.navy,
                       ),
                     ),
-                    const SizedBox(height: 12),
+                    SizedBox(height: 20),
                     Text(
                       'Odaberi studij i grupe jednom i odmah vidi samo '
                       'svoje termine.',
-                      textAlign: TextAlign.center,
-                      style: textTheme.bodyLarge?.copyWith(
+                      style: TextStyle(
+                        fontSize: 16,
+                        height: 1.5,
                         color: AppColors.textMuted,
                       ),
                     ),
@@ -48,57 +55,60 @@ class WelcomeScreen extends StatelessWidget {
             ),
           ),
           Expanded(
-            child: Container(
-              width: double.infinity,
-              decoration: const BoxDecoration(
+            child: ClipPath(
+              clipper: _ArcClipper(),
+              child: Container(
+                width: double.infinity,
                 color: AppColors.navy,
-                // Elliptical corners give the curved top edge.
-                borderRadius: BorderRadius.vertical(
-                  top: Radius.elliptical(300, 60),
-                ),
-              ),
-              child: SafeArea(
-                top: false,
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(32, 48, 32, 24),
-                  child: Column(
-                    children: [
-                      const Icon(
-                        Icons.school,
-                        size: 72,
-                        color: AppColors.onNavyMuted,
-                      ),
-                      const Spacer(),
-                      SizedBox(
-                        width: double.infinity,
-                        child: FilledButton(
-                          style: FilledButton.styleFrom(
-                            backgroundColor: Colors.white,
-                            foregroundColor: AppColors.navy,
-                            padding: const EdgeInsets.symmetric(vertical: 16),
-                            textStyle: const TextStyle(
-                              fontSize: 16,
-                              fontWeight: FontWeight.w600,
+                child: SafeArea(
+                  top: false,
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(28, 40, 28, 16),
+                    child: Column(
+                      children: [
+                        const Expanded(
+                          child: Center(
+                            child: Icon(
+                              Icons.school_outlined,
+                              size: 72,
+                              color: Colors.white,
                             ),
                           ),
-                          onPressed: () => Navigator.of(context).push(
-                            MaterialPageRoute(
-                              builder: (context) => const StudyScreen(),
+                        ),
+                        SizedBox(
+                          width: double.infinity,
+                          height: 56,
+                          child: FilledButton(
+                            style: FilledButton.styleFrom(
+                              backgroundColor: Colors.white,
+                              foregroundColor: AppColors.navy,
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(16),
+                              ),
+                              textStyle: const TextStyle(
+                                fontSize: 16,
+                                fontWeight: FontWeight.w700,
+                              ),
                             ),
+                            onPressed: () => Navigator.of(context).push(
+                              MaterialPageRoute(
+                                builder: (context) => const StudyScreen(),
+                              ),
+                            ),
+                            child: const Text('Započni'),
                           ),
-                          child: const Text('Započni'),
                         ),
-                      ),
-                      const SizedBox(height: 16),
-                      const Text(
-                        'Neslužbena aplikacija, nije povezana s FERIT-om.',
-                        textAlign: TextAlign.center,
-                        style: TextStyle(
-                          fontSize: 12,
-                          color: AppColors.onNavyMuted,
+                        const SizedBox(height: 16),
+                        const Text(
+                          'Neslužbena aplikacija, nije povezana s FERIT-om.',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            fontSize: 13,
+                            color: AppColors.onNavyMuted,
+                          ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
                 ),
               ),
@@ -110,41 +120,22 @@ class WelcomeScreen extends StatelessWidget {
   }
 }
 
-/// Placeholder logo (96 px) until we have a real app icon.
-class _Logo extends StatelessWidget {
-  const _Logo();
+/// Cuts the top edge into one arc: highest in the middle, lower at the sides.
+class _ArcClipper extends CustomClipper<Path> {
+  static const _sideDrop = 26.0;
 
   @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: 96,
-      height: 96,
-      decoration: BoxDecoration(
-        color: AppColors.logoNavy,
-        borderRadius: BorderRadius.circular(24),
-      ),
-      child: const Stack(
-        alignment: Alignment.center,
-        children: [
-          Icon(Icons.calendar_month, size: 52, color: Colors.white),
-          Positioned(
-            right: 16,
-            top: 16,
-            child: CircleAvatar(
-              radius: 6,
-              backgroundColor: AppColors.accentYellow,
-            ),
-          ),
-          Positioned(
-            left: 16,
-            bottom: 16,
-            child: CircleAvatar(
-              radius: 6,
-              backgroundColor: AppColors.accentBlue,
-            ),
-          ),
-        ],
-      ),
-    );
+  Path getClip(Size size) {
+    // A quadratic curve's middle point lies halfway between the control
+    // point and the ends, so a control point at -26 puts the peak at 0.
+    return Path()
+      ..moveTo(0, _sideDrop)
+      ..quadraticBezierTo(size.width / 2, -_sideDrop, size.width, _sideDrop)
+      ..lineTo(size.width, size.height)
+      ..lineTo(0, size.height)
+      ..close();
   }
+
+  @override
+  bool shouldReclip(_ArcClipper oldClipper) => false;
 }

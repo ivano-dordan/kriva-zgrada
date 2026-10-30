@@ -38,7 +38,13 @@ class _StudyScreenState extends ConsumerState<StudyScreen> {
     final option = _option!;
     await ref
         .read(studyProvider.notifier)
-        .save(SavedStudy(code: option.code, name: program.displayName(option)));
+        .save(
+          SavedStudy(
+            code: option.code,
+            name: program.displayName(option),
+            subtitle: program.subtitle,
+          ),
+        );
     // Opened from Moji termini -> go back. First launch -> main.dart
     // switches to Korak 2 by itself when the saved study changes.
     if (mounted && Navigator.of(context).canPop()) {
