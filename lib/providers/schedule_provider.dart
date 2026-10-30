@@ -3,9 +3,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:ferit_raspored/data/ferit_api.dart';
 import 'package:ferit_raspored/data/schedule_parser.dart';
 import 'package:ferit_raspored/data/study_parser.dart';
-import 'package:ferit_raspored/models/lecture.dart';
 import 'package:ferit_raspored/models/study_program.dart';
+import 'package:ferit_raspored/models/week_schedule.dart';
 import 'package:ferit_raspored/providers/settings_provider.dart';
+import 'package:ferit_raspored/utils/dates.dart';
 
 /// All study programs, for Korak 1.
 final studyProgramsProvider = FutureProvider<List<StudyProgram>>(
@@ -13,30 +14,50 @@ final studyProgramsProvider = FutureProvider<List<StudyProgram>>(
   retry: (retryCount, error) => null,
 );
 
-/// Every class of the current week for the chosen study program.
+/// "Today". A provider so tests can pretend it's a different day.
+final todayProvider = Provider<DateTime>((ref) => dateOnly(DateTime.now()));
+
+/// The day shown in Moji termini.
+class SelectedDayNotifier extends Notifier<DateTime> {
+  @override
+  DateTime build() {
+    final today = ref.watch(todayProvider);
+    // There's no class on Sunday, so start with next Monday.
+    return today.weekday == DateTime.sunday ? addDays(today, 1) : today;
+  }
+
+  void select(DateTime day) => state = dateOnly(day);
+}
+
+final selectedDayProvider = NotifierProvider<SelectedDayNotifier, DateTime>(
+  SelectedDayNotifier.new,
+);
+
+/// Monday of the selected day's week. Picking another day in the same
+/// week gives the same Monday, so nothing that watches this rebuilds.
+final selectedWeekProvider = Provider<DateTime>(
+  (ref) => mondayOf(ref.watch(selectedDayProvider)),
+);
+
+/// One week of the chosen study, by that week's Monday.
 ///
-/// Downloaded once and kept in memory, so changing screens doesn't refetch.
-/// Choosing a different study downloads that study's schedule.
-final scheduleProvider = FutureProvider<List<Lecture>>(
-  (ref) async {
+/// A family keeps a separate cached result per Monday, so going back to a
+/// week you've already seen doesn't download it again.
+final scheduleProvider = FutureProvider.family<WeekSchedule, DateTime>(
+  (ref, monday) async {
     final study = ref.watch(studyProvider);
     if (study == null) {
       throw StateError('No study chosen yet');
     }
-    final html = await fetchSchedulePage(DateTime.now(), study.code);
-    return parseSchedule(html);
+    final html = await fetchSchedulePage(monday, study.code);
+    return parseWeekSchedule(html);
   },
   // No automatic retries: be polite to FERIT, the user can tap "Pokušaj ponovno".
   retry: (retryCount, error) => null,
 );
 
-/// Only the classes for my groups. Classes without a group are for everyone.
-final myLecturesProvider = FutureProvider<List<Lecture>>((ref) async {
-  final myGroups = ref.watch(myGroupsProvider) ?? {};
-  final lectures = await ref.watch(scheduleProvider.future);
-  return lectures
-      .where(
-        (lecture) => lecture.group == null || myGroups.contains(lecture.group),
-      )
-      .toList();
-}, retry: (retryCount, error) => null);
+/// The week the user is looking at right now.
+final selectedWeekScheduleProvider = FutureProvider<WeekSchedule>(
+  (ref) => ref.watch(scheduleProvider(ref.watch(selectedWeekProvider)).future),
+  retry: (retryCount, error) => null,
+);

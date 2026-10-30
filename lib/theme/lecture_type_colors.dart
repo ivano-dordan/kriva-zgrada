@@ -9,7 +9,7 @@ extension LectureTypeColors on LectureType {
     LectureType.av => const Color(0xFFE0E9FF),
     LectureType.lv => const Color(0xFFFFE0D2),
     LectureType.kv => const Color(0xFFFFF0B3),
-    LectureType.unknown => const Color(0xFFF4F6FA),
+    LectureType.unknown => const Color(0xFFE4E7EC), // grey
   };
 
   Color get labelColor => switch (this) {

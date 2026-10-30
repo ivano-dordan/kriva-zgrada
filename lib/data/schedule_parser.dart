@@ -2,15 +2,31 @@ import 'package:html/dom.dart';
 import 'package:html/parser.dart' as html_parser;
 
 import 'package:ferit_raspored/models/lecture.dart';
+import 'package:ferit_raspored/models/week_schedule.dart';
 
 // "(16/30)" -> 16 and 30
 final _countPattern = RegExp(r'\((\d+)/(\d+)\)');
 // "dates=20261019T060000Z/20261019T091500Z" (the "/" is sometimes "%2F")
 final _datesPattern = RegExp(r'dates=(\d{8}T\d{6}Z)(?:/|%2F)(\d{8}T\d{6}Z)');
 
-/// Turns one downloaded schedule page into a list of lectures.
-List<Lecture> parseSchedule(String html) {
+/// Turns one downloaded schedule page into its lectures and week label.
+WeekSchedule parseWeekSchedule(String html) {
   final document = html_parser.parse(html);
+  // <a class='kalendarski-pregled' id='kalendar'>4. nastavni tj. </a>
+  // By id: another link on the page has the same class.
+  final weekLabel = document.querySelector('a#kalendar')?.text.trim();
+
+  return WeekSchedule(
+    lectures: _parseLectures(document),
+    weekLabel: weekLabel == null || weekLabel.isEmpty ? null : weekLabel,
+  );
+}
+
+/// Turns one downloaded schedule page into a list of lectures.
+List<Lecture> parseSchedule(String html) =>
+    _parseLectures(html_parser.parse(html));
+
+List<Lecture> _parseLectures(Document document) {
   final lectures = <Lecture>[];
 
   for (final block in document.querySelectorAll('div.blokovi')) {

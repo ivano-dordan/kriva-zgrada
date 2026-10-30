@@ -27,6 +27,17 @@ const _html = '''
 void main() {
   final lectures = parseSchedule(_html);
 
+  test('reads the week label', () {
+    // The real page has a second link with the same class, before it.
+    const page =
+        '<a class="kalendarski-pregled" href="#kalendar">Prikaži&nbsp;pregled '
+        'izvođenja nastave i ispita u kalendarskom obliku</a>'
+        "<a href='#kalendar' class='kalendarski-pregled' id='kalendar'>"
+        '4. nastavni tj. </a>';
+    expect(parseWeekSchedule(page + _html).weekLabel, '4. nastavni tj.');
+    expect(parseWeekSchedule(_html).weekLabel, isNull);
+  });
+
   test('finds every block', () {
     expect(lectures.length, 2);
   });

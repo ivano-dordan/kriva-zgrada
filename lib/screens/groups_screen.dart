@@ -39,7 +39,7 @@ class _GroupsScreenState extends ConsumerState<GroupsScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final schedule = ref.watch(scheduleProvider);
+    final schedule = ref.watch(selectedWeekScheduleProvider);
     final studyName = ref.watch(studyProvider)?.name ?? 'Odaberi grupe';
 
     return Scaffold(
@@ -48,8 +48,8 @@ class _GroupsScreenState extends ConsumerState<GroupsScreen> {
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (error, stackTrace) =>
             ErrorMessage(onRetry: () => ref.invalidate(scheduleProvider)),
-        data: (lectures) => _GroupSections(
-          groupsByType: _groupsByType(lectures),
+        data: (week) => _GroupSections(
+          groupsByType: _groupsByType(week.lectures),
           selected: _selected,
           onToggle: _toggle,
         ),

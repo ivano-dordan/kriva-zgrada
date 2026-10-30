@@ -1,14 +1,13 @@
-import 'dart:async';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:ferit_raspored/data/dummy_lectures.dart';
 import 'package:ferit_raspored/main.dart';
-import 'package:ferit_raspored/models/lecture.dart';
 import 'package:ferit_raspored/models/study_program.dart';
+import 'package:ferit_raspored/models/week_schedule.dart';
 import 'package:ferit_raspored/providers/schedule_provider.dart';
 import 'package:ferit_raspored/providers/settings_provider.dart';
 
@@ -30,12 +29,19 @@ const _programs = [
   ),
 ];
 
-/// Starts the app with fake saved settings and a fake schedule, so the
-/// tests never touch the phone's storage or FERIT's server.
+// The dummy week starts on Monday 19.10.2026.
+final _monday = DateTime(2026, 10, 19);
+final _dummyWeek = WeekSchedule(
+  lectures: dummyLectures,
+  weekLabel: '4. nastavni tj.',
+);
+
+/// Starts the app with fake saved settings, a fake "today" and a fake
+/// schedule, so the tests never touch the phone's storage or FERIT's server.
 Future<SharedPreferences> _startApp(
   WidgetTester tester, {
   required Map<String, Object> saved,
-  required FutureOr<List<Lecture>> Function(Ref ref) schedule,
+  bool offline = false,
 }) async {
   SharedPreferences.setMockInitialValues(saved);
   final prefs = await SharedPreferences.getInstance();
@@ -44,7 +50,10 @@ Future<SharedPreferences> _startApp(
     ProviderScope(
       overrides: [
         sharedPreferencesProvider.overrideWithValue(prefs),
-        scheduleProvider.overrideWith(schedule),
+        todayProvider.overrideWithValue(_monday),
+        scheduleProvider.overrideWith(
+          (ref, monday) => offline ? throw Exception('offline') : _dummyWeek,
+        ),
         studyProgramsProvider.overrideWith((ref) => _programs),
       ],
       child: const MyApp(),
@@ -55,26 +64,38 @@ Future<SharedPreferences> _startApp(
 }
 
 void main() {
-  testWidgets('shows only my groups, matched exactly', (tester) async {
-    await _startApp(
-      tester,
-      saved: _savedSetup,
-      schedule: (ref) => dummyLectures,
-    );
+  // Use the default font in tests instead of downloading Inter.
+  GoogleFonts.config.allowRuntimeFetching = false;
 
-    expect(find.text('Moji termini'), findsOneWidget);
+  testWidgets('shows only my groups for the selected day', (tester) async {
+    await _startApp(tester, saved: _savedSetup);
+
+    expect(find.text('Ponedjeljak, 19. listopada'), findsOneWidget);
+    expect(find.text('4. nastavni tj.'), findsOneWidget);
     expect(find.textContaining('PI-AV1'), findsOneWidget);
     expect(find.textContaining('PI-AV2'), findsNothing);
+    // Wednesday's class isn't shown on Monday.
+    expect(find.textContaining('PI-PR1'), findsNothing);
+
+    await tester.tap(find.text('Sri'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Srijeda, 21. listopada'), findsOneWidget);
     expect(find.textContaining('PI-PR1'), findsOneWidget);
     expect(find.textContaining('PI-PR2'), findsNothing);
   });
 
+  testWidgets('day without my classes shows the empty state', (tester) async {
+    await _startApp(tester, saved: _savedSetup);
+
+    await tester.tap(find.text('Sub'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Danas nema nastave'), findsOneWidget);
+  });
+
   testWidgets('shows a retry button when the download fails', (tester) async {
-    await _startApp(
-      tester,
-      saved: _savedSetup,
-      schedule: (ref) => throw Exception('offline'),
-    );
+    await _startApp(tester, saved: _savedSetup, offline: true);
 
     expect(find.text('Pokušaj ponovno'), findsOneWidget);
   });
@@ -82,11 +103,7 @@ void main() {
   testWidgets('first launch: welcome, study, groups, then my classes', (
     tester,
   ) async {
-    final prefs = await _startApp(
-      tester,
-      saved: {},
-      schedule: (ref) => dummyLectures,
-    );
+    final prefs = await _startApp(tester, saved: {});
 
     // Početni zaslon
     expect(
@@ -112,7 +129,8 @@ void main() {
     await tester.tap(find.text('Prikaži raspored'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Moji termini'), findsOneWidget);
+    // Moji termini, Monday
+    expect(find.text('PI 3. godina'), findsOneWidget); // program chip
     expect(find.textContaining('PI-AV2'), findsOneWidget);
     expect(find.textContaining('PI-AV1'), findsNothing);
     expect(prefs.getString('studyCode'), '3-59');

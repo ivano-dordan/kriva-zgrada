@@ -34,6 +34,10 @@ class Lecture {
   final int occurrence; // the 8 in "(8/30)"
   final int totalOccurrences; // the 30 in "(8/30)"
 
+  /// Exact label match; classes without a group label are for everyone.
+  bool isForGroups(Set<String> groups) =>
+      group == null || groups.contains(group);
+
   @override
   String toString() =>
       '$subject (${type.code}) ${group ?? '[nepoznata grupa]'} · $room';
