@@ -591,6 +591,25 @@ void main() {
     expect(prefs.getStringList('myGroups'), ['PI-PR']);
   });
 
+  testWidgets('offline: shows the saved week with a note', (tester) async {
+    await _startApp(
+      tester,
+      saved: _savedSetup,
+      week: WeekSchedule(
+        lectures: dummyLectures,
+        weekLabel: '4. nastavni tj.',
+        savedAt: DateTime(2026, 10, 18, 14, 20),
+        isOffline: true,
+      ),
+    );
+
+    expect(
+      find.text('Bez interneta · spremljeno 18.10. u 14:20'),
+      findsOneWidget,
+    );
+    expect(find.textContaining('PI-AV1'), findsOneWidget); // still shown
+  });
+
   testWidgets('day without my classes shows the empty state', (tester) async {
     await _startApp(tester, saved: _savedSetup);
 

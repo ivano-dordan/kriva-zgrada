@@ -1,7 +1,9 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:ferit_raspored/data/ferit_api.dart';
+import 'package:ferit_raspored/data/schedule_cache.dart';
 import 'package:ferit_raspored/data/schedule_parser.dart';
+import 'package:ferit_raspored/data/schedule_repository.dart';
 import 'package:ferit_raspored/data/study_parser.dart';
 import 'package:ferit_raspored/models/study_program.dart';
 import 'package:ferit_raspored/models/week_schedule.dart';
@@ -62,18 +64,31 @@ final selectedWeekProvider = Provider<DateTime>(
   (ref) => mondayOf(ref.watch(selectedDayProvider)),
 );
 
+/// Weeks saved on the phone. Created in main() (it needs the app's
+/// folder), then overridden there – like [sharedPreferencesProvider].
+final scheduleCacheProvider = Provider<ScheduleCache>(
+  (ref) => throw UnimplementedError('Overridden in main()'),
+);
+
 /// One week of the chosen study, by that week's Monday.
 ///
-/// A family keeps a separate cached result per Monday, so going back to a
-/// week you've already seen doesn't download it again.
+/// Two layers of caching: a family keeps each Monday's result in memory
+/// while the app runs, and [loadWeek] keeps it on the phone between runs
+/// (and for offline use).
 final scheduleProvider = FutureProvider.family<WeekSchedule, DateTime>(
   (ref, monday) async {
     final study = ref.watch(studyProvider);
     if (study == null) {
       throw StateError('No study chosen yet');
     }
-    final html = await fetchSchedulePage(monday, study.code);
-    return parseWeekSchedule(html);
+    return loadWeek(
+      cache: ref.watch(scheduleCacheProvider),
+      download: () async =>
+          parseWeekSchedule(await fetchSchedulePage(monday, study.code)),
+      studyCode: study.code,
+      monday: monday,
+      now: DateTime.now(),
+    );
   },
   // No automatic retries: be polite to FERIT, the user can tap "Pokušaj ponovno".
   retry: (retryCount, error) => null,

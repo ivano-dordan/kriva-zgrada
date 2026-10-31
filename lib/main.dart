@@ -1,8 +1,13 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:ferit_raspored/data/schedule_cache.dart';
+import 'package:ferit_raspored/providers/schedule_provider.dart';
 import 'package:ferit_raspored/providers/settings_provider.dart';
 import 'package:ferit_raspored/screens/groups_screen.dart';
 import 'package:ferit_raspored/screens/home_screen.dart';
@@ -13,10 +18,17 @@ Future<void> main() async {
   // Needed before using plugins (like shared_preferences) ahead of runApp.
   WidgetsFlutterBinding.ensureInitialized();
   final prefs = await SharedPreferences.getInstance();
+  // The app's private folder for files that aren't documents (Android:
+  // /data/data/…/files, iOS: Library/Application Support).
+  final appFolder = await getApplicationSupportDirectory();
+  final cache = FileScheduleCache(Directory('${appFolder.path}/schedule'));
 
   runApp(
     ProviderScope(
-      overrides: [sharedPreferencesProvider.overrideWithValue(prefs)],
+      overrides: [
+        sharedPreferencesProvider.overrideWithValue(prefs),
+        scheduleCacheProvider.overrideWithValue(cache),
+      ],
       child: const MyApp(),
     ),
   );

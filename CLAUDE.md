@@ -41,6 +41,9 @@ Each class block on the page contains:
 
 Be polite to FERIT's server: cache results locally, don't refetch on every screen change.
 
+### Offline cache (phase 7)
+Each downloaded week is saved as JSON (`{studyCode}_{YYYY-MM-DD}.json`, ~5 KB) in the app support folder (`path_provider`), via `ScheduleCache` (`FileScheduleCache` in the app, `MemoryScheduleCache` in tests). `loadWeek` decides: a saved copy is used without asking FERIT if it's under 3 hours old, or if it was saved after its week ended (past weeks never change). Otherwise the week is downloaded and saved. If the download fails, an older saved copy is shown with "Bez interneta · spremljeno 31.10. u 14:20" on the Dan screen; with nothing saved, the error with "Pokušaj ponovno" is shown. Old files aren't cleaned up yet (small).
+
 ### Group filtering
 Filter by **exact group label**, never by prefix. Labels seen for Računarstvo 3.g. PI (week of 19.10.2026):
 `PI-PR, PI-PR1, PI-PR2, PI-AV, PI-AV1, PI-AV2, PI-LV1…PI-LV5` (KV groups appear in other weeks).

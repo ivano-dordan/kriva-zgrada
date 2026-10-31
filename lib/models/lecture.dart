@@ -65,6 +65,40 @@ class Lecture {
   bool isForGroups(Set<String> groups) =>
       isForWholeYear || group == null || groups.contains(group);
 
+  /// For saving on the phone: a Map that `jsonEncode` turns into text.
+  /// Times are saved in UTC, so they stay right if the phone's time zone
+  /// changes (e.g. summer time).
+  Map<String, Object?> toJson() => {
+    'subject': subject,
+    'type': type.name, // 'pr', 'lv', …
+    'start': start.toUtc().toIso8601String(),
+    'end': end.toUtc().toIso8601String(),
+    'room': room,
+    'professor': professor,
+    'group': group,
+    'occurrence': occurrence,
+    'totalOccurrences': totalOccurrences,
+    'isForWholeYear': isForWholeYear,
+    'note': note,
+  };
+
+  /// The opposite of [toJson]. Throws if the data doesn't fit, e.g. a file
+  /// saved by an older version of the app – the cache then just downloads
+  /// the week again.
+  factory Lecture.fromJson(Map<String, Object?> json) => Lecture(
+    subject: json['subject']! as String,
+    type: LectureType.values.byName(json['type']! as String),
+    start: DateTime.parse(json['start']! as String).toLocal(),
+    end: DateTime.parse(json['end']! as String).toLocal(),
+    room: json['room']! as String,
+    professor: json['professor']! as String,
+    group: json['group'] as String?,
+    occurrence: json['occurrence']! as int,
+    totalOccurrences: json['totalOccurrences']! as int,
+    isForWholeYear: json['isForWholeYear']! as bool,
+    note: json['note'] as String?,
+  );
+
   /// What the card and Detalji show in place of the group.
   String get groupLabel =>
       isForWholeYear ? 'Cijela godina' : group ?? '[nepoznata grupa]';

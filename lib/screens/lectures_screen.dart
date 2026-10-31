@@ -56,6 +56,7 @@ class LecturesScreen extends ConsumerWidget {
                     ),
                     children: [
                       _DayTitle(day: day, weekLabel: week.weekLabel),
+                      if (week.isOffline) _OfflineNote(savedAt: week.savedAt),
                       const SizedBox(height: 12),
                       if (lectures.isEmpty)
                         _EmptyDay(showAll: showAll)
@@ -403,6 +404,43 @@ class _DayTitle extends StatelessWidget {
         Expanded(child: Text(formatLongDate(day), style: _style)),
         if (weekLabel case final label?) Text(label, style: _style),
       ],
+    );
+  }
+}
+
+/// "Bez interneta · spremljeno 31.10. u 14:20" – shown when the download
+/// failed and this is the copy saved on the phone.
+class _OfflineNote extends StatelessWidget {
+  const _OfflineNote({required this.savedAt});
+
+  final DateTime? savedAt;
+
+  @override
+  Widget build(BuildContext context) {
+    final time = savedAt;
+    final text = time == null
+        ? 'Bez interneta · prikazan spremljeni raspored'
+        : 'Bez interneta · spremljeno ${time.day}.${time.month}. '
+              'u ${formatTime(time)}';
+
+    return Padding(
+      padding: const EdgeInsets.only(top: 8),
+      child: Row(
+        children: [
+          const Icon(
+            Icons.cloud_off_outlined,
+            size: 16,
+            color: AppColors.textMuted,
+          ),
+          const SizedBox(width: 6),
+          Expanded(
+            child: Text(
+              text,
+              style: const TextStyle(fontSize: 13, color: AppColors.textMuted),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
