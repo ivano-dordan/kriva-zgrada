@@ -19,7 +19,11 @@ class LecturesScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final day = ref.watch(selectedDayProvider);
-    final week = ref.watch(selectedWeekScheduleProvider);
+    final monday = ref.watch(selectedWeekProvider);
+    // Watched directly (not through selectedWeekScheduleProvider): when it's
+    // refreshed, .when() keeps showing the old week until the new one is in,
+    // instead of a spinner.
+    final week = ref.watch(scheduleProvider(monday));
     final myGroups = ref.watch(myGroupsProvider) ?? {};
     final showAll = ref.watch(showAllProvider);
 
@@ -32,6 +36,8 @@ class LecturesScreen extends ConsumerWidget {
             child: _SwipeDays(
               day: day,
               child: week.when(
+                // After an error, "Pokušaj ponovno" should show the spinner.
+                skipLoadingOnRefresh: !week.hasError,
                 loading: () => const Center(child: CircularProgressIndicator()),
                 error: (error, stackTrace) => ErrorMessage(
                   onRetry: () => ref.invalidate(scheduleProvider),
@@ -47,28 +53,34 @@ class LecturesScreen extends ConsumerWidget {
                           .toList()
                         ..sort((a, b) => a.start.compareTo(b.start));
 
-                  return ListView(
-                    padding: EdgeInsets.fromLTRB(
-                      screenSidePadding,
-                      20,
-                      screenSidePadding,
-                      bottomNavSpace(context),
+                  // Pull down to download this week again right now.
+                  return RefreshIndicator(
+                    onRefresh: () => refreshWeek(ref, monday),
+                    child: ListView(
+                      // Pullable even when the day is short (or empty).
+                      physics: const AlwaysScrollableScrollPhysics(),
+                      padding: EdgeInsets.fromLTRB(
+                        screenSidePadding,
+                        20,
+                        screenSidePadding,
+                        bottomNavSpace(context),
+                      ),
+                      children: [
+                        _DayTitle(day: day, weekLabel: week.weekLabel),
+                        if (week.isOffline) _OfflineNote(savedAt: week.savedAt),
+                        const SizedBox(height: 12),
+                        if (lectures.isEmpty)
+                          _EmptyDay(showAll: showAll)
+                        else
+                          _Timeline(
+                            lectures: lectures,
+                            // The "mine" icon only makes sense when others are
+                            // shown too.
+                            isMine: (lecture) =>
+                                showAll && lecture.isForGroups(myGroups),
+                          ),
+                      ],
                     ),
-                    children: [
-                      _DayTitle(day: day, weekLabel: week.weekLabel),
-                      if (week.isOffline) _OfflineNote(savedAt: week.savedAt),
-                      const SizedBox(height: 12),
-                      if (lectures.isEmpty)
-                        _EmptyDay(showAll: showAll)
-                      else
-                        _Timeline(
-                          lectures: lectures,
-                          // The "mine" icon only makes sense when others are
-                          // shown too.
-                          isMine: (lecture) =>
-                              showAll && lecture.isForGroups(myGroups),
-                        ),
-                    ],
                   );
                 },
               ),

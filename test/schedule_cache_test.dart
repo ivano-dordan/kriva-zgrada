@@ -127,6 +127,23 @@ void main() {
       expect(downloads, 2);
     });
 
+    test('pull-to-refresh downloads even a fresh copy', () async {
+      await load(now: tuesday);
+      await loadWeek(
+        cache: cache,
+        download: () async {
+          downloads++;
+          return _week;
+        },
+        studyCode: '1-65',
+        monday: _monday,
+        now: tuesday.add(const Duration(minutes: 5)),
+        forceDownload: true,
+      );
+
+      expect(downloads, 2);
+    });
+
     test('saved after the week ended: never downloaded again', () async {
       final nextWeek = DateTime(2026, 12, 1);
       await load(now: nextWeek);

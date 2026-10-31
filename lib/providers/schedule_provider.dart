@@ -70,6 +70,15 @@ final scheduleCacheProvider = Provider<ScheduleCache>(
   (ref) => throw UnimplementedError('Overridden in main()'),
 );
 
+/// Downloads and parses one week from FERIT. A provider, so tests can
+/// replace FERIT with a fake.
+final weekDownloaderProvider =
+    Provider<Future<WeekSchedule> Function(String studyCode, DateTime monday)>(
+      (ref) =>
+          (studyCode, monday) async =>
+              parseWeekSchedule(await fetchSchedulePage(monday, studyCode)),
+    );
+
 /// One week of the chosen study, by that week's Monday.
 ///
 /// Two layers of caching: a family keeps each Monday's result in memory
@@ -81,10 +90,10 @@ final scheduleProvider = FutureProvider.family<WeekSchedule, DateTime>(
     if (study == null) {
       throw StateError('No study chosen yet');
     }
+    final download = ref.watch(weekDownloaderProvider);
     return loadWeek(
       cache: ref.watch(scheduleCacheProvider),
-      download: () async =>
-          parseWeekSchedule(await fetchSchedulePage(monday, study.code)),
+      download: () => download(study.code, monday),
       studyCode: study.code,
       monday: monday,
       now: DateTime.now(),
@@ -93,6 +102,30 @@ final scheduleProvider = FutureProvider.family<WeekSchedule, DateTime>(
   // No automatic retries: be polite to FERIT, the user can tap "Pokušaj ponovno".
   retry: (retryCount, error) => null,
 );
+
+/// Pull-to-refresh: downloads [monday]'s week from FERIT right now (even if
+/// the saved copy is fresh) and saves it, then reloads the provider, which
+/// finds the new copy on the phone. Offline, the old copy stays.
+Future<void> refreshWeek(WidgetRef ref, DateTime monday) async {
+  final study = ref.read(studyProvider);
+  if (study == null) return;
+  final download = ref.read(weekDownloaderProvider);
+  try {
+    await loadWeek(
+      cache: ref.read(scheduleCacheProvider),
+      download: () => download(study.code, monday),
+      studyCode: study.code,
+      monday: monday,
+      now: DateTime.now(),
+      forceDownload: true,
+    );
+    ref.invalidate(scheduleProvider(monday));
+    // Wait for it, so the pull-to-refresh spinner stays until it's shown.
+    await ref.read(scheduleProvider(monday).future);
+  } catch (_) {
+    // Offline with nothing saved: the screen keeps showing the error.
+  }
+}
 
 /// The week the user is looking at right now.
 final selectedWeekScheduleProvider = FutureProvider<WeekSchedule>(

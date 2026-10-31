@@ -2,17 +2,43 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:ferit_raspored/providers/home_tab_provider.dart';
+import 'package:ferit_raspored/providers/schedule_provider.dart';
 import 'package:ferit_raspored/screens/calendar_screen.dart';
 import 'package:ferit_raspored/screens/lectures_screen.dart';
 import 'package:ferit_raspored/screens/settings_screen.dart';
 import 'package:ferit_raspored/theme/app_colors.dart';
 
 /// The main app after onboarding: three tabs + the floating nav pill.
-class HomeScreen extends ConsumerWidget {
+class HomeScreen extends ConsumerStatefulWidget {
   const HomeScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<HomeScreen> createState() => _HomeScreenState();
+}
+
+class _HomeScreenState extends ConsumerState<HomeScreen> {
+  // Tells us when the app comes back to the screen (e.g. after hours in
+  // the background). Every week in memory then re-checks the 3-hour rule
+  // the next time it's shown: fresh ones come from the phone, older ones
+  // are downloaded again.
+  late final AppLifecycleListener _lifecycle;
+
+  @override
+  void initState() {
+    super.initState();
+    _lifecycle = AppLifecycleListener(
+      onResume: () => ref.invalidate(scheduleProvider),
+    );
+  }
+
+  @override
+  void dispose() {
+    _lifecycle.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final tab = ref.watch(homeTabProvider);
 
     return Scaffold(

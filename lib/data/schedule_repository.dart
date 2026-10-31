@@ -10,6 +10,9 @@ const freshFor = Duration(hours: 3);
 /// otherwise from FERIT (and saved). Without internet, an older saved copy
 /// is better than nothing, so it's returned marked as offline.
 ///
+/// [forceDownload] (pull-to-refresh) asks FERIT even if the saved copy is
+/// up to date.
+///
 /// [download] is passed in, and [now] too, so tests can pretend to be
 /// offline or at any time of day.
 Future<WeekSchedule> loadWeek({
@@ -18,9 +21,10 @@ Future<WeekSchedule> loadWeek({
   required String studyCode,
   required DateTime monday,
   required DateTime now,
+  bool forceDownload = false,
 }) async {
   final saved = await cache.read(studyCode, monday);
-  if (saved != null && _isUpToDate(saved, monday, now)) {
+  if (saved != null && !forceDownload && _isUpToDate(saved, monday, now)) {
     return saved;
   }
 

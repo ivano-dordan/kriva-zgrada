@@ -5,6 +5,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:ferit_raspored/data/dummy_lectures.dart';
+import 'package:ferit_raspored/data/schedule_cache.dart';
 import 'package:ferit_raspored/main.dart';
 import 'package:ferit_raspored/models/lecture.dart';
 import 'package:ferit_raspored/models/study_program.dart';
@@ -51,6 +52,9 @@ Future<SharedPreferences> _startApp(
   Map<String, WeekSchedule> weekByStudy = const {},
   // false: don't wait for animations, to look at them halfway.
   bool settle = true,
+  // Filled with the Mondays the app loads / downloads from (fake) FERIT.
+  List<DateTime>? loads,
+  List<DateTime>? downloads,
 }) async {
   // Phone-sized screen, like the design frame (390 × 844).
   tester.view.physicalSize = const Size(390, 844) * 3;
@@ -65,13 +69,19 @@ Future<SharedPreferences> _startApp(
       overrides: [
         sharedPreferencesProvider.overrideWithValue(prefs),
         todayProvider.overrideWithValue(_monday),
-        scheduleProvider.overrideWith(
-          (ref, monday) => offline
+        scheduleCacheProvider.overrideWithValue(MemoryScheduleCache()),
+        weekDownloaderProvider.overrideWithValue((studyCode, monday) async {
+          downloads?.add(monday);
+          return week ?? _dummyWeek;
+        }),
+        scheduleProvider.overrideWith((ref, monday) {
+          loads?.add(monday);
+          return offline
               ? throw Exception('offline')
               : weekByStudy[ref.watch(studyProvider)?.code] ??
                     week ??
-                    _dummyWeek,
-        ),
+                    _dummyWeek;
+        }),
         studyProgramsProvider.overrideWith((ref) => _programs),
       ],
       child: const MyApp(),
@@ -589,6 +599,40 @@ void main() {
 
     // PI-PR was the only Predavanja group; LV had two, so none picked.
     expect(prefs.getStringList('myGroups'), ['PI-PR']);
+  });
+
+  testWidgets('pull down on Dan downloads the week again', (tester) async {
+    final downloads = <DateTime>[];
+    await _startApp(tester, saved: _savedSetup, downloads: downloads);
+
+    await tester.fling(find.byType(ListView), const Offset(0, 300), 1000);
+    await tester.pumpAndSettle();
+
+    expect(downloads, [_monday]);
+    expect(find.textContaining('PI-AV1'), findsOneWidget); // still shown
+  });
+
+  testWidgets('coming back to the app re-checks the week', (tester) async {
+    final loads = <DateTime>[];
+    await _startApp(tester, saved: _savedSetup, loads: loads);
+    expect(loads, [_monday]);
+
+    // The phone puts the app in the background, then brings it back –
+    // step by step, as a real phone does.
+    for (final state in [
+      AppLifecycleState.inactive,
+      AppLifecycleState.hidden,
+      AppLifecycleState.paused,
+      AppLifecycleState.hidden,
+      AppLifecycleState.inactive,
+      AppLifecycleState.resumed,
+    ]) {
+      tester.binding.handleAppLifecycleStateChanged(state);
+    }
+    await tester.pumpAndSettle();
+
+    expect(loads, [_monday, _monday]);
+    expect(find.textContaining('PI-AV1'), findsOneWidget);
   });
 
   testWidgets('offline: shows the saved week with a note', (tester) async {
