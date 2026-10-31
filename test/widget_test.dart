@@ -5,11 +5,14 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:ferit_raspored/data/dummy_lectures.dart';
+import 'package:ferit_raspored/data/reminder_service.dart';
+import 'package:ferit_raspored/data/reminders.dart';
 import 'package:ferit_raspored/data/schedule_cache.dart';
 import 'package:ferit_raspored/main.dart';
 import 'package:ferit_raspored/models/lecture.dart';
 import 'package:ferit_raspored/models/study_program.dart';
 import 'package:ferit_raspored/models/week_schedule.dart';
+import 'package:ferit_raspored/providers/reminder_provider.dart';
 import 'package:ferit_raspored/providers/schedule_provider.dart';
 import 'package:ferit_raspored/providers/settings_provider.dart';
 import 'package:ferit_raspored/theme/app_colors.dart';
@@ -41,6 +44,21 @@ final _dummyWeek = WeekSchedule(
   weekLabel: '4. nastavni tj.',
 );
 
+/// Instead of real notifications: remembers what would be scheduled.
+class _FakeReminders implements ReminderService {
+  _FakeReminders({this.allowed = true});
+
+  final bool allowed;
+  List<Reminder> scheduled = [];
+
+  @override
+  Future<bool> requestPermission() async => allowed;
+
+  @override
+  Future<void> replaceAll(List<Reminder> reminders) async =>
+      scheduled = reminders;
+}
+
 /// Starts the app with fake saved settings, a fake "today" and a fake
 /// schedule, so the tests never touch the phone's storage or FERIT's server.
 Future<SharedPreferences> _startApp(
@@ -55,6 +73,7 @@ Future<SharedPreferences> _startApp(
   // Filled with the Mondays the app loads / downloads from (fake) FERIT.
   List<DateTime>? loads,
   List<DateTime>? downloads,
+  _FakeReminders? reminders,
 }) async {
   // Phone-sized screen, like the design frame (390 × 844).
   tester.view.physicalSize = const Size(390, 844) * 3;
@@ -69,6 +88,11 @@ Future<SharedPreferences> _startApp(
       overrides: [
         sharedPreferencesProvider.overrideWithValue(prefs),
         todayProvider.overrideWithValue(_monday),
+        // Monday 19.10.2026, 7:00 – before the day's first class.
+        clockProvider.overrideWithValue(() => DateTime(2026, 10, 19, 7)),
+        reminderServiceProvider.overrideWithValue(
+          reminders ?? _FakeReminders(),
+        ),
         scheduleCacheProvider.overrideWithValue(MemoryScheduleCache()),
         weekDownloaderProvider.overrideWithValue((studyCode, monday) async {
           downloads?.add(monday);
@@ -624,6 +648,58 @@ void main() {
 
     expect(dot, findsNothing);
     expect(prefs.getStringList('seenLectures'), [av1.id]);
+  });
+
+  testWidgets('Postavke: turn on reminders and pick the minutes', (
+    tester,
+  ) async {
+    final reminders = _FakeReminders();
+    final prefs = await _startApp(
+      tester,
+      saved: _savedSetup,
+      reminders: reminders,
+    );
+    await tester.tap(find.text('Postavke'));
+    await tester.pumpAndSettle();
+    expect(reminders.scheduled, isEmpty); // off by default
+
+    await tester.tap(find.byType(Switch));
+    await tester.pumpAndSettle();
+    expect(prefs.getBool('remindersEnabled'), isTrue);
+    // Monday's first class of mine: Baze podataka PI-PR at 8:15.
+    expect(reminders.scheduled.first.title, 'Za 15 min: Baze podataka');
+    expect(reminders.scheduled.first.at, DateTime(2026, 10, 19, 8));
+
+    // The chips are at the bottom of Postavke: scroll them into view.
+    await tester.ensureVisible(find.text('30 min'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('30 min'));
+    await tester.pumpAndSettle();
+    expect(reminders.scheduled.first.at, DateTime(2026, 10, 19, 7, 45));
+
+    // Off again: everything is removed.
+    await tester.tap(find.byType(Switch));
+    await tester.pumpAndSettle();
+    expect(reminders.scheduled, isEmpty);
+  });
+
+  testWidgets('Postavke: notifications refused, reminders stay off', (
+    tester,
+  ) async {
+    final prefs = await _startApp(
+      tester,
+      saved: _savedSetup,
+      reminders: _FakeReminders(allowed: false),
+    );
+    await tester.tap(find.text('Postavke'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byType(Switch));
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('nisu dopuštene'), findsOneWidget);
+    expect(tester.widget<Switch>(find.byType(Switch)).value, isFalse);
+    expect(prefs.getBool('remindersEnabled'), isNull);
   });
 
   testWidgets('pull down on Dan downloads the week again', (tester) async {

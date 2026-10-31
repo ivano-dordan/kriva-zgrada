@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:ferit_raspored/models/lecture.dart';
+import 'package:ferit_raspored/providers/reminder_provider.dart';
 import 'package:ferit_raspored/providers/settings_provider.dart';
 import 'package:ferit_raspored/screens/groups_screen.dart';
 import 'package:ferit_raspored/screens/study_category_screen.dart';
@@ -52,8 +53,10 @@ class SettingsScreen extends ConsumerWidget {
                 _SettingsCard(
                   icon: Icons.school_outlined,
                   label: 'Moj studij',
-                  action: 'Promijeni',
-                  onAction: () => _open(context, const StudyCategoryScreen()),
+                  trailing: _CardAction(
+                    label: 'Promijeni',
+                    onTap: () => _open(context, const StudyCategoryScreen()),
+                  ),
                   children: [
                     Text(
                       study?.name ?? '',
@@ -79,8 +82,10 @@ class SettingsScreen extends ConsumerWidget {
                 _SettingsCard(
                   icon: Icons.people_outline,
                   label: 'Moje grupe',
-                  action: 'Uredi',
-                  onAction: () => _open(context, const GroupsScreen()),
+                  trailing: _CardAction(
+                    label: 'Uredi',
+                    onTap: () => _open(context, const GroupsScreen()),
+                  ),
                   children: [
                     Wrap(
                       spacing: 8,
@@ -99,6 +104,8 @@ class SettingsScreen extends ConsumerWidget {
                     ),
                   ],
                 ),
+                const SizedBox(height: 14),
+                const _RemindersCard(),
               ],
             ),
           ),
@@ -126,21 +133,19 @@ class SettingsScreen extends ConsumerWidget {
   }
 }
 
-/// White rounded card: icon tile + label + action in the top row,
+/// White rounded card: icon tile + label + [trailing] in the top row,
 /// then [children].
 class _SettingsCard extends StatelessWidget {
   const _SettingsCard({
     required this.icon,
     required this.label,
-    required this.action,
-    required this.onAction,
+    required this.trailing,
     required this.children,
   });
 
   final IconData icon;
   final String label;
-  final String action;
-  final VoidCallback onAction;
+  final Widget trailing; // "Promijeni ›", or a switch
   final List<Widget> children;
 
   @override
@@ -183,30 +188,112 @@ class _SettingsCard extends StatelessWidget {
                   ),
                 ),
               ),
-              TextButton(
-                onPressed: onAction,
-                style: TextButton.styleFrom(
-                  foregroundColor: _actionColor,
-                  padding: const EdgeInsets.only(left: 12, right: 4),
-                  textStyle: const TextStyle(
-                    fontSize: 15,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(action),
-                    const Icon(Icons.chevron_right, size: 20),
-                  ],
-                ),
-              ),
+              trailing,
             ],
           ),
           const SizedBox(height: 16),
           ...children,
         ],
       ),
+    );
+  }
+}
+
+/// "Promijeni ›" – the blue text button in a card's top row.
+class _CardAction extends StatelessWidget {
+  const _CardAction({required this.label, required this.onTap});
+
+  final String label;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return TextButton(
+      onPressed: onTap,
+      style: TextButton.styleFrom(
+        foregroundColor: _actionColor,
+        padding: const EdgeInsets.only(left: 12, right: 4),
+        textStyle: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [Text(label), const Icon(Icons.chevron_right, size: 20)],
+      ),
+    );
+  }
+}
+
+/// "Podsjetnici": on/off, and 5 / 15 / 30 min before each of my classes.
+class _RemindersCard extends ConsumerWidget {
+  const _RemindersCard();
+
+  Future<void> _toggle(BuildContext context, WidgetRef ref, bool on) async {
+    final changed = await ref
+        .read(reminderSettingsProvider.notifier)
+        .setEnabled(on);
+    if (!changed && context.mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text(
+            'Obavijesti nisu dopuštene. Uključi ih u postavkama telefona.',
+          ),
+        ),
+      );
+    }
+  }
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final settings = ref.watch(reminderSettingsProvider);
+
+    return _SettingsCard(
+      icon: Icons.notifications_outlined,
+      label: 'Podsjetnici',
+      trailing: Switch(
+        value: settings.enabled,
+        activeTrackColor: AppColors.primary,
+        onChanged: (on) => _toggle(context, ref, on),
+      ),
+      children: [
+        Text(
+          settings.enabled
+              ? 'Obavijest ${settings.minutesBefore} min prije svakog tvog '
+                    'termina.'
+              : 'Uključi za obavijest prije svakog tvog termina.',
+          style: const TextStyle(fontSize: 15, color: AppColors.textMuted),
+        ),
+        // AnimatedSize: the minute choices slide open when turned on.
+        AnimatedSize(
+          duration: const Duration(milliseconds: 200),
+          alignment: Alignment.topCenter,
+          child: settings.enabled
+              ? Padding(
+                  padding: const EdgeInsets.only(top: 12),
+                  child: Wrap(
+                    spacing: 8,
+                    children: [
+                      for (final minutes in reminderMinuteOptions)
+                        ChoiceChip(
+                          label: Text('$minutes min'),
+                          selected: settings.minutesBefore == minutes,
+                          showCheckmark: false,
+                          selectedColor: AppColors.primarySoft,
+                          labelStyle: TextStyle(
+                            fontWeight: FontWeight.w700,
+                            color: settings.minutesBefore == minutes
+                                ? _actionColor
+                                : AppColors.text,
+                          ),
+                          onSelected: (_) => ref
+                              .read(reminderSettingsProvider.notifier)
+                              .setMinutesBefore(minutes),
+                        ),
+                    ],
+                  ),
+                )
+              : const SizedBox(width: double.infinity),
+        ),
+      ],
     );
   }
 }

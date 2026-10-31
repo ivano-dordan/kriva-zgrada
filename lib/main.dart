@@ -6,7 +6,9 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:ferit_raspored/data/reminder_service.dart';
 import 'package:ferit_raspored/data/schedule_cache.dart';
+import 'package:ferit_raspored/providers/reminder_provider.dart';
 import 'package:ferit_raspored/providers/schedule_provider.dart';
 import 'package:ferit_raspored/providers/settings_provider.dart';
 import 'package:ferit_raspored/screens/groups_screen.dart';
@@ -28,6 +30,7 @@ Future<void> main() async {
       overrides: [
         sharedPreferencesProvider.overrideWithValue(prefs),
         scheduleCacheProvider.overrideWithValue(cache),
+        reminderServiceProvider.overrideWithValue(LocalReminderService()),
       ],
       child: const MyApp(),
     ),

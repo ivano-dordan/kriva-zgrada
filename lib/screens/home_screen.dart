@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:ferit_raspored/providers/home_tab_provider.dart';
+import 'package:ferit_raspored/providers/reminder_provider.dart';
 import 'package:ferit_raspored/providers/schedule_provider.dart';
 import 'package:ferit_raspored/screens/calendar_screen.dart';
 import 'package:ferit_raspored/screens/lectures_screen.dart';
@@ -39,6 +40,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 
   @override
   Widget build(BuildContext context) {
+    // Keeps class reminders in step with the schedule and settings. listen
+    // (not watch): HomeScreen doesn't need to rebuild when they're set.
+    ref.listen(reminderSyncProvider, (previous, next) {});
     final tab = ref.watch(homeTabProvider);
 
     return Scaffold(
