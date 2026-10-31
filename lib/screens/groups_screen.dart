@@ -10,7 +10,7 @@ import 'package:ferit_raspored/widgets/app_header.dart';
 import 'package:ferit_raspored/widgets/big_button.dart';
 import 'package:ferit_raspored/widgets/error_message.dart';
 
-/// Korak 2/2 – the student ticks the groups they're in.
+/// Korak 3/3 – the student ticks the groups they're in.
 class GroupsScreen extends ConsumerStatefulWidget {
   const GroupsScreen({super.key});
 
@@ -22,6 +22,20 @@ class _GroupsScreenState extends ConsumerState<GroupsScreen> {
   // Starts with the saved groups, so editing keeps groups that don't
   // appear in this week's schedule (e.g. KV groups).
   late final Set<String> _selected = {...?ref.read(myGroupsProvider)};
+
+  // Nothing saved yet (first launch or a new study), so it's safe to
+  // pre-select. When editing via "Uredi", the saved choice is kept as is.
+  late final bool _isFreshChoice = ref.read(myGroupsProvider) == null;
+  bool _autoSelected = false;
+
+  /// A type with only one group (e.g. just PI-PR) -> that group is yours.
+  void _autoSelectSingles(Map<LectureType, List<String>> groupsByType) {
+    _autoSelected = true;
+    if (!_isFreshChoice) return;
+    for (final groups in groupsByType.values) {
+      if (groups.length == 1) _selected.add(groups.single);
+    }
+  }
 
   void _toggle(String group) {
     setState(() {
@@ -44,6 +58,10 @@ class _GroupsScreenState extends ConsumerState<GroupsScreen> {
   Widget build(BuildContext context) {
     final schedule = ref.watch(selectedWeekScheduleProvider);
     final studyName = ref.watch(studyProvider)?.name;
+    // Once, when the groups first arrive (before the chips are built).
+    if (schedule.value case final week? when !_autoSelected) {
+      _autoSelectSingles(_groupsByType(week.lectures));
+    }
 
     return Scaffold(
       backgroundColor: AppColors.bg,
@@ -79,7 +97,9 @@ class _GroupsScreenState extends ConsumerState<GroupsScreen> {
               ),
               child: BigButton(
                 label: 'Prikaži raspored',
-                onPressed: _selected.isEmpty ? null : _save,
+                // Always enabled: with no groups you still see the classes
+                // that are for everyone, and can add groups later.
+                onPressed: _save,
               ),
             ),
           ),
@@ -132,6 +152,7 @@ class _GroupSections extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 12),
+        if (groupsByType.isEmpty) const _NoGroupsNote(),
         // LectureType.values keeps the design's order: PR, AV, LV, KV.
         for (final type in LectureType.values)
           if (groupsByType[type] case final groups?)
@@ -248,6 +269,27 @@ class _GroupChip extends StatelessWidget {
             ],
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// Shown when this week's schedule has no group labels at all.
+class _NoGroupsNote extends StatelessWidget {
+  const _NoGroupsNote();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: const Text(
+        'Ovaj tjedan nema nastave s grupama, pa nema što označiti. '
+        'Možeš nastaviti bez grupa i dodati ih kasnije u Postavkama.',
+        style: TextStyle(fontSize: 15, color: AppColors.text),
       ),
     );
   }

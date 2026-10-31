@@ -42,6 +42,7 @@ Future<SharedPreferences> _startApp(
   WidgetTester tester, {
   required Map<String, Object> saved,
   bool offline = false,
+  WeekSchedule? week,
 }) async {
   // Phone-sized screen, like the design frame (390 × 844).
   tester.view.physicalSize = const Size(390, 844) * 3;
@@ -57,7 +58,8 @@ Future<SharedPreferences> _startApp(
         sharedPreferencesProvider.overrideWithValue(prefs),
         todayProvider.overrideWithValue(_monday),
         scheduleProvider.overrideWith(
-          (ref, monday) => offline ? throw Exception('offline') : _dummyWeek,
+          (ref, monday) =>
+              offline ? throw Exception('offline') : week ?? _dummyWeek,
         ),
         studyProgramsProvider.overrideWith((ref) => _programs),
       ],
@@ -243,6 +245,49 @@ void main() {
     await tester.tap(find.byIcon(Icons.arrow_back));
     await tester.pumpAndSettle();
     expect(find.text('Korak 1/3'), findsOneWidget);
+  });
+
+  testWidgets('Korak 3: no groups this week, can still continue', (
+    tester,
+  ) async {
+    final prefs = await _startApp(
+      tester,
+      // Study chosen, groups not yet -> Korak 3 opens.
+      saved: {'studyCode': '3-59', 'studyName': 'PI 3. godina'},
+      week: const WeekSchedule(lectures: []),
+    );
+
+    expect(find.text('Korak 3/3'), findsOneWidget);
+    expect(find.textContaining('nema nastave s grupama'), findsOneWidget);
+
+    await tester.tap(find.text('Prikaži raspored'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Moji termini'), findsOneWidget);
+    expect(prefs.getStringList('myGroups'), isEmpty);
+  });
+
+  testWidgets('Korak 3: a type with one group starts selected', (tester) async {
+    final prefs = await _startApp(
+      tester,
+      saved: {'studyCode': '3-59', 'studyName': 'PI 3. godina'},
+      // Predavanja: only PI-PR. Laboratorijske: PI-LV1 and PI-LV2.
+      week: WeekSchedule(
+        lectures: [
+          for (final lecture in dummyLectures)
+            if (lecture.group == 'PI-PR' ||
+                lecture.group == 'PI-LV1' ||
+                lecture.group == 'PI-LV2')
+              lecture,
+        ],
+      ),
+    );
+
+    await tester.tap(find.text('Prikaži raspored'));
+    await tester.pumpAndSettle();
+
+    // PI-PR was the only Predavanja group; LV had two, so none picked.
+    expect(prefs.getStringList('myGroups'), ['PI-PR']);
   });
 
   testWidgets('day without my classes shows the empty state', (tester) async {
