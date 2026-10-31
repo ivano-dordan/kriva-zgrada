@@ -57,7 +57,11 @@ Lecture? _parseBlock(Element block) {
       .toList();
   final subject = lines.isNotEmpty ? lines[0] : '';
   final roomLine = lines.length > 1 ? lines[1] : '';
-  final count = _countPattern.firstMatch(roomLine);
+  // Usually on the room line, but after the note when there is one:
+  // <p>Matematika I <br/> K2-1 <br/><i>kontrolna zadaća</i>(18/30)</p>
+  final count = lines.map(_countPattern.firstMatch).nonNulls.firstOrNull;
+  // The note is the orange <i> inside <p>, e.g. "kontrolna zadaća".
+  final note = title.querySelector('i')?.text.trim();
 
   // The block's CSS classes include the type, e.g. "blokovi blok828131 PR".
   final type = LectureType.values.firstWhere(
@@ -88,5 +92,6 @@ Lecture? _parseBlock(Element block) {
     occurrence: int.parse(count?.group(1) ?? '0'),
     totalOccurrences: int.parse(count?.group(2) ?? '0'),
     isForWholeYear: isForWholeYear,
+    note: note == null || note.isEmpty ? null : note,
   );
 }

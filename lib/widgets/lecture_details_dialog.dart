@@ -82,6 +82,7 @@ Lecture _withEveryRow(Lecture lecture) => Lecture(
   group: lecture.group,
   occurrence: 1,
   totalOccurrences: 1,
+  note: lecture.note, // a long note makes the dialog taller, as it should
 );
 
 class _Details extends StatelessWidget {
@@ -179,7 +180,57 @@ class _Details extends StatelessWidget {
             ),
           ),
         ],
+        if (lecture.note case final note?) ...[
+          const SizedBox(height: 20),
+          _NoteBox(note: note, color: accent),
+        ],
       ],
+    );
+  }
+}
+
+/// "Napomena" – FERIT's note, e.g. "kontrolna zadaća".
+class _NoteBox extends StatelessWidget {
+  const _NoteBox({required this.note, required this.color});
+
+  final String note;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 14),
+      decoration: BoxDecoration(
+        color: Colors.white.withValues(alpha: 0.6),
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: Column(
+        children: [
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(Icons.sticky_note_2_outlined, size: 16, color: color),
+              const SizedBox(width: 6),
+              Text(
+                'Napomena',
+                style: TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w700,
+                  color: color,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 4),
+          Text(
+            // FERIT writes "kontrolna zadaća" in lowercase.
+            note[0].toUpperCase() + note.substring(1),
+            textAlign: TextAlign.center,
+            style: const TextStyle(fontSize: 15, color: AppColors.text),
+          ),
+        ],
+      ),
     );
   }
 }

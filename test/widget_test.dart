@@ -11,6 +11,7 @@ import 'package:ferit_raspored/models/study_program.dart';
 import 'package:ferit_raspored/models/week_schedule.dart';
 import 'package:ferit_raspored/providers/schedule_provider.dart';
 import 'package:ferit_raspored/providers/settings_provider.dart';
+import 'package:ferit_raspored/theme/app_colors.dart';
 import 'package:ferit_raspored/widgets/app_header.dart';
 import 'package:ferit_raspored/widgets/app_logo.dart';
 
@@ -128,6 +129,15 @@ void main() {
     expect(find.descendant(of: av1Card, matching: mine), findsOneWidget);
     expect(find.descendant(of: av2Card, matching: mine), findsNothing);
 
+    // A full-width card (Monday's PI-PR lecture): icon at the right end,
+    // inside the card's 8 px padding.
+    final prCard = find.ancestor(
+      of: find.textContaining('PI-PR ·'),
+      matching: find.byType(GestureDetector),
+    );
+    final prIcon = find.descendant(of: prCard, matching: mine);
+    expect(tester.getRect(prIcon).right, tester.getRect(prCard).right - 8);
+
     await tester.tap(find.text('Moji termini'));
     await tester.pumpAndSettle();
 
@@ -156,6 +166,49 @@ void main() {
     await tester.tap(find.text('Postavke').last);
     await tester.pumpAndSettle();
     expect(tester.getSize(find.byType(AppHeader).hitTestable()), calendar);
+  });
+
+  testWidgets('kolokvij: yellow day and card, pen, Napomena', (tester) async {
+    final lab = dummyLectures.firstWhere((l) => l.group == 'PI-LV1');
+    final exam = Lecture(
+      subject: lab.subject,
+      type: lab.type,
+      start: lab.start,
+      end: lab.end,
+      room: lab.room,
+      professor: lab.professor,
+      group: lab.group,
+      occurrence: lab.occurrence,
+      totalOccurrences: lab.totalOccurrences,
+      note: 'kontrolna zadaća',
+    );
+    await _startApp(
+      tester,
+      saved: _savedSetup,
+      week: WeekSchedule(lectures: [exam]),
+    );
+
+    // Day buttons are Material widgets with a shape: Uto has the border.
+    BorderSide dayBorder(String name) {
+      final material = tester.widget<Material>(
+        find
+            .ancestor(of: find.text(name), matching: find.byType(Material))
+            .first,
+      );
+      return (material.shape! as RoundedRectangleBorder).side;
+    }
+
+    expect(dayBorder('Uto').color, AppColors.accentYellow);
+    expect(dayBorder('Pon'), BorderSide.none);
+
+    await tester.tap(find.text('Uto'));
+    await tester.pumpAndSettle();
+    expect(find.byIcon(Icons.edit_outlined), findsOneWidget);
+
+    await tester.tap(find.text(exam.subject));
+    await tester.pumpAndSettle();
+    expect(find.text('Napomena').hitTestable(), findsOneWidget);
+    expect(find.text('Kontrolna zadaća').hitTestable(), findsOneWidget);
   });
 
   testWidgets('every Detalji dialog is the same size', (tester) async {

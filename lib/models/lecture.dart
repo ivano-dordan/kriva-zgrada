@@ -32,6 +32,7 @@ class Lecture {
     required this.occurrence,
     required this.totalOccurrences,
     this.isForWholeYear = false,
+    this.note,
   });
 
   final String subject;
@@ -47,6 +48,18 @@ class Lecture {
   /// One class for everyone in the program, whatever its group label says
   /// (e.g. TZK, which FERIT always marks as "…-LV1").
   final bool isForWholeYear;
+
+  /// FERIT's short note next to the subject, e.g. "kontrolna zadaća",
+  /// "Nadoknada predavanja" or "Usmeni ispit". null if there's none.
+  final String? note;
+
+  /// A kolokvij, kontrolna zadaća or exam – highlighted in yellow.
+  bool get isRevisionExam => note != null && _examPattern.hasMatch(note!);
+
+  static final _examPattern = RegExp(
+    'kolokvij|kontroln|ispit|usmeni',
+    caseSensitive: false,
+  );
 
   /// Exact label match; classes without a group label are for everyone.
   bool isForGroups(Set<String> groups) =>

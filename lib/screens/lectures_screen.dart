@@ -39,7 +39,7 @@ class LecturesScreen extends ConsumerWidget {
                         .where(
                           (lecture) =>
                               isSameDay(lecture.start, day) &&
-                              (showAll || lecture.isForGroups(myGroups)),
+                              _isShown(lecture, myGroups, showAll),
                         )
                         .toList()
                       ..sort((a, b) => a.start.compareTo(b.start));
@@ -159,6 +159,10 @@ class _ModeButton extends StatelessWidget {
 }
 
 /// Pon–Sub of the selected week.
+/// Moji termini: only my groups' classes. Svi termini: every class.
+bool _isShown(Lecture lecture, Set<String> myGroups, bool showAll) =>
+    showAll || lecture.isForGroups(myGroups);
+
 class _DayButtons extends ConsumerWidget {
   const _DayButtons();
 
@@ -168,6 +172,17 @@ class _DayButtons extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final monday = ref.watch(selectedWeekProvider);
     final selected = ref.watch(selectedDayProvider);
+    final myGroups = ref.watch(myGroupsProvider) ?? {};
+    final showAll = ref.watch(showAllProvider);
+    // Days with a kolokvij among the classes shown, so a yellow day button
+    // always means a yellow card on that day. Empty while still loading.
+    final examDays = {
+      for (final lecture
+          in ref.watch(selectedWeekScheduleProvider).value?.lectures ??
+              <Lecture>[])
+        if (lecture.isRevisionExam && _isShown(lecture, myGroups, showAll))
+          lecture.start.weekday,
+    };
 
     return Row(
       children: [
@@ -177,6 +192,7 @@ class _DayButtons extends ConsumerWidget {
             child: _DayButton(
               day: addDays(monday, i),
               isSelected: isSameDay(addDays(monday, i), selected),
+              hasExam: examDays.contains(addDays(monday, i).weekday),
               onTap: () => ref
                   .read(selectedDayProvider.notifier)
                   .select(addDays(monday, i)),
@@ -192,11 +208,13 @@ class _DayButton extends StatelessWidget {
   const _DayButton({
     required this.day,
     required this.isSelected,
+    required this.hasExam,
     required this.onTap,
   });
 
   final DateTime day;
   final bool isSelected;
+  final bool hasExam; // yellow border
   final VoidCallback onTap;
 
   @override
@@ -205,7 +223,12 @@ class _DayButton extends StatelessWidget {
 
     return Material(
       color: isSelected ? Colors.white : AppColors.navyLight,
-      borderRadius: BorderRadius.circular(12),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(12),
+        side: hasExam
+            ? const BorderSide(color: AppColors.accentYellow, width: 2)
+            : BorderSide.none,
+      ),
       child: InkWell(
         borderRadius: BorderRadius.circular(12),
         onTap: onTap,
@@ -416,21 +439,48 @@ class _LectureCard extends StatelessWidget {
           color: type.background,
           borderRadius: BorderRadius.circular(12),
         ),
+        // Painted on top of the card, so the border doesn't push the text
+        // inwards like a normal border would.
+        foregroundDecoration: lecture.isRevisionExam
+            ? BoxDecoration(
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(color: AppColors.accentYellow, width: 2),
+              )
+            : null,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Row(
               children: [
+                // Takes all the free width, so the people icon after it
+                // always sits at the right end. Inside, the time shrinks
+                // (…) on a narrow card and the pen stays right after it.
                 Expanded(
-                  child: Text(
-                    '${formatTime(lecture.start)}–${formatTime(lecture.end)}',
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w700,
-                      color: type.labelColor,
-                    ),
+                  child: Row(
+                    children: [
+                      Flexible(
+                        child: Text(
+                          '${formatTime(lecture.start)}–'
+                          '${formatTime(lecture.end)}',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w700,
+                            color: type.labelColor,
+                          ),
+                        ),
+                      ),
+                      if (lecture.isRevisionExam) ...[
+                        const SizedBox(width: 6),
+                        const Icon(
+                          Icons.edit_outlined,
+                          size: 14,
+                          color: AppColors.accentYellow,
+                          semanticLabel: 'Kolokvij',
+                        ),
+                      ],
+                    ],
                   ),
                 ),
                 // Same icon as "Moje grupe" in Postavke.

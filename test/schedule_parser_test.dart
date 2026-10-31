@@ -38,6 +38,25 @@ const _tzkHtml = '''
 </span></div></div>
 ''';
 
+// Real blocks from 1-65: a note in orange <i> inside <p>, with the count
+// after it ("kontrolna zadaća") or no count at all (makeup class).
+const _notesHtml = """
+<div class='blokovi blok8253411 AV' style='top:240.98px; height:67.85px;' nesto=''>
+<div class='thumbnail' >
+ <p style='height:67.85px;'>Matematika I  <br /> K2-1 <br /><i style='color:orange;font-size:70%;'>kontrolna zadaća</i>(18/30)</p>
+<span class='hide dodatno8253411'>AV - auditorne vježbe<br />
+13:15 - 14:45<br />
+<br /><a href='#86746' class='otvorigrupestudenata'>Otvori grupu IKT-AV</a><br />
+<a href='https://www.google.com/calendar/render?action=TEMPLATE&dates=20261126T121500Z/20261126T134500Z&details=x' target='_blank'>Dodaj u google kalendar</a>
+</span></div></div>
+<div class='blokovi blok838426 Ne' style='top:413.1px; height:67.85px;' nesto=''>
+<div class='thumbnail' >
+ <p style='height:67.85px;'>Linearna algebra  <br /> K2-1 <br /><i style='color:orange;font-size:70%;'>Nadoknada predavanja</i></p>
+<span class='hide dodatno838426'>Nepoznato<br />
+<a href='https://www.google.com/calendar/render?action=TEMPLATE&dates=20261020T150000Z/20261020T163000Z&details=x' target='_blank'>Dodaj u google kalendar</a>
+</span></div></div>
+""";
+
 void main() {
   final lectures = parseSchedule(_html);
 
@@ -85,5 +104,24 @@ void main() {
     expect(tzk.groupLabel, 'Cijela godina');
     // A student in LV2 sees it too.
     expect(tzk.isForGroups({'PI-PR', 'PI-LV2'}), isTrue);
+  });
+
+  test('reads the note next to the subject and the count after it', () {
+    final [exam, makeup] = parseSchedule(_notesHtml);
+
+    expect(exam.subject, 'Matematika I');
+    expect(exam.room, 'K2-1');
+    expect(exam.note, 'kontrolna zadaća');
+    expect(exam.isRevisionExam, isTrue);
+    expect(exam.occurrence, 18);
+    expect(exam.totalOccurrences, 30);
+
+    expect(makeup.note, 'Nadoknada predavanja');
+    expect(makeup.isRevisionExam, isFalse); // a note, but not an exam
+    expect(makeup.room, 'K2-1');
+    expect(makeup.totalOccurrences, 0);
+
+    // Normal classes have no note.
+    expect(lectures[0].note, isNull);
   });
 }

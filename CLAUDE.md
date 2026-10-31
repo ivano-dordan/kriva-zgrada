@@ -36,6 +36,7 @@ Each class block on the page contains:
 - time, e.g. `11:30 - 14:30`
 - professor (link to imenik-djelatnika)
 - group label in an "Otvori grupu PI-LV1" link (may be missing for makeup classes → `[nepoznata grupa]`)
+- sometimes a note in an orange `<i>` inside the `<p>`, between the room and the count: `Matematika I <br> K2-1 <br><i>kontrolna zadaća</i>(18/30)` (also "Nadoknada predavanja", "Usmeni ispit", "Predavanje 1"…). The count may therefore be on any line of the `<p>`, or missing.
 - a "Dodaj u google kalendar" link whose URL contains exact UTC start/end in `dates=20261020T121500Z%2F20261020T134500Z`
 
 Be polite to FERIT's server: cache results locally, don't refetch on every screen change.
@@ -93,6 +94,8 @@ Later launches open straight into **Moji termini** with the saved choice. The on
 10. **Dan bez nastave (empty state):** when a day has no classes for my groups: "Danas nema nastave" / "Slobodan dan za tvoje grupe. Uživaj u pauzi."
 
 Consistency: every header's first row is at least 48 px (the program chip's height; the chip is exactly 48 px with text scaling capped at 1.15), so Dan, Kalendar and Postavke headers and the 46 px logo line up. The Postavke title is 24 px like "Odaberi studij". Every Detalji dialog is as big as a full one (professor + "Termin u semestru"), with less content centered. Onboarding and dialog text is a bit smaller than the canvas (Korak 1 title 24, cards 16; Korak 2 title 20, boxes 44 px with 16 px text; dialog subject 20, time 24).
+
+Kolokvij / kontrolna zadaća (`design/12 · Kontrolna zadaća.png`): a class whose note mentions kolokvij, kontrolna, ispit or usmeni gets a 2 px `#FFB224` border (painted on top, content doesn't move) and a 14 px yellow pen (`Icons.edit_outlined`) after the time; its day button gets the same border, counting only the classes shown in the current mode. Any note appears in Detalji as a "Napomena" box (white 60 %, rounded 16, note icon + label in the type color, text centered, first letter capitalized; `design/9 · Detalji termina.png`).
 
 Also needed in code (not drawn): loading and error states (e.g. no internet → show the cached schedule with a note).
 
