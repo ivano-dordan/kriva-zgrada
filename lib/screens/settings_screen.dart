@@ -34,7 +34,7 @@ class SettingsScreen extends ConsumerWidget {
             title: Text(
               'Postavke',
               style: TextStyle(
-                fontSize: 28,
+                fontSize: 24, // same as "Odaberi studij" in onboarding
                 fontWeight: FontWeight.w700,
                 color: Colors.white,
               ),

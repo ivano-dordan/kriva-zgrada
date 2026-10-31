@@ -33,7 +33,20 @@ class LectureDetailsDialog extends StatelessWidget {
           // Scrolls only if the screen is too short (small phone, big font).
           SingleChildScrollView(
             padding: const EdgeInsets.fromLTRB(24, 28, 24, 24),
-            child: _Details(lecture: lecture),
+            // A Stack is as big as its biggest child. The invisible copy
+            // has every row (professor, "Termin u semestru"), so a class
+            // with less info (e.g. Nepoznato) opens just as big, centered,
+            // whatever font size the phone uses.
+            child: Stack(
+              alignment: Alignment.center,
+              children: [
+                Visibility.maintain(
+                  visible: false,
+                  child: _Details(lecture: _withEveryRow(lecture)),
+                ),
+                _Details(lecture: lecture),
+              ],
+            ),
           ),
           Positioned(
             top: 10,
@@ -58,6 +71,19 @@ class LectureDetailsDialog extends StatelessWidget {
   }
 }
 
+/// [lecture] with all the optional info filled in (one-line subject).
+Lecture _withEveryRow(Lecture lecture) => Lecture(
+  subject: 'Predmet',
+  type: lecture.type,
+  start: lecture.start,
+  end: lecture.end,
+  room: lecture.room,
+  professor: 'Nastavnik',
+  group: lecture.group,
+  occurrence: 1,
+  totalOccurrences: 1,
+);
+
 class _Details extends StatelessWidget {
   const _Details({required this.lecture});
 
@@ -69,70 +95,71 @@ class _Details extends StatelessWidget {
     final accent = type.labelColor;
 
     return Column(
+      mainAxisSize: MainAxisSize.min,
       children: [
         _TypeBadge(type: type),
-        const SizedBox(height: 16),
+        const SizedBox(height: 14),
         Text(
           lecture.subject,
           textAlign: TextAlign.center,
           style: const TextStyle(
-            fontSize: 24,
+            fontSize: 20,
             height: 1.25,
             fontWeight: FontWeight.w700,
             color: AppColors.text,
           ),
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: 10),
         Text(
           '${formatTime(lecture.start)} – ${formatTime(lecture.end)}',
           style: TextStyle(
-            fontSize: 28,
+            fontSize: 24,
             fontWeight: FontWeight.w700,
             color: accent,
           ),
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: 8),
         Text(
           formatNumericDate(lecture.start),
-          style: const TextStyle(fontSize: 16, color: AppColors.textMuted),
+          style: const TextStyle(fontSize: 14, color: AppColors.textMuted),
         ),
-        const SizedBox(height: 16),
+        const SizedBox(height: 14),
         Text(
           lecture.room,
           style: const TextStyle(
-            fontSize: 20,
+            fontSize: 18,
             fontWeight: FontWeight.w700,
             color: AppColors.text,
           ),
         ),
         if (lecture.professor.isNotEmpty) ...[
-          const SizedBox(height: 14),
+          const SizedBox(height: 10),
           Text(
             lecture.professor,
             textAlign: TextAlign.center,
             style: const TextStyle(
-              fontSize: 17,
+              fontSize: 15,
               fontWeight: FontWeight.w700,
               color: AppColors.text,
             ),
           ),
         ],
-        const SizedBox(height: 14),
+        const SizedBox(height: 10),
         Text(
           lecture.groupLabel,
-          style: const TextStyle(fontSize: 16, color: AppColors.textMuted),
+          style: const TextStyle(fontSize: 14, color: AppColors.textMuted),
         ),
         if (lecture.totalOccurrences > 0) ...[
-          const SizedBox(height: 24),
+          const SizedBox(height: 20),
           const Text(
             'Termin u semestru',
-            style: TextStyle(fontSize: 13, color: AppColors.text),
+            style: TextStyle(fontSize: 12, color: AppColors.text),
           ),
           const SizedBox(height: 4),
           Text(
             '${lecture.occurrence}/${lecture.totalOccurrences}',
             style: TextStyle(
-              fontSize: 22,
+              fontSize: 20,
               fontWeight: FontWeight.w700,
               color: accent,
             ),
@@ -178,7 +205,7 @@ class _TypeBadge extends StatelessWidget {
       child: Text(
         text,
         style: TextStyle(
-          fontSize: 13,
+          fontSize: 12,
           fontWeight: FontWeight.w700,
           color: type.labelColor,
         ),

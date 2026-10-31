@@ -92,6 +92,8 @@ Later launches open straight into **Moji termini** with the saved choice. The on
 9. **Detalji termina (dialog over day view):** dark scrim; a card in the class-type background color with a close button (44 px), type badge (e.g. "LV · Laboratorijske vježbe"), subject, time (large, in the type's label color), date, room, professor, group, and "Termin u semestru" with count "5/15" and a progress bar. No Google Calendar button in the current design.
 10. **Dan bez nastave (empty state):** when a day has no classes for my groups: "Danas nema nastave" / "Slobodan dan za tvoje grupe. Uživaj u pauzi."
 
+Consistency: every header's first row is at least 48 px (the program chip's height; the chip is exactly 48 px with text scaling capped at 1.15), so Dan, Kalendar and Postavke headers and the 46 px logo line up. The Postavke title is 24 px like "Odaberi studij". Every Detalji dialog is as big as a full one (professor + "Termin u semestru"), with less content centered. Onboarding and dialog text is a bit smaller than the canvas (Korak 1 title 24, cards 16; Korak 2 title 20, boxes 44 px with 16 px text; dialog subject 20, time 24).
+
 Also needed in code (not drawn): loading and error states (e.g. no internet → show the cached schedule with a note).
 
 Bottom nav: floating white pill (64 px tall, 14 px from the bottom, shadow) with 3 items: **Dan**, **Kalendar**, **Postavke** (sliders icon). Active item = `#E5ECFD` pill with `#1A45B8` bold text.

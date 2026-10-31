@@ -153,7 +153,7 @@ class _StudyScreenState extends ConsumerState<StudyScreen> {
         Text(
           widget.category.label,
           style: const TextStyle(
-            fontSize: 22,
+            fontSize: 20,
             fontWeight: FontWeight.w700,
             color: AppColors.text,
           ),
@@ -217,10 +217,10 @@ class _FieldLabel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.only(top: 14, bottom: 10),
+      padding: const EdgeInsets.only(top: 12, bottom: 8),
       child: Text(
         text,
-        style: const TextStyle(fontSize: 14, color: AppColors.textMuted),
+        style: const TextStyle(fontSize: 13, color: AppColors.textMuted),
       ),
     );
   }
@@ -259,14 +259,14 @@ class _ExpandableCard extends StatelessWidget {
             InkWell(
               onTap: onToggle,
               child: Padding(
-                padding: const EdgeInsets.fromLTRB(14, 16, 14, 16),
+                padding: const EdgeInsets.fromLTRB(14, 14, 14, 14),
                 child: Row(
                   children: [
                     Expanded(
                       child: Text(
                         title,
                         style: const TextStyle(
-                          fontSize: 17,
+                          fontSize: 16,
                           fontWeight: FontWeight.w700,
                           color: AppColors.text,
                         ),
@@ -372,7 +372,7 @@ class _ChoiceBox extends StatelessWidget {
         borderRadius: BorderRadius.circular(12),
         onTap: onTap,
         child: SizedBox(
-          height: 48,
+          height: 44,
           child: Center(
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 6),
@@ -383,7 +383,7 @@ class _ChoiceBox extends StatelessWidget {
                 child: Text(
                   label,
                   style: TextStyle(
-                    fontSize: 18,
+                    fontSize: 16,
                     fontWeight: FontWeight.w700,
                     color: isSelected ? _selectedText : AppColors.text,
                   ),

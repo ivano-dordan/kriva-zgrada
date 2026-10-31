@@ -11,6 +11,8 @@ import 'package:ferit_raspored/models/study_program.dart';
 import 'package:ferit_raspored/models/week_schedule.dart';
 import 'package:ferit_raspored/providers/schedule_provider.dart';
 import 'package:ferit_raspored/providers/settings_provider.dart';
+import 'package:ferit_raspored/widgets/app_header.dart';
+import 'package:ferit_raspored/widgets/app_logo.dart';
 
 const _myGroups = ['PI-PR', 'PI-PR1', 'PI-AV', 'PI-AV1', 'PI-LV1', 'PI-KV1'];
 const _savedSetup = {
@@ -120,6 +122,59 @@ void main() {
     expect(find.textContaining('PI-AV2'), findsNothing);
   });
 
+  testWidgets('Dan, Kalendar and Postavke headers line up', (tester) async {
+    await _startApp(tester, saved: _savedSetup);
+
+    // Dan's header has more below (mode switch, days), so compare the logo
+    // and the header's first row (logo + chip/title).
+    final rows = <Rect>[];
+    for (final tab in ['Dan', 'Kalendar', 'Postavke']) {
+      await tester.tap(find.text(tab).last);
+      await tester.pumpAndSettle();
+      final logo = find.byType(AppLogo).hitTestable();
+      rows.add(tester.getRect(logo));
+    }
+    expect(rows.toSet(), hasLength(1)); // same size and place everywhere
+    // Kalendar and Postavke headers have nothing below: same height.
+    await tester.tap(find.text('Kalendar').last);
+    await tester.pumpAndSettle();
+    final calendar = tester.getSize(find.byType(AppHeader).hitTestable());
+    await tester.tap(find.text('Postavke').last);
+    await tester.pumpAndSettle();
+    expect(tester.getSize(find.byType(AppHeader).hitTestable()), calendar);
+  });
+
+  testWidgets('every Detalji dialog is the same size', (tester) async {
+    final full = dummyLectures.firstWhere((l) => l.group == 'PI-AV1');
+    // Like many makeup classes on FERIT: no group, professor or count.
+    final bare = Lecture(
+      subject: 'Nadoknada predavanja',
+      type: LectureType.unknown,
+      start: DateTime(2026, 10, 19, 14),
+      end: DateTime(2026, 10, 19, 15, 30),
+      room: 'P1',
+      professor: '',
+      occurrence: 0,
+      totalOccurrences: 0,
+    );
+    await _startApp(
+      tester,
+      saved: _savedSetup,
+      week: WeekSchedule(lectures: [full, bare]),
+    );
+    await tester.tap(find.text(full.subject));
+    await tester.pumpAndSettle();
+    final fullSize = tester.getSize(find.byType(Dialog));
+    await tester.tap(find.byIcon(Icons.close));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text(bare.subject));
+    await tester.pumpAndSettle();
+    // The dialog opened (title is in the dialog and on the card behind it).
+    expect(find.text(bare.subject), findsNWidgets(2));
+    expect(tester.getSize(find.byType(Dialog)), fullSize);
+  });
+
   testWidgets('tapping a class opens Detalji termina', (tester) async {
     await _startApp(tester, saved: _savedSetup);
 
@@ -127,12 +182,14 @@ void main() {
     await tester.tap(find.textContaining('PI-AV1'));
     await tester.pumpAndSettle();
 
-    expect(find.text('AV · Auditorne vježbe'), findsOneWidget);
-    expect(find.text('11:00 – 12:30'), findsOneWidget);
-    expect(find.text('Ponedjeljak, 19.10.2026.'), findsOneWidget);
-    expect(find.text('Marko Kovač'), findsOneWidget);
-    expect(find.text('Termin u semestru'), findsOneWidget);
-    expect(find.text('4/15'), findsOneWidget);
+    // Only text you can see and tap, not the dialog's invisible sizing copy.
+    Finder shown(String text) => find.text(text).hitTestable();
+    expect(shown('AV · Auditorne vježbe'), findsOneWidget);
+    expect(shown('11:00 – 12:30'), findsOneWidget);
+    expect(shown('Ponedjeljak, 19.10.2026.'), findsOneWidget);
+    expect(shown('Marko Kovač'), findsOneWidget);
+    expect(shown('Termin u semestru'), findsOneWidget);
+    expect(shown('4/15'), findsOneWidget);
 
     await tester.tap(find.byIcon(Icons.close));
     await tester.pumpAndSettle();

@@ -9,6 +9,10 @@ import 'package:ferit_raspored/widgets/app_logo.dart';
 // Side padding of headers and screen bodies (design: 20 px).
 const screenSidePadding = 20.0;
 
+// Height of the header's first row = the program chip's height. Postavke
+// (logo + title) gets the same row, so every tab's header is equally tall.
+const _titleRowHeight = 48.0;
+
 // Space a body needs at the bottom so its end isn't hidden under the
 // floating nav pill (64 px pill + 14 px gap + some air).
 const bottomNavClearance = 100.0;
@@ -43,15 +47,18 @@ class AppHeader extends StatelessWidget {
           ),
           child: Column(
             children: [
-              Row(
-                children: [
-                  if (ModalRoute.of(context)?.canPop ?? false)
-                    const _BackButton()
-                  else
-                    const _HeaderLogo(),
-                  const SizedBox(width: 12),
-                  Expanded(child: title),
-                ],
+              ConstrainedBox(
+                constraints: const BoxConstraints(minHeight: _titleRowHeight),
+                child: Row(
+                  children: [
+                    if (ModalRoute.of(context)?.canPop ?? false)
+                      const _BackButton()
+                    else
+                      const _HeaderLogo(),
+                    const SizedBox(width: 12),
+                    Expanded(child: title),
+                  ],
+                ),
               ),
               for (final widget in below) ...[
                 const SizedBox(height: 12),
@@ -173,39 +180,46 @@ class ProgramChip extends ConsumerWidget {
         onTap: () => Navigator.of(context).push(
           MaterialPageRoute(builder: (context) => const StudyCategoryScreen()),
         ),
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(12, 6, 12, 6),
-          child: Row(
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      study?.name ?? '',
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w700,
-                        color: Colors.white,
-                      ),
-                    ),
-                    if (study?.subtitle case final subtitle?)
+        // Always exactly as tall as the header row. The phone's text size
+        // setting may enlarge the text only a little, so two lines still fit.
+        child: MediaQuery.withClampedTextScaling(
+          maxScaleFactor: 1.15,
+          child: Container(
+            height: _titleRowHeight,
+            padding: const EdgeInsets.symmetric(horizontal: 12),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
                       Text(
-                        subtitle,
+                        study?.name ?? '',
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
-                          fontSize: 12,
-                          color: AppColors.onNavyMuted,
+                          fontSize: 16,
+                          fontWeight: FontWeight.w700,
+                          color: Colors.white,
                         ),
                       ),
-                  ],
+                      if (study?.subtitle case final subtitle?)
+                        Text(
+                          subtitle,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            fontSize: 12,
+                            color: AppColors.onNavyMuted,
+                          ),
+                        ),
+                    ],
+                  ),
                 ),
-              ),
-              const Icon(Icons.expand_more, color: Colors.white),
-            ],
+                const Icon(Icons.expand_more, color: Colors.white),
+              ],
+            ),
           ),
         ),
       ),

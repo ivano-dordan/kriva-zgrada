@@ -48,7 +48,7 @@ class StudyCategoryScreen extends ConsumerWidget {
                   const Text(
                     'Vrsta studija',
                     style: TextStyle(
-                      fontSize: 28,
+                      fontSize: 24,
                       fontWeight: FontWeight.w700,
                       color: AppColors.text,
                     ),
@@ -56,7 +56,7 @@ class StudyCategoryScreen extends ConsumerWidget {
                   const SizedBox(height: 4),
                   const Text(
                     'Odaberi vrstu studija, a u idućem koraku smjer i godinu.',
-                    style: TextStyle(fontSize: 15, color: AppColors.textMuted),
+                    style: TextStyle(fontSize: 14, color: AppColors.textMuted),
                   ),
                   const SizedBox(height: 16),
                   for (final category in _categoryOrder)
@@ -91,9 +91,9 @@ class _CategoryCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      margin: const EdgeInsets.only(bottom: 12),
+      margin: const EdgeInsets.only(bottom: 10),
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(24),
+        borderRadius: BorderRadius.circular(20),
         boxShadow: const [
           BoxShadow(
             color: Color(0x0F0F1B33),
@@ -104,19 +104,19 @@ class _CategoryCard extends StatelessWidget {
       ),
       child: Material(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(24),
+        borderRadius: BorderRadius.circular(20),
         child: InkWell(
-          borderRadius: BorderRadius.circular(24),
+          borderRadius: BorderRadius.circular(20),
           onTap: onTap,
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(16, 22, 16, 22),
+            padding: const EdgeInsets.fromLTRB(16, 18, 14, 18),
             child: Row(
               children: [
                 Expanded(
                   child: Text(
                     label,
                     style: const TextStyle(
-                      fontSize: 18,
+                      fontSize: 16,
                       fontWeight: FontWeight.w700,
                       color: AppColors.text,
                     ),
