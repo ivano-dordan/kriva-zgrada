@@ -59,7 +59,8 @@ class LecturesScreen extends ConsumerWidget {
                     else
                       _Timeline(
                         lectures: lectures,
-                        // Outline only makes sense when others are shown too.
+                        // The "mine" icon only makes sense when others are
+                        // shown too.
                         isMine: (lecture) =>
                             showAll && lecture.isForGroups(myGroups),
                       ),
@@ -400,7 +401,7 @@ class _LectureCard extends StatelessWidget {
   const _LectureCard({required this.lecture, required this.isMine});
 
   final Lecture lecture;
-  final bool isMine; // navy outline in Svi termini
+  final bool isMine; // people icon in Svi termini
 
   @override
   Widget build(BuildContext context) {
@@ -414,21 +415,33 @@ class _LectureCard extends StatelessWidget {
         decoration: BoxDecoration(
           color: type.background,
           borderRadius: BorderRadius.circular(12),
-          // Flutter draws the border inside the box, like CSS "inset".
-          border: isMine ? Border.all(color: AppColors.navy) : null,
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
-              '${formatTime(lecture.start)}–${formatTime(lecture.end)}',
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(
-                fontSize: 12,
-                fontWeight: FontWeight.w700,
-                color: type.labelColor,
-              ),
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    '${formatTime(lecture.start)}–${formatTime(lecture.end)}',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w700,
+                      color: type.labelColor,
+                    ),
+                  ),
+                ),
+                // Same icon as "Moje grupe" in Postavke.
+                if (isMine)
+                  Icon(
+                    Icons.people_outline,
+                    size: 16,
+                    color: type.labelColor,
+                    semanticLabel: 'Moj termin',
+                  ),
+              ],
             ),
             // Flexible: in a short card the subject gives up space first,
             // so the time and room lines always stay visible.

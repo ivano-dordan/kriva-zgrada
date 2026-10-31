@@ -100,7 +100,7 @@ void main() {
     expect(find.textContaining('PI-PR2'), findsNothing);
   });
 
-  testWidgets('Svi termini shows every group, mine outlined', (tester) async {
+  testWidgets('Svi termini shows every group, mine marked', (tester) async {
     await _startApp(tester, saved: _savedSetup);
 
     await tester.tap(find.text('Svi termini'));
@@ -112,14 +112,28 @@ void main() {
     // AV1 and AV2 run at the same time -> side by side, same width.
     final av1 = tester.getRect(find.textContaining('PI-AV1'));
     final av2 = tester.getRect(find.textContaining('PI-AV2'));
-    // Same row (my card's text sits 1 px lower because of the outline).
-    expect(av1.top, closeTo(av2.top, 1));
+    expect(av1.top, av2.top);
     expect(av1.left, lessThan(av2.left));
+
+    // People icon on my classes only: AV1 is mine, AV2 isn't.
+    final mine = find.byIcon(Icons.people_outline);
+    final av1Card = find.ancestor(
+      of: find.textContaining('PI-AV1'),
+      matching: find.byType(GestureDetector),
+    );
+    final av2Card = find.ancestor(
+      of: find.textContaining('PI-AV2'),
+      matching: find.byType(GestureDetector),
+    );
+    expect(find.descendant(of: av1Card, matching: mine), findsOneWidget);
+    expect(find.descendant(of: av2Card, matching: mine), findsNothing);
 
     await tester.tap(find.text('Moji termini'));
     await tester.pumpAndSettle();
 
     expect(find.textContaining('PI-AV2'), findsNothing);
+    // In Moji termini everything is mine, so no icons.
+    expect(find.byIcon(Icons.people_outline), findsNothing);
   });
 
   testWidgets('Dan, Kalendar and Postavke headers line up', (tester) async {
