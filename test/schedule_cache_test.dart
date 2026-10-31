@@ -46,6 +46,14 @@ void main() {
       expect(lecture.isForWholeYear, isFalse);
       expect(lecture.note, 'kontrolna zadaća');
     });
+
+    test('new ids survive too', () {
+      final text = jsonEncode(_week.copyWith(newIds: {_lecture.id}).toJson());
+      final back = WeekSchedule.fromJson(
+        jsonDecode(text) as Map<String, Object?>,
+      );
+      expect(back.newIds, {_lecture.id});
+    });
   });
 
   group('FileScheduleCache', () {
@@ -142,6 +150,43 @@ void main() {
       );
 
       expect(downloads, 2);
+    });
+
+    test('marks new and changed classes, not on the first download', () async {
+      // First download: nothing to compare with.
+      expect((await load(now: tuesday)).newIds, isEmpty);
+
+      // FERIT moves the class to another room and adds a makeup class.
+      final moved = Lecture(
+        subject: _lecture.subject,
+        type: _lecture.type,
+        start: _lecture.start,
+        end: _lecture.end,
+        room: 'K2-12',
+        professor: _lecture.professor,
+        group: _lecture.group,
+        occurrence: _lecture.occurrence,
+        totalOccurrences: _lecture.totalOccurrences,
+        note: _lecture.note,
+      );
+      final changed = await loadWeek(
+        cache: cache,
+        download: () async => WeekSchedule(lectures: [moved]),
+        studyCode: '1-65',
+        monday: _monday,
+        now: tuesday.add(const Duration(hours: 4)),
+      );
+      expect(changed.newIds, {moved.id});
+
+      // Downloaded again, unchanged: still new (not tapped yet).
+      final again = await loadWeek(
+        cache: cache,
+        download: () async => WeekSchedule(lectures: [moved]),
+        studyCode: '1-65',
+        monday: _monday,
+        now: tuesday.add(const Duration(hours: 8)),
+      );
+      expect(again.newIds, {moved.id});
     });
 
     test('saved after the week ended: never downloaded again', () async {

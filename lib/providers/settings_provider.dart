@@ -93,3 +93,41 @@ class MyGroupsNotifier extends Notifier<Set<String>?> {
 final myGroupsProvider = NotifierProvider<MyGroupsNotifier, Set<String>?>(
   MyGroupsNotifier.new,
 );
+
+/// [Lecture.id]s of new/changed classes the student has already tapped, so
+/// their blue dot stays gone (also after a restart).
+class SeenLecturesNotifier extends Notifier<Set<String>> {
+  static const _key = 'seenLectures';
+
+  // Ids of classes older than this are dropped, so the list stays small.
+  static const _keepFor = Duration(days: 120);
+
+  @override
+  Set<String> build() {
+    final saved = ref.watch(sharedPreferencesProvider).getStringList(_key);
+    return {...?saved};
+  }
+
+  Future<void> markSeen(String lectureId) async {
+    if (state.contains(lectureId)) return;
+    final cutoff = DateTime.now().subtract(_keepFor);
+    final seen = {
+      lectureId,
+      for (final id in state)
+        if (_startOf(id)?.isAfter(cutoff) ?? false) id,
+    };
+    state = seen;
+    await ref.read(sharedPreferencesProvider).setStringList(_key, [...seen]);
+  }
+
+  /// The class's start time, which is the third part of its id.
+  static DateTime? _startOf(String lectureId) {
+    final parts = lectureId.split('|');
+    return parts.length > 2 ? DateTime.tryParse(parts[2]) : null;
+  }
+}
+
+final seenLecturesProvider =
+    NotifierProvider<SeenLecturesNotifier, Set<String>>(
+      SeenLecturesNotifier.new,
+    );

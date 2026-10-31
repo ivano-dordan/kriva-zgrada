@@ -601,6 +601,31 @@ void main() {
     expect(prefs.getStringList('myGroups'), ['PI-PR']);
   });
 
+  testWidgets('new or changed class: blue dot until tapped', (tester) async {
+    final av1 = dummyLectures.firstWhere((l) => l.group == 'PI-AV1');
+    final prefs = await _startApp(
+      tester,
+      saved: _savedSetup,
+      week: WeekSchedule(
+        lectures: dummyLectures,
+        weekLabel: '4. nastavni tj.',
+        newIds: {av1.id},
+      ),
+    );
+    final dot = find.byWidgetPredicate(
+      (widget) => widget is Semantics && widget.properties.label == 'Novo',
+    );
+    expect(dot, findsOneWidget);
+
+    await tester.tap(find.textContaining('PI-AV1'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byIcon(Icons.close));
+    await tester.pumpAndSettle();
+
+    expect(dot, findsNothing);
+    expect(prefs.getStringList('seenLectures'), [av1.id]);
+  });
+
   testWidgets('pull down on Dan downloads the week again', (tester) async {
     final downloads = <DateTime>[];
     await _startApp(tester, saved: _savedSetup, downloads: downloads);

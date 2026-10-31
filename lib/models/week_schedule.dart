@@ -7,6 +7,7 @@ class WeekSchedule {
     this.weekLabel,
     this.savedAt,
     this.isOffline = false,
+    this.newIds = const {},
   });
 
   final List<Lecture> lectures;
@@ -18,6 +19,10 @@ class WeekSchedule {
   /// true: the download failed, so this is the copy saved on the phone.
   final bool isOffline;
 
+  /// [Lecture.id]s of classes that are new or changed since an earlier
+  /// download of this week – they get the blue dot until tapped.
+  final Set<String> newIds;
+
   /// "5. nastavni tj." – a week of the semester's classes.
   bool get isTeachingWeek => weekLabel?.contains('nastavni') ?? false;
 
@@ -26,16 +31,22 @@ class WeekSchedule {
   bool get isExamWeek => weekLabel?.contains('ispitni') ?? false;
 
   /// The same week with [savedAt] and/or [isOffline] changed.
-  WeekSchedule copyWith({DateTime? savedAt, bool? isOffline}) => WeekSchedule(
+  WeekSchedule copyWith({
+    DateTime? savedAt,
+    bool? isOffline,
+    Set<String>? newIds,
+  }) => WeekSchedule(
     lectures: lectures,
     weekLabel: weekLabel,
     savedAt: savedAt ?? this.savedAt,
     isOffline: isOffline ?? this.isOffline,
+    newIds: newIds ?? this.newIds,
   );
 
   Map<String, Object?> toJson() => {
     'weekLabel': weekLabel,
     'savedAt': savedAt?.toUtc().toIso8601String(),
+    'newIds': newIds.toList(),
     'lectures': [for (final lecture in lectures) lecture.toJson()],
   };
 
@@ -45,6 +56,8 @@ class WeekSchedule {
       final String time => DateTime.parse(time).toLocal(),
       _ => null,
     },
+    // Missing in files saved before this field existed.
+    newIds: {...?(json['newIds'] as List<Object?>?)?.cast<String>()},
     lectures: [
       for (final lecture in json['lectures']! as List<Object?>)
         Lecture.fromJson(lecture! as Map<String, Object?>),

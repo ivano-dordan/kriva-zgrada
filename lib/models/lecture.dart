@@ -56,6 +56,23 @@ class Lecture {
   /// A kolokvij, kontrolna zadaća or exam – highlighted in yellow.
   bool get isRevisionExam => note != null && _examPattern.hasMatch(note!);
 
+  /// "Nadoknada predavanja" etc. – easy to miss, so it gets the blue dot.
+  bool get isMakeup => note?.toLowerCase().contains('nadoknad') ?? false;
+
+  /// Everything that counts as "this class changed": two downloads of the
+  /// same class have the same id; a moved, new or edited one doesn't.
+  /// (The count "8/30" is left out – it changes all the time.)
+  String get id => [
+    subject,
+    type.name,
+    start.toUtc().toIso8601String(),
+    end.toUtc().toIso8601String(),
+    room,
+    professor,
+    group ?? '',
+    note ?? '',
+  ].join('|');
+
   static final _examPattern = RegExp(
     'kolokvij|kontroln|ispit|usmeni',
     caseSensitive: false,

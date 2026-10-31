@@ -26,6 +26,7 @@ class LecturesScreen extends ConsumerWidget {
     final week = ref.watch(scheduleProvider(monday));
     final myGroups = ref.watch(myGroupsProvider) ?? {};
     final showAll = ref.watch(showAllProvider);
+    final seen = ref.watch(seenLecturesProvider);
 
     return Scaffold(
       backgroundColor: AppColors.bg,
@@ -78,6 +79,15 @@ class LecturesScreen extends ConsumerWidget {
                             // shown too.
                             isMine: (lecture) =>
                                 showAll && lecture.isForGroups(myGroups),
+                            // New/changed since the last download, or a
+                            // makeup class – until it's tapped once.
+                            isNew: (lecture) =>
+                                (week.newIds.contains(lecture.id) ||
+                                    lecture.isMakeup) &&
+                                !seen.contains(lecture.id),
+                            onOpen: (lecture) => ref
+                                .read(seenLecturesProvider.notifier)
+                                .markSeen(lecture.id),
                           ),
                       ],
                     ),
@@ -510,7 +520,12 @@ class _EmptyDay extends StatelessWidget {
 
 /// Vertical timeline from 08:00, 48 px per hour (0.8 px per minute).
 class _Timeline extends StatelessWidget {
-  const _Timeline({required this.lectures, required this.isMine});
+  const _Timeline({
+    required this.lectures,
+    required this.isMine,
+    required this.isNew,
+    required this.onOpen,
+  });
 
   static const _firstHour = 8;
   static const _minLastHour = 16;
@@ -521,6 +536,8 @@ class _Timeline extends StatelessWidget {
 
   final List<Lecture> lectures;
   final bool Function(Lecture lecture) isMine;
+  final bool Function(Lecture lecture) isNew;
+  final void Function(Lecture lecture) onOpen;
 
   /// Y of a time on the timeline.
   double _y(DateTime time) =>
@@ -586,23 +603,38 @@ class _Timeline extends StatelessWidget {
       width: placed.column == placed.columnCount - 1
           ? columnWidth
           : columnWidth - _columnGap,
-      child: _LectureCard(lecture: lecture, isMine: isMine(lecture)),
+      child: _LectureCard(
+        lecture: lecture,
+        isMine: isMine(lecture),
+        isNew: isNew(lecture),
+        onOpen: () => onOpen(lecture),
+      ),
     );
   }
 }
 
 class _LectureCard extends StatelessWidget {
-  const _LectureCard({required this.lecture, required this.isMine});
+  const _LectureCard({
+    required this.lecture,
+    required this.isMine,
+    required this.isNew,
+    required this.onOpen,
+  });
 
   final Lecture lecture;
   final bool isMine; // people icon in Svi termini
+  final bool isNew; // blue dot before the time
+  final VoidCallback onOpen; // tapped: the dot goes away
 
   @override
   Widget build(BuildContext context) {
     final type = lecture.type;
 
     return GestureDetector(
-      onTap: () => showLectureDetails(context, lecture),
+      onTap: () {
+        onOpen();
+        showLectureDetails(context, lecture);
+      },
       child: Container(
         margin: const EdgeInsets.only(bottom: 2),
         padding: const EdgeInsets.all(8),
@@ -629,6 +661,20 @@ class _LectureCard extends StatelessWidget {
                 Expanded(
                   child: Row(
                     children: [
+                      if (isNew) ...[
+                        Semantics(
+                          label: 'Novo',
+                          child: Container(
+                            width: 7,
+                            height: 7,
+                            decoration: const BoxDecoration(
+                              color: AppColors.primary,
+                              shape: BoxShape.circle,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 5),
+                      ],
                       Flexible(
                         child: Text(
                           '${formatTime(lecture.start)}–'

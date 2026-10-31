@@ -44,6 +44,9 @@ Be polite to FERIT's server: cache results locally, don't refetch on every scree
 ### Offline cache (phase 7)
 Each downloaded week is saved as JSON (`{studyCode}_{YYYY-MM-DD}.json`, ~5 KB) in the app support folder (`path_provider`), via `ScheduleCache` (`FileScheduleCache` in the app, `MemoryScheduleCache` in tests). `loadWeek` decides: a saved copy is used without asking FERIT if it's under 3 hours old, or if it was saved after its week ended (past weeks never change). Otherwise the week is downloaded and saved. If the download fails, an older saved copy is shown with "Bez interneta · spremljeno 31.10. u 14:20" on the Dan screen; with nothing saved, the error with "Pokušaj ponovno" is shown. Refreshing: when the app comes back from the background, every week in memory re-checks the 3-hour rule the next time it's shown (old data stays visible meanwhile). Pull-to-refresh on Dan downloads the open week right away, ignoring the 3 hours; offline it keeps the saved copy. Old files aren't cleaned up yet (small).
 
+### New / changed classes (phase 7)
+A card gets a 7 px blue (`#1F4FD8`) dot before its time when the class is new or changed since an earlier download of that week, or is a makeup class (note contains "nadoknad"). The dot stays until the card is tapped once; tapped ids are saved in `shared_preferences` (`seenLectures`, entries older than 120 days dropped). "Changed" = a different `Lecture.id` (subject, type, start, end, room, professor, group, note – not the count). The first download of a week marks nothing. Cancelled classes aren't shown yet.
+
 ### Group filtering
 Filter by **exact group label**, never by prefix. Labels seen for Računarstvo 3.g. PI (week of 19.10.2026):
 `PI-PR, PI-PR1, PI-PR2, PI-AV, PI-AV1, PI-AV2, PI-LV1…PI-LV5` (KV groups appear in other weeks).

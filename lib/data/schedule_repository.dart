@@ -30,7 +30,11 @@ Future<WeekSchedule> loadWeek({
 
   final WeekSchedule week;
   try {
-    week = (await download()).copyWith(savedAt: now);
+    final downloaded = await download();
+    week = downloaded.copyWith(
+      savedAt: now,
+      newIds: _newIds(before: saved, after: downloaded),
+    );
   } catch (_) {
     if (saved != null) return saved.copyWith(isOffline: true);
     rethrow; // nothing saved: the screen shows the error
@@ -41,6 +45,23 @@ Future<WeekSchedule> loadWeek({
     // Couldn't save (e.g. phone full): still show what we downloaded.
   }
   return week;
+}
+
+/// Classes in [after] that weren't in [before] (new, moved or edited),
+/// plus ones that were already new in [before] and are still there.
+/// The first download of a week marks nothing – there's nothing to compare
+/// with, and every class would look new.
+Set<String> _newIds({
+  required WeekSchedule? before,
+  required WeekSchedule after,
+}) {
+  if (before == null) return {};
+  final oldIds = {for (final lecture in before.lectures) lecture.id};
+  return {
+    for (final lecture in after.lectures)
+      if (!oldIds.contains(lecture.id) || before.newIds.contains(lecture.id))
+        lecture.id,
+  };
 }
 
 bool _isUpToDate(WeekSchedule saved, DateTime monday, DateTime now) {
