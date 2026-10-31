@@ -12,10 +12,17 @@
 - I'll commit to Git after each working step.
 
 ## The app
+- **Names:**
+  - Home-screen / launcher name: **"Moj raspored"**. Set it in `android:label` (AndroidManifest.xml), `CFBundleDisplayName` (Info.plist), and `MaterialApp(title:)`.
+  - In-app title on the welcome screen: **"Neslužbeni FERIT raspored"**.
+  - Don't put "FERIT" in the launcher name or store title, and don't use FERIT's logo.
+- **Publishing:** the application ID / bundle ID must not use FERIT's domain (no `hr.ferit…`). Use my own ID, e.g. `io.github.<my-github-username>.mojraspored`. It can't change after the first release.
+
 An unofficial, better-designed schedule app for FERIT that shows each student **only their own classes**.
 
 - Platform: Android/iOS only (Flutter web is not a goal – CORS would block reading FERIT's site).
 - UI language: Croatian.
+- App ID: `io.github.ivanodordan.mojraspored` on Android and iOS (GitHub user `ivano-dordan`; no separator because Android IDs can't have `-` and iOS IDs can't have `_`). Icon source: `assets/icon/schedule-app-icon.svg` (full navy `#12294D` square). iOS + pre-Android-8 icons come from its PNG render (`assets/icon/app_icon.png`, via `qlmanage`) with `flutter_launcher_icons` (steps in `pubspec.yaml`). Android 8+ adaptive icon (navy background + calendar foreground, scaled 72%), Android 13 themed icon and the notification icon (white calendar, tinted navy) are VectorDrawables written from the same SVG shapes: `res/drawable/ic_launcher_foreground.xml`, `ic_launcher_monochrome.xml`, `ic_notification.xml`, `mipmap-anydpi-v26/ic_launcher.xml`. The in-app logo (`AppLogo`) is still `assets/images/logo.png`.
 - **No login.** The student picks study program → year → their groups once, and the choice is saved on the phone. There are no accounts and no guest mode. (AAI@EduHr login is out of scope; it would only be considered with FERIT's permission.)
 - The app must clearly say it's unofficial: "Neslužbena aplikacija, nije povezana s FERIT-om."
 
@@ -42,10 +49,10 @@ Each class block on the page contains:
 Be polite to FERIT's server: cache results locally, don't refetch on every screen change.
 
 ### Offline cache (phase 7)
-Each downloaded week is saved as JSON (`{studyCode}_{YYYY-MM-DD}.json`, ~5 KB) in the app support folder (`path_provider`), via `ScheduleCache` (`FileScheduleCache` in the app, `MemoryScheduleCache` in tests). `loadWeek` decides: a saved copy is used without asking FERIT if it's under 3 hours old, or if it was saved after its week ended (past weeks never change). Otherwise the week is downloaded and saved. If the download fails, an older saved copy is shown with "Bez interneta · spremljeno 31.10. u 14:20" on the Dan screen; with nothing saved, the error with "Pokušaj ponovno" is shown. Refreshing: when the app comes back from the background, every week in memory re-checks the 3-hour rule the next time it's shown (old data stays visible meanwhile). Pull-to-refresh on Dan downloads the open week right away, ignoring the 3 hours; offline it keeps the saved copy. Old files aren't cleaned up yet (small).
+Each downloaded week is saved as JSON (`{studyCode}_{YYYY-MM-DD}.json`, ~5 KB) in the app support folder (`path_provider`), via `ScheduleCache` (`FileScheduleCache` in the app, `MemoryScheduleCache` in tests). `loadWeek` decides: a saved copy is used without asking FERIT if it's under 3 hours old, or if it was saved after its week ended (past weeks never change). Otherwise the week is downloaded and saved. If the download fails, an older saved copy is shown with "Bez interneta · spremljeno 31.10. u 14:20" on the Dan screen; with nothing saved, the error with "Pokušaj ponovno" is shown. Refreshing: when the app comes back from the background, every week in memory re-checks the 3-hour rule the next time it's shown (old data stays visible meanwhile). Pull-to-refresh on Dan downloads the open week right away, ignoring the 3 hours; offline it keeps the saved copy. On every app start, saved weeks that started more than a year ago are deleted (in the background).
 
 ### Class reminders (phase 7)
-Postavke card "Podsjetnici" (bell icon, switch on the right): off by default; turning it on asks for notification permission (if refused: SnackBar "Obavijesti nisu dopuštene. Uključi ih u postavkama telefona." and it stays off). When on, choice chips 5 / 15 / 30 min (default 15). Saved in `shared_preferences` (`remindersEnabled`, `reminderMinutes`). Whenever settings, my groups or this/next week's schedule change (and on every app start), all reminders are replaced: one per my class in this and next week that's still ahead, max 60 (iOS keeps 64), title "Za 15 min: Programiranje I", body "Laboratorijske vježbe · K3-12 · 09:30–11:00 · note". `flutter_local_notifications` with inexact Android alarms (no exact-alarm permission; may be a minute late), Android channel "Podsjetnici na nastavu", icon `res/drawable/ic_notification.xml` (kept via `res/raw/keep.xml`). Change alerts (background checks with workmanager, Android first, iOS best effort) are the next step.
+Postavke card "Podsjetnici" (bell icon, switch on the right): off by default; turning it on asks for notification permission (if refused: SnackBar "Obavijesti nisu dopuštene. Uključi ih u postavkama telefona." and it stays off). When on, choice chips 5 / 15 / 30 min (default 15). Saved in `shared_preferences` (`remindersEnabled`, `reminderMinutes`). Whenever settings, my groups or this/next week's schedule change (and on every app start), all reminders are replaced: one per my class in this and next week that's still ahead, max 60 (iOS keeps 64), title "Za 15 min: Programiranje I", body "Laboratorijske vježbe · K3-12 · 09:30–11:00 · note". `flutter_local_notifications` with inexact Android alarms (no exact-alarm permission; may be a minute late), Android channel "Podsjetnici na nastavu", icon `res/drawable/ic_notification.xml` (kept via `res/raw/keep.xml`). Change alerts (background checks) were considered and skipped: complex, unreliable on iOS, and the blue dots + refresh cover most of it.
 
 ### New / changed classes (phase 7)
 A card gets a 7 px blue (`#1F4FD8`) dot before its time when the class is new or changed since an earlier download of that week, or is a makeup class (note contains "nadoknad"). The dot stays until the card is tapped once; tapped ids are saved in `shared_preferences` (`seenLectures`, entries older than 120 days dropped). "Changed" = a different `Lecture.id` (subject, type, start, end, room, professor, group, note – not the count). The first download of a week marks nothing. Cancelled classes aren't shown yet.
@@ -117,4 +124,4 @@ Bottom nav: floating white pill (64 px tall, 14 px from the bottom, shadow) with
 4. State management (Riverpod) with loading/error states
 5. Onboarding (Započni → Korak 1 vrsta studija → Korak 2 smjer → Korak 3 grupe) + local storage (`shared_preferences`); skip onboarding when a choice is saved
 6. Real UI from the design (Dan, Svi termini, Kalendar, Postavke, Detalji, empty state)
-7. Extras: offline cache, notifications, highlighting changes/makeup classes
+7. Extras: offline cache, notifications, highlighting changes/makeup classes – **done** (offline cache + refresh, blue dot for new/changed/makeup classes, class reminders, cache cleanup, app icon and name). The app is feature-complete for now.

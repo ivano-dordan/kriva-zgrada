@@ -1,3 +1,4 @@
+import 'package:flutter/painting.dart' show Color;
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:timezone/data/latest_all.dart' as tz_data;
 import 'package:timezone/timezone.dart' as tz;
@@ -27,6 +28,8 @@ class LocalReminderService implements ReminderService {
       channelDescription: 'Obavijest prije svakog tvog termina',
       importance: Importance.high,
       priority: Priority.high,
+      // The small icon (the logo's calendar, white) is tinted navy.
+      color: Color(0xFF12294D),
     ),
     iOS: DarwinNotificationDetails(),
   );
@@ -37,6 +40,7 @@ class LocalReminderService implements ReminderService {
     tz_data.initializeTimeZones();
     await _plugin.initialize(
       settings: const InitializationSettings(
+        // res/drawable/ic_notification.xml: the logo's calendar, as a vector.
         android: AndroidInitializationSettings('ic_notification'),
         // Don't ask at startup – only when the student turns reminders on.
         iOS: DarwinInitializationSettings(

@@ -8,7 +8,7 @@
 PRODUCT_NAME = ferit_raspored
 
 // The application's bundle identifier
-PRODUCT_BUNDLE_IDENTIFIER = hr.ferit.raspored.feritRaspored
+PRODUCT_BUNDLE_IDENTIFIER = io.github.ivanodordan.mojraspored
 
 // The copyright displayed in application information
-PRODUCT_COPYRIGHT = Copyright © 2026 hr.ferit.raspored. All rights reserved.
+PRODUCT_COPYRIGHT = Copyright © 2026 Ivano Đordan. All rights reserved.

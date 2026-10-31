@@ -53,11 +53,7 @@ dev_dependencies:
   # package. See that file for information about deactivating specific lint
   # rules and activating additional ones.
   flutter_lints: ^6.0.0
-
-# For information on the generic Dart part of this file, see the
-# following page: https://dart.dev/tools/pub/pubspec
-
-# The following section is specific to Flutter packages.
+  flutter_launcher_icons: ^0.14.4
 flutter:
 
   # The following line ensures that the Material Icons font is
@@ -98,3 +94,20 @@ flutter:
   #
   # For details regarding fonts from package dependencies,
   # see https://flutter.dev/to/font-from-package
+
+# App icons. Source: assets/icon/schedule-app-icon.svg.
+# 1. SVG -> PNG (QuickLook, built into macOS):
+#      qlmanage -t -s 1024 -o /tmp assets/icon/schedule-app-icon.svg
+#      cp /tmp/schedule-app-icon.svg.png assets/icon/app_icon.png
+# 2. dart run flutter_launcher_icons
+# This makes the iOS icons and the older Android ones (before Android 8).
+# The Android 8+ adaptive icon, the Android 13 themed icon and the
+# notification icon are vectors made from the same SVG by hand:
+# android/app/src/main/res/drawable/ic_launcher_*.xml, ic_notification.xml
+# and mipmap-anydpi-v26/ic_launcher.xml.
+flutter_launcher_icons:
+  image_path: "assets/icon/app_icon.png"
+  android: true
+  ios: true
+  remove_alpha_ios: true # iOS doesn't allow transparency in app icons
+  background_color_ios: "#12294D"

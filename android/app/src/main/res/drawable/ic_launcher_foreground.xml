@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- App icon foreground (Android 8+): the calendar in color; the navy
+     background is @color/ic_launcher_background.
+     Made from assets/icon/schedule-app-icon.svg (same shapes and colors). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="360"
+    android:viewportHeight="360">
+    <group android:pivotX="180"
+        android:pivotY="177"
+        android:scaleX="0.72"
+        android:scaleY="0.72"
+        android:translateY="3">
+        <path
+            android:pathData="M94,90 H266 A24,24 0 0 1 290,114 V266 A24,24 0 0 1 266,290 H94 A24,24 0 0 1 70,266 V114 A24,24 0 0 1 94,90 Z"
+            android:strokeColor="#FFFFFFFF"
+            android:strokeWidth="10" />
+        <path
+            android:pathData="M70,145 H290"
+            android:strokeColor="#FFFFFFFF"
+            android:strokeWidth="10" />
+        <path
+            android:pathData="M125,65 V110"
+            android:strokeColor="#FFFFB224"
+            android:strokeWidth="12"
+            android:strokeLineCap="round" />
+        <path
+            android:pathData="M235,65 V110"
+            android:strokeColor="#FFFFB224"
+            android:strokeWidth="12"
+            android:strokeLineCap="round" />
+        <path
+            android:pathData="M120,185 H180 V225 H240 V265"
+            android:strokeColor="#FF6CB6FF"
+            android:strokeWidth="6"
+            android:strokeLineJoin="round" />
+        <path
+            android:pathData="M171,185 a9,9 0 1,0 18,0 a9,9 0 1,0 -18,0 Z"
+            android:fillColor="#FFFFFFFF" />
+        <path
+            android:pathData="M231,185 a9,9 0 1,0 18,0 a9,9 0 1,0 -18,0 Z"
+            android:fillColor="#FFFFFFFF" />
+        <path
+            android:pathData="M111,225 a9,9 0 1,0 18,0 a9,9 0 1,0 -18,0 Z"
+            android:fillColor="#FFFFFFFF" />
+        <path
+            android:pathData="M111,265 a9,9 0 1,0 18,0 a9,9 0 1,0 -18,0 Z"
+            android:fillColor="#FFFFFFFF" />
+        <path
+            android:pathData="M171,265 a9,9 0 1,0 18,0 a9,9 0 1,0 -18,0 Z"
+            android:fillColor="#FFFFFFFF" />
+        <path
+            android:pathData="M109,185 a11,11 0 1,0 22,0 a11,11 0 1,0 -22,0 Z"
+            android:fillColor="#FF6CB6FF" />
+        <path
+            android:pathData="M169,225 a11,11 0 1,0 22,0 a11,11 0 1,0 -22,0 Z"
+            android:fillColor="#FF6CB6FF" />
+        <path
+            android:pathData="M229,225 a11,11 0 1,0 22,0 a11,11 0 1,0 -22,0 Z"
+            android:fillColor="#FF6CB6FF" />
+        <path
+            android:pathData="M226,265 a14,14 0 1,0 28,0 a14,14 0 1,0 -28,0 Z"
+            android:fillColor="#FFFFB224" />
+    </group>
+</vector>

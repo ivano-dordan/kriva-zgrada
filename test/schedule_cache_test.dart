@@ -77,6 +77,26 @@ void main() {
       expect(await cache.read('3-59', _monday), isNull); // other study
     });
 
+    test('cleanup deletes only weeks before the cutoff', () async {
+      final old = DateTime(2025, 9, 29);
+      await cache.write('1-65', old, _week);
+      await cache.write('3-59', old, _week); // any study
+      await cache.write('1-65', _monday, _week);
+      File('${folder.path}/schedule/notes.txt').writeAsStringSync('x');
+
+      await cache.deleteWeeksBefore(DateTime(2026, 1, 1));
+
+      expect(await cache.read('1-65', old), isNull);
+      expect(await cache.read('3-59', old), isNull);
+      expect(await cache.read('1-65', _monday), isNotNull);
+      // Files that aren't saved weeks are left alone.
+      expect(File('${folder.path}/schedule/notes.txt').existsSync(), isTrue);
+    });
+
+    test('cleanup with nothing saved yet does nothing', () async {
+      await cache.deleteWeeksBefore(DateTime(2026, 1, 1));
+    });
+
     test('a broken file counts as not saved', () async {
       await cache.write('1-65', _monday, _week);
       File('${folder.path}/schedule/1-65_2026-11-23.json')

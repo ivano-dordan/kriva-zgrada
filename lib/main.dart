@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
@@ -24,6 +25,10 @@ Future<void> main() async {
   // /data/data/…/files, iOS: Library/Application Support).
   final appFolder = await getApplicationSupportDirectory();
   final cache = FileScheduleCache(Directory('${appFolder.path}/schedule'));
+  // Tidy up weeks older than a year, without making the start wait for it.
+  unawaited(
+    cache.deleteWeeksBefore(DateTime.now().subtract(const Duration(days: 365))),
+  );
 
   runApp(
     ProviderScope(
@@ -57,7 +62,9 @@ class MyApp extends ConsumerWidget {
     }
 
     return MaterialApp(
-      title: 'FERIT Raspored',
+      // Launcher / recent-apps name. The welcome screen still says
+      // "Neslužbeni FERIT raspored".
+      title: 'Moj raspored',
       theme: ThemeData(
         colorScheme: ColorScheme.fromSeed(seedColor: AppColors.navy),
         textTheme: GoogleFonts.interTextTheme(),

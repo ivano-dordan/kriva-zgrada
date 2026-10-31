@@ -1,10 +1,63 @@
-<!-- Small white calendar for the status bar (Android only uses the shape). -->
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Notification icon: Android only uses the shape, so it's all white
+     (tinted navy in the notification).
+     Made from assets/icon/schedule-app-icon.svg (same shapes and colors). -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="24dp"
     android:height="24dp"
-    android:viewportWidth="24"
-    android:viewportHeight="24">
-    <path
-        android:fillColor="#FFFFFFFF"
-        android:pathData="M17,12h-5v5h5v-5zM16,1v2L8,3L8,1L6,1v2L5,3c-1.11,0 -1.99,0.9 -1.99,2L3,19c0,1.1 0.89,2 2,2h14c1.1,0 2,-0.9 2,-2L21,5c0,-1.1 -0.9,-2 -2,-2h-1L18,1h-2zM19,19L5,19L5,8h14v11z" />
+    android:viewportWidth="260"
+    android:viewportHeight="260">
+    <group android:translateX="-50"
+        android:translateY="-47">
+        <path
+            android:pathData="M94,90 H266 A24,24 0 0 1 290,114 V266 A24,24 0 0 1 266,290 H94 A24,24 0 0 1 70,266 V114 A24,24 0 0 1 94,90 Z"
+            android:strokeColor="#FFFFFFFF"
+            android:strokeWidth="10" />
+        <path
+            android:pathData="M70,145 H290"
+            android:strokeColor="#FFFFFFFF"
+            android:strokeWidth="10" />
+        <path
+            android:pathData="M125,65 V110"
+            android:strokeColor="#FFFFFFFF"
+            android:strokeWidth="12"
+            android:strokeLineCap="round" />
+        <path
+            android:pathData="M235,65 V110"
+            android:strokeColor="#FFFFFFFF"
+            android:strokeWidth="12"
+            android:strokeLineCap="round" />
+        <path
+            android:pathData="M120,185 H180 V225 H240 V265"
+            android:strokeColor="#FFFFFFFF"
+            android:strokeWidth="6"
+            android:strokeLineJoin="round" />
+        <path
+            android:pathData="M171,185 a9,9 0 1,0 18,0 a9,9 0 1,0 -18,0 Z"
+            android:fillColor="#FFFFFFFF" />
+        <path
+            android:pathData="M231,185 a9,9 0 1,0 18,0 a9,9 0 1,0 -18,0 Z"
+            android:fillColor="#FFFFFFFF" />
+        <path
+            android:pathData="M111,225 a9,9 0 1,0 18,0 a9,9 0 1,0 -18,0 Z"
+            android:fillColor="#FFFFFFFF" />
+        <path
+            android:pathData="M111,265 a9,9 0 1,0 18,0 a9,9 0 1,0 -18,0 Z"
+            android:fillColor="#FFFFFFFF" />
+        <path
+            android:pathData="M171,265 a9,9 0 1,0 18,0 a9,9 0 1,0 -18,0 Z"
+            android:fillColor="#FFFFFFFF" />
+        <path
+            android:pathData="M109,185 a11,11 0 1,0 22,0 a11,11 0 1,0 -22,0 Z"
+            android:fillColor="#FFFFFFFF" />
+        <path
+            android:pathData="M169,225 a11,11 0 1,0 22,0 a11,11 0 1,0 -22,0 Z"
+            android:fillColor="#FFFFFFFF" />
+        <path
+            android:pathData="M229,225 a11,11 0 1,0 22,0 a11,11 0 1,0 -22,0 Z"
+            android:fillColor="#FFFFFFFF" />
+        <path
+            android:pathData="M226,265 a14,14 0 1,0 28,0 a14,14 0 1,0 -28,0 Z"
+            android:fillColor="#FFFFFFFF" />
+    </group>
 </vector>

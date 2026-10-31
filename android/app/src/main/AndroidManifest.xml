@@ -3,7 +3,7 @@
     <!-- Class reminders: set them again after the phone restarts. -->
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
     <application
-        android:label="ferit_raspored"
+        android:label="Moj raspored"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <activity

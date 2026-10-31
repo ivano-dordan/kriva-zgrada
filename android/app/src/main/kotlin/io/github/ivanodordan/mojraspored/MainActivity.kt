@@ -1,4 +1,4 @@
-package hr.ferit.raspored.ferit_raspored
+package io.github.ivanodordan.mojraspored
 
 import io.flutter.embedding.android.FlutterActivity
 

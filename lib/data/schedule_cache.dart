@@ -45,6 +45,24 @@ class FileScheduleCache implements ScheduleCache {
     }
   }
 
+  /// Deletes saved weeks that started before [cutoff] (any study), so old
+  /// files don't pile up over the years. Problems are ignored – it's only
+  /// tidying up.
+  Future<void> deleteWeeksBefore(DateTime cutoff) async {
+    try {
+      if (!await directory.exists()) return;
+      await for (final entity in directory.list()) {
+        // "3-59_2026-10-19.json" -> 2026-10-19
+        final name = entity.uri.pathSegments.last;
+        final date = RegExp(r'_(\d{4}-\d{2}-\d{2})\.json$').firstMatch(name);
+        if (date == null) continue;
+        if (DateTime.parse(date.group(1)!).isBefore(cutoff)) {
+          await entity.delete();
+        }
+      }
+    } catch (_) {}
+  }
+
   @override
   Future<void> write(
     String studyCode,
