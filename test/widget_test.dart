@@ -6,6 +6,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:ferit_raspored/data/dummy_lectures.dart';
 import 'package:ferit_raspored/main.dart';
+import 'package:ferit_raspored/models/lecture.dart';
 import 'package:ferit_raspored/models/study_program.dart';
 import 'package:ferit_raspored/models/week_schedule.dart';
 import 'package:ferit_raspored/providers/schedule_provider.dart';
@@ -43,6 +44,8 @@ Future<SharedPreferences> _startApp(
   required Map<String, Object> saved,
   bool offline = false,
   WeekSchedule? week,
+  // A different fake week per study code, e.g. {'3-60': …}.
+  Map<String, WeekSchedule> weekByStudy = const {},
 }) async {
   // Phone-sized screen, like the design frame (390 × 844).
   tester.view.physicalSize = const Size(390, 844) * 3;
@@ -58,8 +61,11 @@ Future<SharedPreferences> _startApp(
         sharedPreferencesProvider.overrideWithValue(prefs),
         todayProvider.overrideWithValue(_monday),
         scheduleProvider.overrideWith(
-          (ref, monday) =>
-              offline ? throw Exception('offline') : week ?? _dummyWeek,
+          (ref, monday) => offline
+              ? throw Exception('offline')
+              : weekByStudy[ref.watch(studyProvider)?.code] ??
+                    week ??
+                    _dummyWeek,
         ),
         studyProgramsProvider.overrideWith((ref) => _programs),
       ],
@@ -230,6 +236,67 @@ void main() {
     await tester.tap(find.byIcon(Icons.arrow_back));
     await tester.pumpAndSettle();
     expect(find.text('Moje grupe'), findsOneWidget);
+  });
+
+  testWidgets('a different study clears the old groups', (tester) async {
+    // PI has a single Predavanja group (PI-PR), RI only RI-LV1 / RI-LV2.
+    WeekSchedule onlyGroups(List<String> groups) => WeekSchedule(
+      weekLabel: '4. nastavni tj.',
+      lectures: [
+        for (final lecture in dummyLectures)
+          if (groups.contains(lecture.group)) lecture,
+      ],
+    );
+    final riLab = dummyLectures.firstWhere((l) => l.group == 'PI-LV1');
+    final prefs = await _startApp(
+      tester,
+      saved: _savedSetup,
+      weekByStudy: {
+        '3-59': onlyGroups(['PI-PR']),
+        '3-60': WeekSchedule(
+          weekLabel: '4. nastavni tj.',
+          lectures: [
+            for (final group in ['RI-LV1', 'RI-LV2'])
+              Lecture(
+                subject: riLab.subject,
+                type: riLab.type,
+                start: riLab.start,
+                end: riLab.end,
+                room: riLab.room,
+                professor: riLab.professor,
+                group: group,
+                occurrence: riLab.occurrence,
+                totalOccurrences: riLab.totalOccurrences,
+              ),
+          ],
+        ),
+      },
+    );
+
+    // Postavke -> Uredi once, so PI's groups are scanned and cached.
+    await tester.tap(find.text('Postavke'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Uredi'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byIcon(Icons.arrow_back));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Promijeni'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Sveučilišni prijediplomski'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('RI'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Dalje: odaberi grupe · RI 3. godina'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Korak 3/3'), findsOneWidget);
+    expect(find.text('PI-PR'), findsNothing);
+    await tester.tap(find.text('Prikaži raspored'));
+    await tester.pumpAndSettle();
+
+    // Nothing from PI was carried over to RI.
+    expect(prefs.getStringList('myGroups'), isEmpty);
   });
 
   testWidgets('Korak 2 back arrow goes back to Korak 1', (tester) async {

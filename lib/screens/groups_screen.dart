@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:ferit_raspored/models/lecture.dart';
-import 'package:ferit_raspored/providers/schedule_provider.dart';
+import 'package:ferit_raspored/providers/semester_groups_provider.dart';
 import 'package:ferit_raspored/providers/settings_provider.dart';
 import 'package:ferit_raspored/theme/app_colors.dart';
 import 'package:ferit_raspored/theme/lecture_type_colors.dart';
@@ -45,8 +45,12 @@ class _GroupsScreenState extends ConsumerState<GroupsScreen> {
     });
   }
 
-  Future<void> _save() async {
-    await ref.read(myGroupsProvider.notifier).save(_selected);
+  Future<void> _save(SemesterGroups found) async {
+    // Only groups that have a chip here. Drops leftovers that can't be
+    // unticked, e.g. from a previous study.
+    await ref
+        .read(myGroupsProvider.notifier)
+        .save(_selected.where(found.groups.containsKey).toSet());
     // Opened from another screen -> go back. First launch -> main.dart
     // switches to the main screen by itself when the saved groups change.
     if (mounted && Navigator.of(context).canPop()) {
@@ -56,11 +60,19 @@ class _GroupsScreenState extends ConsumerState<GroupsScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final schedule = ref.watch(selectedWeekScheduleProvider);
+    final semester = ref.watch(semesterGroupsProvider);
     final studyName = ref.watch(studyProvider)?.name;
-    // Once, when the groups first arrive (before the chips are built).
-    if (schedule.value case final week? when !_autoSelected) {
-      _autoSelectSingles(_groupsByType(week.lectures));
+    // Only a finished scan of the current study. AsyncValue is a sealed
+    // class: AsyncData, AsyncLoading or AsyncError. While the provider
+    // reloads after a study change it's AsyncLoading, and its `.value`
+    // still holds the *previous* study's groups, so `.value` isn't enough.
+    final found = switch (semester) {
+      AsyncData(:final value) when value.isDone => value,
+      _ => null,
+    };
+    // Once, before the chips are built.
+    if (found != null && !_autoSelected) {
+      _autoSelectSingles(_groupsByType(found.groups));
     }
 
     return Scaffold(
@@ -75,16 +87,24 @@ class _GroupsScreenState extends ConsumerState<GroupsScreen> {
             ),
           ),
           Expanded(
-            child: schedule.when(
-              loading: () => const Center(child: CircularProgressIndicator()),
-              error: (error, stackTrace) =>
-                  ErrorMessage(onRetry: () => ref.invalidate(scheduleProvider)),
-              data: (week) => _GroupSections(
-                groupsByType: _groupsByType(week.lectures),
+            // All groups appear together, once every week is checked.
+            child: switch (semester) {
+              _ when found != null => _GroupSections(
+                groupsByType: _groupsByType(found.groups),
                 selected: _selected,
                 onToggle: _toggle,
               ),
-            ),
+              AsyncError() => ErrorMessage(
+                onRetry: () => ref.invalidate(semesterGroupsProvider),
+              ),
+              // Partial results only for the counter; ignore an old
+              // study's value while reloading.
+              _ => _SearchingGroups(
+                foundCount: semester.isReloading
+                    ? 0
+                    : semester.value?.groups.length ?? 0,
+              ),
+            },
           ),
           SafeArea(
             top: false,
@@ -97,9 +117,9 @@ class _GroupsScreenState extends ConsumerState<GroupsScreen> {
               ),
               child: BigButton(
                 label: 'Prikaži raspored',
-                // Always enabled: with no groups you still see the classes
-                // that are for everyone, and can add groups later.
-                onPressed: _save,
+                // Disabled until the search ends. Then it works even with
+                // no groups: you still see the classes for everyone.
+                onPressed: found == null ? null : () => _save(found),
               ),
             ),
           ),
@@ -109,16 +129,13 @@ class _GroupsScreenState extends ConsumerState<GroupsScreen> {
   }
 }
 
-/// Every group label in the schedule, sorted, under its class type.
-Map<LectureType, List<String>> _groupsByType(List<Lecture> lectures) {
-  final result = <LectureType, Set<String>>{};
-  for (final lecture in lectures) {
-    final group = lecture.group;
-    if (group != null) {
-      result.putIfAbsent(lecture.type, () => {}).add(group);
-    }
+/// The semester's group labels, sorted, under their class type.
+Map<LectureType, List<String>> _groupsByType(Map<String, LectureType> groups) {
+  final result = <LectureType, List<String>>{};
+  for (final MapEntry(key: group, value: type) in groups.entries) {
+    result.putIfAbsent(type, () => []).add(group);
   }
-  return result.map((type, groups) => MapEntry(type, groups.toList()..sort()));
+  return result.map((type, groups) => MapEntry(type, groups..sort()));
 }
 
 class _GroupSections extends StatelessWidget {
@@ -274,7 +291,50 @@ class _GroupChip extends StatelessWidget {
   }
 }
 
-/// Shown when this week's schedule has no group labels at all.
+/// Big spinner in the middle while the semester's weeks are downloading.
+class _SearchingGroups extends StatelessWidget {
+  const _SearchingGroups({required this.foundCount});
+
+  final int foundCount;
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 32),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const SizedBox.square(
+              dimension: 56,
+              child: CircularProgressIndicator(strokeWidth: 5),
+            ),
+            const SizedBox(height: 24),
+            const Text(
+              'Tražim grupe…',
+              style: TextStyle(
+                fontSize: 20,
+                fontWeight: FontWeight.w700,
+                color: AppColors.text,
+              ),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              foundCount == 0
+                  ? 'Pregledavam sve tjedne semestra.'
+                  : 'Pregledavam sve tjedne semestra. '
+                        'Dosad pronađeno: $foundCount',
+              textAlign: TextAlign.center,
+              style: const TextStyle(fontSize: 15, color: AppColors.textMuted),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Shown when the semester's schedule has no group labels at all.
 class _NoGroupsNote extends StatelessWidget {
   const _NoGroupsNote();
 
@@ -287,7 +347,7 @@ class _NoGroupsNote extends StatelessWidget {
         borderRadius: BorderRadius.circular(20),
       ),
       child: const Text(
-        'Ovaj tjedan nema nastave s grupama, pa nema što označiti. '
+        'Ovaj semestar nema nastave s grupama, pa nema što označiti. '
         'Možeš nastaviti bez grupa i dodati ih kasnije u Postavkama.',
         style: TextStyle(fontSize: 15, color: AppColors.text),
       ),
