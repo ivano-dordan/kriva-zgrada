@@ -446,7 +446,7 @@ class _LectureCard extends StatelessWidget {
               ),
             ),
             Text(
-              '${lecture.group ?? '[nepoznata grupa]'} · ${lecture.room}',
+              '${lecture.groupLabel} · ${lecture.room}',
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: const TextStyle(fontSize: 12, color: AppColors.textMuted),

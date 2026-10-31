@@ -31,6 +31,7 @@ class Lecture {
     this.group,
     required this.occurrence,
     required this.totalOccurrences,
+    this.isForWholeYear = false,
   });
 
   final String subject;
@@ -43,11 +44,18 @@ class Lecture {
   final int occurrence; // the 8 in "(8/30)"
   final int totalOccurrences; // the 30 in "(8/30)"
 
+  /// One class for everyone in the program, whatever its group label says
+  /// (e.g. TZK, which FERIT always marks as "…-LV1").
+  final bool isForWholeYear;
+
   /// Exact label match; classes without a group label are for everyone.
   bool isForGroups(Set<String> groups) =>
-      group == null || groups.contains(group);
+      isForWholeYear || group == null || groups.contains(group);
+
+  /// What the card and Detalji show in place of the group.
+  String get groupLabel =>
+      isForWholeYear ? 'Cijela godina' : group ?? '[nepoznata grupa]';
 
   @override
-  String toString() =>
-      '$subject (${type.code}) ${group ?? '[nepoznata grupa]'} · $room';
+  String toString() => '$subject (${type.code}) $groupLabel · $room';
 }

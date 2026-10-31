@@ -24,6 +24,20 @@ const _html = '''
 </span></div></div>
 ''';
 
+// A real TZK block from 2026-10-19/2-59: one class for the whole year,
+// but FERIT labels it "PI-LV1".
+const _tzkHtml = '''
+<div class='blokovi blok827684 LV' style='top:424.58px;'>
+<div class='thumbnail' >
+ <p style='height:67.85px;'>Tjelesna kultura III  <br /> D-GV (6/30)</p>
+<span class='hide dodatno827684'>LV - laboratorijske vježbe<br />
+17:15 - 18:45<br />
+<a href='https://www.ferit.unios.hr/fakultet/imenik-djelatnika#petar-kerze'>KERŽE PETAR</a> <br />
+<br /><a href='#87039' class='otvorigrupestudenata'>Otvori grupu PI-LV1</a><br />
+<a href='https://www.google.com/calendar/render?action=TEMPLATE&dates=20261019T151500Z/20261019T164500Z&details=x' target='_blank'>Dodaj u google kalendar</a>
+</span></div></div>
+''';
+
 void main() {
   final lectures = parseSchedule(_html);
 
@@ -61,5 +75,15 @@ void main() {
     expect(makeup.type, LectureType.unknown);
     expect(makeup.professor, '');
     expect(makeup.start.toUtc(), DateTime.utc(2026, 10, 22, 14, 0));
+  });
+
+  test('TZK is for the whole year, not just LV1', () {
+    final tzk = parseSchedule(_tzkHtml).single;
+    expect(tzk.subject, 'Tjelesna kultura III');
+    expect(tzk.isForWholeYear, isTrue);
+    expect(tzk.group, isNull); // no fake LV1 chip in Korak 3
+    expect(tzk.groupLabel, 'Cijela godina');
+    // A student in LV2 sees it too.
+    expect(tzk.isForGroups({'PI-PR', 'PI-LV2'}), isTrue);
   });
 }

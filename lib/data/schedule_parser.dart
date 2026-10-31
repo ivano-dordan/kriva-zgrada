@@ -67,6 +67,9 @@ Lecture? _parseBlock(Element block) {
 
   final groupLink = block.querySelector('a.otvorigrupestudenata');
   final group = groupLink?.text.replaceFirst('Otvori grupu', '').trim();
+  // TZK ("Tjelesna i zdravstvena kultura I", "Tjelesna kultura III") is
+  // one class for the whole year, but FERIT always labels it "…-LV1".
+  final isForWholeYear = subject.startsWith('Tjelesna');
 
   final professor = block
       .querySelectorAll('a[href*="imenik-djelatnika"]')
@@ -80,8 +83,10 @@ Lecture? _parseBlock(Element block) {
     end: DateTime.parse(dates.group(2)!).toLocal(),
     room: roomLine.replaceFirst(_countPattern, '').trim(),
     professor: professor,
-    group: group == null || group.isEmpty ? null : group,
+    // Not kept for TZK, so it doesn't add a fake LV1 chip in Korak 3.
+    group: group == null || group.isEmpty || isForWholeYear ? null : group,
     occurrence: int.parse(count?.group(1) ?? '0'),
     totalOccurrences: int.parse(count?.group(2) ?? '0'),
+    isForWholeYear: isForWholeYear,
   );
 }

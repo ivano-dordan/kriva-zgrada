@@ -119,7 +119,7 @@ class _Details extends StatelessWidget {
         ],
         const SizedBox(height: 14),
         Text(
-          lecture.group ?? '[nepoznata grupa]',
+          lecture.groupLabel,
           style: const TextStyle(fontSize: 16, color: AppColors.textMuted),
         ),
         if (lecture.totalOccurrences > 0) ...[

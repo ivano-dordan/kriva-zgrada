@@ -46,6 +46,7 @@ Filter by **exact group label**, never by prefix. Labels seen for Računarstvo 3
 
 My groups: `PI-PR`, `PI-PR1`, `PI-AV`, `PI-AV1`, `PI-LV1`, `PI-KV1` (`PI-PR1`/`PI-AV1` are Engleski jezik II).
 Classes with no group label should show for everyone in the program (marked as "unknown group").
+TZK (subject starts with "Tjelesna", e.g. "Tjelesna i zdravstvena kultura I", "Tjelesna kultura III") is one class for the whole year, but FERIT always labels it `…-LV1`: the parser drops that label and marks it `isForWholeYear`, so it shows for everyone as "Cijela godina" and adds no LV1 chip in Korak 3. FERIT's type (LV) is kept.
 
 ## Design (from Claude Design canvas "FERIT Raspored – App Design")
 Phone frame 390×844. Font: **Inter** (400/500/600/700).
