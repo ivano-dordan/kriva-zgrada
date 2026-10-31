@@ -29,44 +29,48 @@ class LecturesScreen extends ConsumerWidget {
         children: [
           const _Header(),
           Expanded(
-            child: week.when(
-              loading: () => const Center(child: CircularProgressIndicator()),
-              error: (error, stackTrace) =>
-                  ErrorMessage(onRetry: () => ref.invalidate(scheduleProvider)),
-              data: (week) {
-                final lectures =
-                    week.lectures
-                        .where(
-                          (lecture) =>
-                              isSameDay(lecture.start, day) &&
-                              _isShown(lecture, myGroups, showAll),
-                        )
-                        .toList()
-                      ..sort((a, b) => a.start.compareTo(b.start));
+            child: _SwipeDays(
+              day: day,
+              child: week.when(
+                loading: () => const Center(child: CircularProgressIndicator()),
+                error: (error, stackTrace) => ErrorMessage(
+                  onRetry: () => ref.invalidate(scheduleProvider),
+                ),
+                data: (week) {
+                  final lectures =
+                      week.lectures
+                          .where(
+                            (lecture) =>
+                                isSameDay(lecture.start, day) &&
+                                _isShown(lecture, myGroups, showAll),
+                          )
+                          .toList()
+                        ..sort((a, b) => a.start.compareTo(b.start));
 
-                return ListView(
-                  padding: EdgeInsets.fromLTRB(
-                    screenSidePadding,
-                    20,
-                    screenSidePadding,
-                    bottomNavSpace(context),
-                  ),
-                  children: [
-                    _DayTitle(day: day, weekLabel: week.weekLabel),
-                    const SizedBox(height: 12),
-                    if (lectures.isEmpty)
-                      _EmptyDay(showAll: showAll)
-                    else
-                      _Timeline(
-                        lectures: lectures,
-                        // The "mine" icon only makes sense when others are
-                        // shown too.
-                        isMine: (lecture) =>
-                            showAll && lecture.isForGroups(myGroups),
-                      ),
-                  ],
-                );
-              },
+                  return ListView(
+                    padding: EdgeInsets.fromLTRB(
+                      screenSidePadding,
+                      20,
+                      screenSidePadding,
+                      bottomNavSpace(context),
+                    ),
+                    children: [
+                      _DayTitle(day: day, weekLabel: week.weekLabel),
+                      const SizedBox(height: 12),
+                      if (lectures.isEmpty)
+                        _EmptyDay(showAll: showAll)
+                      else
+                        _Timeline(
+                          lectures: lectures,
+                          // The "mine" icon only makes sense when others are
+                          // shown too.
+                          isMine: (lecture) =>
+                              showAll && lecture.isForGroups(myGroups),
+                        ),
+                    ],
+                  );
+                },
+              ),
             ),
           ),
         ],
@@ -158,11 +162,114 @@ class _ModeButton extends StatelessWidget {
   }
 }
 
-/// Pon–Sub of the selected week.
+/// Swipe left/right for the next/previous day (across weeks too).
+class _SwipeDays extends ConsumerWidget {
+  const _SwipeDays({required this.day, required this.child});
+
+  final DateTime day;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    return GestureDetector(
+      onHorizontalDragEnd: (details) {
+        final notifier = ref.read(selectedDayProvider.notifier);
+        // Finger moving left -> next day, like turning a page.
+        switch (_swipeDirection(details)) {
+          case 1:
+            notifier.nextDay();
+          case -1:
+            notifier.previousDay();
+        }
+      },
+      child: _SlideOnChange(
+        date: day,
+        distance: 0.25,
+        fade: true,
+        child: child,
+      ),
+    );
+  }
+}
+
+/// 1 = swiped left (go forward), -1 = swiped right (go back), 0 = too slow
+/// to count as a swipe (a wobble while scrolling).
+int _swipeDirection(DragEndDetails details) {
+  const minSpeed = 300.0; // px per second
+  final speed = details.primaryVelocity ?? 0;
+  if (speed < -minSpeed) return 1;
+  if (speed > minSpeed) return -1;
+  return 0;
+}
+
+/// Animates [child] whenever [date] changes: the new one slides in from the
+/// side it comes from (a later date from the right), the old one slides out
+/// the other way. [distance] is in widths: 1 = all the way off screen.
+class _SlideOnChange extends StatefulWidget {
+  const _SlideOnChange({
+    required this.date,
+    required this.distance,
+    this.fade = false,
+    required this.child,
+  });
+
+  final DateTime date;
+  final double distance;
+  final bool fade;
+  final Widget child;
+
+  @override
+  State<_SlideOnChange> createState() => _SlideOnChangeState();
+}
+
+class _SlideOnChangeState extends State<_SlideOnChange> {
+  bool _forward = true; // new date is later -> comes in from the right
+
+  @override
+  void didUpdateWidget(_SlideOnChange oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    // Called when the parent rebuilds with a new date, before build().
+    if (!isSameDay(widget.date, oldWidget.date)) {
+      _forward = widget.date.isAfter(oldWidget.date);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final current = ValueKey(widget.date);
+
+    // AnimatedSwitcher animates between its old and new child whenever the
+    // child's key changes – here, the date.
+    return AnimatedSwitcher(
+      duration: const Duration(milliseconds: 250),
+      switchInCurve: Curves.easeOut,
+      switchOutCurve: Curves.easeIn,
+      transitionBuilder: (child, animation) {
+        // The new child comes in from one side, the old one leaves to the
+        // other. (The old one's animation runs backwards, 1 -> 0.)
+        final isNew = child.key == current;
+        final from = isNew == _forward ? widget.distance : -widget.distance;
+        final slide = SlideTransition(
+          position: Tween(
+            begin: Offset(from, 0),
+            end: Offset.zero,
+          ).animate(animation),
+          child: child,
+        );
+        return widget.fade
+            ? FadeTransition(opacity: animation, child: slide)
+            : slide;
+      },
+      child: KeyedSubtree(key: current, child: widget.child),
+    );
+  }
+}
+
 /// Moji termini: only my groups' classes. Svi termini: every class.
 bool _isShown(Lecture lecture, Set<String> myGroups, bool showAll) =>
     showAll || lecture.isForGroups(myGroups);
 
+/// Pon–Sub of the selected week.
 class _DayButtons extends ConsumerWidget {
   const _DayButtons();
 
@@ -184,22 +291,36 @@ class _DayButtons extends ConsumerWidget {
           lecture.start.weekday,
     };
 
-    return Row(
-      children: [
-        for (var i = 0; i < 6; i++) ...[
-          if (i > 0) const SizedBox(width: _gap),
-          Expanded(
-            child: _DayButton(
-              day: addDays(monday, i),
-              isSelected: isSameDay(addDays(monday, i), selected),
-              hasExam: examDays.contains(addDays(monday, i).weekday),
-              onTap: () => ref
-                  .read(selectedDayProvider.notifier)
-                  .select(addDays(monday, i)),
-            ),
-          ),
-        ],
-      ],
+    // Swiping the day buttons changes the week (same weekday).
+    return GestureDetector(
+      onHorizontalDragEnd: (details) {
+        final weeks = _swipeDirection(details);
+        if (weeks != 0) {
+          ref.read(selectedDayProvider.notifier).moveWeeks(weeks);
+        }
+      },
+      // A new week: the old row slides off screen, the new one slides in.
+      child: _SlideOnChange(
+        date: monday,
+        distance: 1,
+        child: Row(
+          children: [
+            for (var i = 0; i < 6; i++) ...[
+              if (i > 0) const SizedBox(width: _gap),
+              Expanded(
+                child: _DayButton(
+                  day: addDays(monday, i),
+                  isSelected: isSameDay(addDays(monday, i), selected),
+                  hasExam: examDays.contains(addDays(monday, i).weekday),
+                  onTap: () => ref
+                      .read(selectedDayProvider.notifier)
+                      .select(addDays(monday, i)),
+                ),
+              ),
+            ],
+          ],
+        ),
+      ),
     );
   }
 }

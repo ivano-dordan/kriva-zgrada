@@ -27,6 +27,17 @@ class SelectedDayNotifier extends Notifier<DateTime> {
   }
 
   void select(DateTime day) => state = dateOnly(day);
+
+  /// Swipe left. Skips Sunday: Saturday -> next week's Monday.
+  void nextDay() =>
+      state = addDays(state, state.weekday == DateTime.saturday ? 2 : 1);
+
+  /// Swipe right. Skips Sunday: Monday -> last week's Saturday.
+  void previousDay() =>
+      state = addDays(state, state.weekday == DateTime.monday ? -2 : -1);
+
+  /// Same weekday, [weeks] weeks later (negative = earlier).
+  void moveWeeks(int weeks) => state = addDays(state, 7 * weeks);
 }
 
 final selectedDayProvider = NotifierProvider<SelectedDayNotifier, DateTime>(

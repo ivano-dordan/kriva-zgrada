@@ -49,6 +49,8 @@ Future<SharedPreferences> _startApp(
   WeekSchedule? week,
   // A different fake week per study code, e.g. {'3-60': …}.
   Map<String, WeekSchedule> weekByStudy = const {},
+  // false: don't wait for animations, to look at them halfway.
+  bool settle = true,
 }) async {
   // Phone-sized screen, like the design frame (390 × 844).
   tester.view.physicalSize = const Size(390, 844) * 3;
@@ -75,7 +77,11 @@ Future<SharedPreferences> _startApp(
       child: const MyApp(),
     ),
   );
-  await tester.pumpAndSettle();
+  if (settle) {
+    await tester.pumpAndSettle();
+  } else {
+    await tester.pump(); // let the fake downloads finish
+  }
   return prefs;
 }
 
@@ -101,6 +107,45 @@ void main() {
     expect(find.textContaining('PI-PR2'), findsNothing);
   });
 
+  testWidgets('swipe the timeline for days, the day buttons for weeks', (
+    tester,
+  ) async {
+    await _startApp(tester, saved: _savedSetup);
+    expect(find.text('Ponedjeljak, 19. listopada'), findsOneWidget);
+
+    // fling = a quick swipe: finger moves 300 px left at 1000 px/s.
+    await tester.fling(
+      find.text('Ponedjeljak, 19. listopada'),
+      const Offset(-300, 0),
+      1000,
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Utorak, 20. listopada'), findsOneWidget);
+
+    // Back past Monday: the previous week's Saturday.
+    for (var i = 0; i < 2; i++) {
+      await tester.fling(find.byType(ListView), const Offset(300, 0), 1000);
+      await tester.pumpAndSettle();
+    }
+    expect(find.text('Subota, 17. listopada'), findsOneWidget);
+
+    // Swiping the day buttons moves a whole week, same weekday.
+    await tester.fling(find.text('Sub'), const Offset(-300, 0), 1000);
+    // Halfway through the animation both weeks' buttons are on screen:
+    // the old one (17.) sliding out, the new one (24.) sliding in.
+    await tester.pump(const Duration(milliseconds: 120));
+    expect(find.text('17'), findsOneWidget);
+    expect(find.text('24'), findsOneWidget);
+    await tester.pumpAndSettle();
+    expect(find.text('17'), findsNothing);
+    expect(find.text('Subota, 24. listopada'), findsOneWidget);
+
+    // A slow drag isn't a swipe.
+    await tester.drag(find.byType(ListView), const Offset(-40, 0));
+    await tester.pumpAndSettle();
+    expect(find.text('Subota, 24. listopada'), findsOneWidget);
+  });
+
   testWidgets('Svi termini shows every group, mine marked', (tester) async {
     await _startApp(tester, saved: _savedSetup);
 
@@ -118,23 +163,29 @@ void main() {
 
     // People icon on my classes only: AV1 is mine, AV2 isn't.
     final mine = find.byIcon(Icons.people_outline);
-    final av1Card = find.ancestor(
-      of: find.textContaining('PI-AV1'),
-      matching: find.byType(GestureDetector),
-    );
-    final av2Card = find.ancestor(
-      of: find.textContaining('PI-AV2'),
-      matching: find.byType(GestureDetector),
-    );
+    final av1Card = find
+        .ancestor(
+          of: find.textContaining('PI-AV1'),
+          matching: find.byType(GestureDetector),
+        )
+        .first; // the closest one is the card
+    final av2Card = find
+        .ancestor(
+          of: find.textContaining('PI-AV2'),
+          matching: find.byType(GestureDetector),
+        )
+        .first; // the closest one is the card
     expect(find.descendant(of: av1Card, matching: mine), findsOneWidget);
     expect(find.descendant(of: av2Card, matching: mine), findsNothing);
 
     // A full-width card (Monday's PI-PR lecture): icon at the right end,
     // inside the card's 8 px padding.
-    final prCard = find.ancestor(
-      of: find.textContaining('PI-PR ·'),
-      matching: find.byType(GestureDetector),
-    );
+    final prCard = find
+        .ancestor(
+          of: find.textContaining('PI-PR ·'),
+          matching: find.byType(GestureDetector),
+        )
+        .first; // the closest one is the card
     final prIcon = find.descendant(of: prCard, matching: mine);
     expect(tester.getRect(prIcon).right, tester.getRect(prCard).right - 8);
 
@@ -215,7 +266,9 @@ void main() {
     final full = dummyLectures.firstWhere((l) => l.group == 'PI-AV1');
     // Like many makeup classes on FERIT: no group, professor or count.
     final bare = Lecture(
-      subject: 'Nadoknada predavanja',
+      // Short texts: in tests every letter is as wide as the font size, so
+      // longer ones would wrap where they don't on a phone.
+      subject: 'Fizika',
       type: LectureType.unknown,
       start: DateTime(2026, 10, 19, 14),
       end: DateTime(2026, 10, 19, 15, 30),
@@ -223,23 +276,45 @@ void main() {
       professor: '',
       occurrence: 0,
       totalOccurrences: 0,
+      note: 'Nadoknada',
     );
     await _startApp(
       tester,
       saved: _savedSetup,
       week: WeekSchedule(lectures: [full, bare]),
     );
+    // Dialog fills the screen; the visible card is the Material inside.
+    final card = find
+        .descendant(of: find.byType(Dialog), matching: find.byType(Material))
+        .first;
+
     await tester.tap(find.text(full.subject));
     await tester.pumpAndSettle();
-    final fullSize = tester.getSize(find.byType(Dialog));
+    final fullCard = tester.getRect(card);
+    final fullBadge = tester.getRect(find.text('AV · Auditorne vježbe').first);
+    // The progress bar ends at the card's bottom padding (24 px).
+    expect(
+      tester.getRect(find.byType(LinearProgressIndicator).first).bottom,
+      fullCard.bottom - 24,
+    );
     await tester.tap(find.byIcon(Icons.close));
     await tester.pumpAndSettle();
 
     await tester.tap(find.text(bare.subject));
     await tester.pumpAndSettle();
-    // The dialog opened (title is in the dialog and on the card behind it).
-    expect(find.text(bare.subject), findsNWidgets(2));
-    expect(tester.getSize(find.byType(Dialog)), fullSize);
+    final bareCard = tester.getRect(card);
+    expect(bareCard.size, fullCard.size);
+    // Info starts at the same height as in a full dialog…
+    expect(tester.getRect(find.text('Nepoznato').first).top, fullBadge.top);
+    // …and the note box ends where the progress bar would: at the bottom.
+    // .last: the real details come after the invisible sizing copy.
+    final noteBox = find
+        .ancestor(
+          of: find.text('Napomena').last,
+          matching: find.byType(Container),
+        )
+        .first;
+    expect(tester.getRect(noteBox).bottom, bareCard.bottom - 24);
   });
 
   testWidgets('tapping a class opens Detalji termina', (tester) async {
@@ -438,7 +513,7 @@ void main() {
     expect(find.text('Korak 1/3'), findsOneWidget);
   });
 
-  testWidgets('Korak 3: no groups this week, can still continue', (
+  testWidgets('Korak 3: no groups at all, continue without a group', (
     tester,
   ) async {
     final prefs = await _startApp(
@@ -449,13 +524,48 @@ void main() {
     );
 
     expect(find.text('Korak 3/3'), findsOneWidget);
-    expect(find.textContaining('nema nastave s grupama'), findsOneWidget);
+    expect(
+      find.text('Za ovaj studijski program nije pronađena niti jedna grupa'),
+      findsOneWidget,
+    );
+    expect(find.byIcon(Icons.group_off_outlined), findsOneWidget);
+    expect(find.text('Prikaži raspored'), findsNothing);
 
-    await tester.tap(find.text('Prikaži raspored'));
+    await tester.tap(find.text('Nastavi bez grupe'));
     await tester.pumpAndSettle();
 
     expect(find.text('Moji termini'), findsOneWidget);
     expect(prefs.getStringList('myGroups'), isEmpty);
+  });
+
+  testWidgets('Korak 3: groups fade in from top to bottom', (tester) async {
+    await _startApp(
+      tester,
+      saved: {'studyCode': '3-59', 'studyName': 'PI 3. godina'},
+      settle: false,
+    );
+
+    double opacityOf(String label) => tester
+        .widget<FadeTransition>(
+          find
+              .ancestor(
+                of: find.text(label),
+                matching: find.byType(FadeTransition),
+              )
+              .first,
+        )
+        .opacity
+        .value;
+
+    // Partway: Predavanja (top) is further along than Laboratorijske.
+    await tester.pump(const Duration(milliseconds: 200));
+    expect(
+      opacityOf('Predavanja'),
+      greaterThan(opacityOf('Laboratorijske vježbe')),
+    );
+
+    await tester.pumpAndSettle();
+    expect(opacityOf('Laboratorijske vježbe'), 1);
   });
 
   testWidgets('Korak 3: a type with one group starts selected', (tester) async {
