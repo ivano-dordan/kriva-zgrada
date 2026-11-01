@@ -1,22 +1,19 @@
 # Moj raspored – project guide
 
-What this app does, how it's built, the concepts and patterns it uses, and
-how to talk about it in an interview. File links point to where each idea
-lives in the code – open them while reading.
+What this app does, how it's built, and the concepts and patterns it uses.
+File links point to where each idea lives in the code – open them while
+reading.
 
 ---
 
-## 1. The app in 30 seconds
+## 1. Overview
 
-> "Moj raspored is an unofficial Flutter app for students of FERIT Osijek.
-> The faculty publishes its schedule only as a big HTML page per study
-> program, with every group mixed together. My app downloads that page,
-> parses it, and shows each student only the classes of their own groups.
-> There's no login: you pick your study and groups once and it's saved on
-> the phone. It works offline, highlights new or changed classes, and can
-> remind you before each class."
+Moj raspored is an unofficial Flutter app for students of FERIT Osijek. The
+faculty publishes its schedule only as a large HTML page per study program,
+with every group mixed together. The app downloads that page, parses it and
+shows each student only the classes of their own groups. There's no login:
+study and groups are picked once and saved on the phone.
 
-**The 2-minute version adds:**
 - Data comes from **scraping public HTML** (there is no API), so the parser
   handles the site's quirks in one place.
 - **Cache-first loading**: weeks are saved as JSON on the phone; FERIT is
@@ -294,7 +291,7 @@ from what's saved (`studyProvider`, `myGroupsProvider`).
 
 ---
 
-## 10. Key decisions and trade-offs (good interview material)
+## 10. Key decisions and trade-offs
 
 | Decision | Why | Trade-off |
 |---|---|---|
@@ -311,61 +308,7 @@ from what's saved (`studyProvider`, `myGroupsProvider`).
 
 ---
 
-## 11. Likely interview questions
-
-**"Walk me through what happens when the app opens."**
-`main()` loads `SharedPreferences` and the cache folder, overrides the
-providers, starts old-file cleanup in the background. `MyApp` shows
-onboarding or `HomeScreen` depending on what's saved. Dan watches
-`scheduleProvider(monday)` → `loadWeek` reads the JSON file; if it's fresh,
-it's shown immediately, otherwise it downloads, parses and saves. The screen
-filters by my groups and lays out the timeline. Meanwhile
-`reminderSyncProvider` reschedules notifications.
-
-**"How do you handle no internet?"**
-Cache-first: saved weeks show instantly; if a download fails, the last
-saved copy is shown with a "Bez interneta · spremljeno …" note. Only with
-nothing saved do you see an error with retry.
-
-**"What happens if FERIT changes their website?"**
-All HTML knowledge is in two parser files with tests built from real page
-samples, so a change shows up as failing tests and is fixed in one place.
-Bad blocks are skipped instead of crashing.
-
-**"How do you detect changed classes?"**
-Each class has an ID made of the fields that matter. A new download is
-compared with the saved copy; IDs that weren't there before are new or
-changed. Tapped IDs are remembered so the dot disappears.
-
-**"Why Riverpod and not setState / Provider / Bloc?"**
-`setState` is fine for local UI state (we use it for selected chips).
-Shared, async state (schedule, settings) needed caching per week, loading
-and error states, and easy test overrides – Riverpod's `FutureProvider.family`
-and overrides give that with little code.
-
-**"How did you test it?"**
-Pure logic as unit tests, parsing with real HTML, file cache in a temp
-folder, screens as widget tests with fakes injected through providers and a
-fixed clock. 73 tests run in a few seconds.
-
-**"What was the hardest bug?"**
-Good examples: (1) old study's groups saved after changing study – caused
-by `.value` keeping the previous result during reload; (2) the people icon
-in the middle of wide cards – `Flexible` + `Spacer` splitting space;
-(3) a test that always passed because `find.byType(Dialog)` measures the
-whole screen.
-
-**"How are you polite to the server you scrape?"**
-Gzip, cache with freshness rules, past weeks never refetched, sequential
-requests, capped semester scan, no automatic retries.
-
-**"What would you improve next?"**
-Show cancelled classes, Android background change alerts, a widget for the
-home screen, and handling FERIT layout changes more gracefully.
-
----
-
-## 12. Known limitations
+## 11. Known limitations
 
 - Depends on FERIT's HTML structure staying similar.
 - Reminders cover this and next week; opened rarely → they run out.
