@@ -3,8 +3,13 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:ferit_raspored/providers/settings_provider.dart';
+import 'package:ferit_raspored/providers/time_provider.dart';
+
+/// "Today" for the container; change it, then invalidate todayProvider.
+var _today = DateTime(2026, 11, 9);
 
 Future<ProviderContainer> _container() async {
+  _today = DateTime(2026, 11, 9);
   SharedPreferences.setMockInitialValues({
     'studyCode': '3-59',
     'studyName': 'PI 3. godina',
@@ -12,7 +17,10 @@ Future<ProviderContainer> _container() async {
   });
   final prefs = await SharedPreferences.getInstance();
   return ProviderContainer(
-    overrides: [sharedPreferencesProvider.overrideWithValue(prefs)],
+    overrides: [
+      sharedPreferencesProvider.overrideWithValue(prefs),
+      todayProvider.overrideWith((ref) => _today),
+    ],
   );
 }
 
@@ -38,5 +46,53 @@ void main() {
         .save(const SavedStudy(code: '3-59', name: 'PI 3. godina'));
 
     expect(container.read(myGroupsProvider), {'PI-PR', 'PI-LV1'});
+  });
+
+  test('groups remember the day they were added', () async {
+    final container = await _container();
+    addTearDown(container.dispose);
+    final dates = container.read(groupAddedDatesProvider.notifier);
+
+    // Today: 9.11.2026 (set in _container).
+    await container.read(myGroupsProvider.notifier).save({'PI-PR', 'PI-LV1'});
+    expect(container.read(groupAddedDatesProvider), {
+      'PI-PR': DateTime(2026, 11, 9),
+      'PI-LV1': DateTime(2026, 11, 9),
+    });
+
+    // 20.11.: PI-LV1 stays (keeps its day), PI-AV is new, PI-PR removed.
+    _today = DateTime(2026, 11, 20);
+    container.invalidate(todayProvider);
+    await dates.keepOnly({'PI-LV1', 'PI-AV'});
+    expect(
+      container.read(groupAddedDatesProvider)['PI-LV1'],
+      DateTime(2026, 11, 9),
+    );
+    expect(
+      container.read(groupAddedDatesProvider)['PI-AV'],
+      DateTime(2026, 11, 20),
+    );
+    expect(
+      container.read(groupAddedDatesProvider).containsKey('PI-PR'),
+      isFalse,
+    );
+  });
+
+  test('older installs: saved groups get today as their day, once', () async {
+    SharedPreferences.setMockInitialValues({
+      'myGroups': ['PI-PR', 'PI-LV1'],
+      'groupAddedDates': ['PI-PR=2026-10-01'],
+    });
+    final prefs = await SharedPreferences.getInstance();
+
+    await addMissingGroupDates(prefs, DateTime(2026, 11, 9, 15, 30));
+
+    expect(
+      prefs.getStringList('groupAddedDates'),
+      unorderedEquals([
+        'PI-PR=2026-10-01', // kept
+        'PI-LV1=2026-11-09', // filled in, without the time of day
+      ]),
+    );
   });
 }

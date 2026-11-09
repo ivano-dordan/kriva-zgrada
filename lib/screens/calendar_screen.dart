@@ -9,9 +9,6 @@ import 'package:ferit_raspored/widgets/app_header.dart';
 import 'package:ferit_raspored/widgets/big_button.dart';
 
 /// Zimski (October–February) or ljetni semester for [day].
-String _semesterName(DateTime day) =>
-    day.month >= 10 || day.month <= 2 ? 'Zimski semestar' : 'Ljetni semestar';
-
 /// Kalendar – pick a day in a month grid, then show its week in Dan.
 class CalendarScreen extends ConsumerStatefulWidget {
   const CalendarScreen({super.key});
@@ -86,7 +83,7 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Text(
-                  _semesterName(_selected),
+                  semesterName(_selected),
                   textAlign: TextAlign.center,
                   style: const TextStyle(
                     fontSize: 15,

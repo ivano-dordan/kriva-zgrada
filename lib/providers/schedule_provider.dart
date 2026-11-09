@@ -1,3 +1,7 @@
+// Moved to their own file; still reachable through this one.
+export 'package:ferit_raspored/providers/time_provider.dart'
+    show clockProvider, todayProvider;
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:ferit_raspored/data/ferit_api.dart';
@@ -8,6 +12,7 @@ import 'package:ferit_raspored/data/study_parser.dart';
 import 'package:ferit_raspored/models/study_program.dart';
 import 'package:ferit_raspored/models/week_schedule.dart';
 import 'package:ferit_raspored/providers/settings_provider.dart';
+import 'package:ferit_raspored/providers/time_provider.dart';
 import 'package:ferit_raspored/utils/dates.dart';
 
 /// All study programs, for Korak 1.
@@ -15,13 +20,6 @@ final studyProgramsProvider = FutureProvider<List<StudyProgram>>(
   (ref) async => parseStudyPrograms(await fetchStudyListPage()),
   retry: (retryCount, error) => null,
 );
-
-/// The current time, as a function (it changes every moment). A provider
-/// so tests can pretend it's a certain time.
-final clockProvider = Provider<DateTime Function()>((ref) => DateTime.now);
-
-/// "Today". A provider so tests can pretend it's a different day.
-final todayProvider = Provider<DateTime>((ref) => dateOnly(DateTime.now()));
 
 /// The day shown in Moji termini.
 class SelectedDayNotifier extends Notifier<DateTime> {

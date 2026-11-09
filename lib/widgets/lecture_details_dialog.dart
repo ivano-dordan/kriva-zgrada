@@ -61,13 +61,17 @@ class LectureDetailsDialog extends StatelessWidget {
             child: Material(
               color: Colors.white.withValues(alpha: 0.6),
               borderRadius: BorderRadius.circular(12),
-              child: InkWell(
-                borderRadius: BorderRadius.circular(12),
-                onTap: () => Navigator.of(context).pop(),
-                child: const SizedBox(
-                  width: 44,
-                  height: 44,
-                  child: Icon(Icons.close, color: AppColors.navy),
+              // Tooltip: also what screen readers say for this button.
+              child: Tooltip(
+                message: 'Zatvori',
+                child: InkWell(
+                  borderRadius: BorderRadius.circular(12),
+                  onTap: () => Navigator.of(context).pop(),
+                  child: const SizedBox(
+                    width: 44,
+                    height: 44,
+                    child: Icon(Icons.close, color: AppColors.navy),
+                  ),
                 ),
               ),
             ),

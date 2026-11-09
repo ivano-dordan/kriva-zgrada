@@ -3,7 +3,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:ferit_raspored/data/attendance_store.dart';
 import 'package:ferit_raspored/models/attendance.dart';
 import 'package:ferit_raspored/models/lecture.dart';
+import 'package:ferit_raspored/models/week_schedule.dart';
+import 'package:ferit_raspored/providers/schedule_provider.dart';
 import 'package:ferit_raspored/providers/settings_provider.dart';
+import 'package:ferit_raspored/utils/dates.dart';
 
 /// Opened in main() (it reads a file), then overridden there – like
 /// sharedPreferencesProvider.
@@ -58,3 +61,66 @@ final attendanceProvider =
     NotifierProvider<AttendanceNotifier, Map<String, AttendanceRecord>>(
       AttendanceNotifier.new,
     );
+
+/// My study's marks in the current semester, by subject + type. Derived
+/// state: recomputed whenever the marks, the study or the day change.
+final semesterAttendanceProvider = Provider<List<SubjectAttendance>>((ref) {
+  final study = ref.watch(studyProvider);
+  if (study == null) return [];
+  final since = semesterStart(ref.watch(todayProvider));
+  return SubjectAttendance.groupAll([
+    for (final record in ref.watch(attendanceProvider).values)
+      if (record.studyCode == study.code && !record.start.isBefore(since))
+        record,
+  ]);
+});
+
+/// My past classes of [subject] + type that are over but not marked (the
+/// "Nije označeno" rows), oldest first.
+///
+/// Reads the weeks since my earliest group was added – usually saved on the
+/// phone already (scheduleProvider is cache-first), one week at a time.
+final unmarkedClassesProvider =
+    FutureProvider.family<List<Lecture>, (String, LectureType)>((
+      ref,
+      key,
+    ) async {
+      final (subject, type) = key;
+      final study = ref.watch(studyProvider);
+      final myGroups = ref.watch(myGroupsProvider) ?? {};
+      final addedDates = ref.watch(groupAddedDatesProvider);
+      final marks = ref.watch(attendanceProvider);
+      final now = ref.watch(clockProvider)();
+      if (study == null || addedDates.isEmpty) return [];
+
+      final firstDay = addedDates.values.reduce(
+        (a, b) => a.isBefore(b) ? a : b,
+      );
+      final thisMonday = mondayOf(now);
+      final unmarked = <Lecture>[];
+      for (
+        var monday = mondayOf(firstDay);
+        !monday.isAfter(thisMonday);
+        monday = addDays(monday, 7)
+      ) {
+        final WeekSchedule week;
+        try {
+          week = await ref.read(scheduleProvider(monday).future);
+        } catch (_) {
+          continue; // e.g. offline and never saved: skip that week
+        }
+        if (!ref.mounted) return [];
+        for (final lecture in week.lectures) {
+          if (lecture.subject != subject || lecture.type != type) continue;
+          if (!lecture.isForGroups(myGroups)) continue;
+          final mark = cardMarkFor(
+            lecture: lecture,
+            record: marks[AttendanceRecord.keyOf(study.code, lecture)],
+            groupAddedDates: addedDates,
+            now: now,
+          );
+          if (mark == CardMark.unmarked) unmarked.add(lecture);
+        }
+      }
+      return unmarked;
+    }, retry: (retryCount, error) => null);

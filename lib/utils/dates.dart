@@ -88,3 +88,17 @@ String formatNumericDate(DateTime date) =>
 /// "Četvrtak, 22. listopada"
 String formatLongDate(DateTime date) =>
     '${_dayNames[date.weekday - 1]}, ${date.day}. ${_monthNames[date.month - 1]}';
+
+/// Winter semester: October–February; summer: March–September.
+bool _isWinter(DateTime day) => day.month >= 10 || day.month <= 2;
+
+/// "Zimski semestar" / "Ljetni semestar" for [day].
+String semesterName(DateTime day) =>
+    _isWinter(day) ? 'Zimski semestar' : 'Ljetni semestar';
+
+/// The first day of [day]'s semester: 1 October or 1 March.
+DateTime semesterStart(DateTime day) {
+  if (!_isWinter(day)) return DateTime(day.year, 3, 1);
+  // January and February belong to the winter semester of the year before.
+  return DateTime(day.month >= 10 ? day.year : day.year - 1, 10, 1);
+}

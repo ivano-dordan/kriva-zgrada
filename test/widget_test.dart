@@ -18,6 +18,9 @@ import 'package:ferit_raspored/providers/attendance_provider.dart';
 import 'package:ferit_raspored/providers/reminder_provider.dart';
 import 'package:ferit_raspored/providers/schedule_provider.dart';
 import 'package:ferit_raspored/providers/settings_provider.dart';
+import 'package:ferit_raspored/screens/attendance_list_screen.dart';
+import 'package:ferit_raspored/screens/lectures_screen.dart';
+import 'package:ferit_raspored/screens/settings_screen.dart';
 import 'package:ferit_raspored/theme/app_colors.dart';
 import 'package:ferit_raspored/widgets/app_header.dart';
 import 'package:ferit_raspored/widgets/app_logo.dart';
@@ -60,6 +63,22 @@ class _FakeReminders implements ReminderService {
   @override
   Future<void> replaceAll(List<Reminder> reminders) async =>
       scheduled = reminders;
+}
+
+/// Podsjetnici is low in Postavke: a ListView only builds what's near the
+/// screen, so scroll until its switch exists and is visible.
+Future<void> _scrollToSwitch(WidgetTester tester) async {
+  await tester.scrollUntilVisible(
+    find.byType(Switch),
+    200,
+    scrollable: find
+        .descendant(
+          of: find.byType(SettingsScreen),
+          matching: find.byType(Scrollable),
+        )
+        .first,
+  );
+  await tester.pumpAndSettle();
 }
 
 /// Starts the app with fake saved settings, a fake "today" and a fake
@@ -419,10 +438,31 @@ void main() {
       expect(store.saved.single.attendedHours, 1);
       expect(find.text('Djelomično · 1 / 2 nastavna sata'), findsOneWidget);
       // Prisutan stays unselected-looking, filled light green for 1 of 2.
+      // (Inside the dialog: the card behind it has a half-filled ✓ too.)
       final fill = tester.widget<FractionallySizedBox>(
-        find.byType(FractionallySizedBox),
+        find.descendant(
+          of: find.byType(Dialog),
+          matching: find.byType(FractionallySizedBox),
+        ),
       );
       expect(fill.widthFactor, 0.5);
+
+      // The half-filled ✓ on the card behind: its outline is drawn on top
+      // (foregroundDecoration), so the fill can't cover it.
+      final circle = tester.widget<Container>(
+        find
+            .ancestor(
+              of: find
+                  .descendant(
+                    of: find.byType(LecturesScreen),
+                    matching: find.byType(FractionallySizedBox),
+                  )
+                  .first,
+              matching: find.byType(Container),
+            )
+            .first,
+      );
+      expect((circle.foregroundDecoration! as BoxDecoration).border, isNotNull);
 
       // Prisutan from "partly" = all of it; tapping it again unmarks.
       await tapText(tester, 'Prisutan');
@@ -528,6 +568,155 @@ void main() {
       expect(find.text('Prisutnost'), findsNothing);
       expect(find.text('Prisutan'), findsNothing);
     });
+  });
+
+  group('attendance marks on day cards', () {
+    // My groups were added on 1.10.; it's Monday 19.10. at 11:30.
+    final saved = {
+      ..._savedSetup,
+      'groupAddedDates': [for (final g in _myGroups) '$g=2026-10-01'],
+    };
+    Finder markLabeled(String label) => find.byWidgetPredicate(
+      (widget) => widget is Semantics && widget.properties.label == label,
+    );
+
+    testWidgets('?, ✗ and nothing in Moji termini; none in Svi', (
+      tester,
+    ) async {
+      final av1 = dummyLectures.firstWhere((l) => l.group == 'PI-AV1');
+      await _startApp(
+        tester,
+        saved: saved,
+        now: DateTime(2026, 10, 19, 11, 30),
+        attendance: MemoryAttendanceStore([
+          AttendanceRecord.forLecture(
+            studyCode: '3-59',
+            lecture: av1,
+            status: AttendanceStatus.odsutan,
+          ),
+        ]),
+      );
+
+      // The lecture (8:15–10:45) is over and not marked: "?".
+      // AV1 (11:00, still running) is marked: ✗ – marks show any time.
+      // (Both are "Baze podataka", so the lecture is found by its time.)
+      expect(markLabeled('Nije označeno'), findsOneWidget);
+      expect(markLabeled('Odsutan'), findsOneWidget);
+      final lecture = find
+          .ancestor(
+            of: find.text('08:15–10:45'),
+            matching: find.byType(GestureDetector),
+          )
+          .first;
+      expect(
+        find.descendant(of: lecture, matching: markLabeled('Nije označeno')),
+        findsOneWidget,
+      );
+
+      // Marking it in Detalji turns the "?" into ✓ straight away.
+      await tester.tap(find.text('08:15–10:45'));
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.text('Prisutan'));
+      await tester.tap(find.text('Prisutan'));
+      await tester.pumpAndSettle();
+      // By tooltip: Odsutan and the ✗ mark use the same icon.
+      await tester.tap(find.byTooltip('Zatvori'));
+      await tester.pumpAndSettle();
+      expect(find.byType(Dialog), findsNothing);
+      expect(markLabeled('Nije označeno'), findsNothing);
+      expect(markLabeled('Prisutan'), findsOneWidget);
+
+      // Svi termini keeps its people icons and shows no marks.
+      await tester.tap(find.text('Svi termini'));
+      await tester.pumpAndSettle();
+      expect(markLabeled('Prisutan'), findsNothing);
+      expect(markLabeled('Odsutan'), findsNothing);
+    });
+
+    testWidgets('no "?" for classes before the groups were added', (
+      tester,
+    ) async {
+      await _startApp(
+        tester,
+        saved: {
+          ..._savedSetup,
+          'groupAddedDates': [for (final g in _myGroups) '$g=2026-10-20'],
+        },
+        now: DateTime(2026, 10, 19, 23),
+      );
+      expect(markLabeled('Nije označeno'), findsNothing);
+    });
+  });
+
+  testWidgets('Postavke Prisutnost: lowest first, then Sve, then a subject', (
+    tester,
+  ) async {
+    AttendanceRecord mark(
+      String subject,
+      String group,
+      AttendanceStatus s, {
+      int? hours,
+    }) => AttendanceRecord.forLecture(
+      studyCode: '3-59',
+      lecture: dummyLectures.firstWhere(
+        (l) => l.subject == subject && l.group == group,
+      ),
+      status: s,
+      attendedHours: hours,
+    );
+    await _startApp(
+      tester,
+      saved: _savedSetup,
+      attendance: MemoryAttendanceStore([
+        mark('Baze podataka', 'PI-PR', AttendanceStatus.prisutan), // 3/3
+        mark('Baze podataka', 'PI-AV1', AttendanceStatus.odsutan), // 0/2
+        mark(
+          'Programsko inženjerstvo',
+          'PI-LV1',
+          AttendanceStatus.djelomicno,
+          hours: 1,
+        ), // 1/2
+        mark('Operacijski sustavi', 'PI-PR', AttendanceStatus.prisutan),
+        mark('Operacijski sustavi', 'PI-AV', AttendanceStatus.prisutan),
+        mark('Engleski jezik II', 'PI-PR1', AttendanceStatus.nijeOdrzano),
+      ]),
+    );
+    await tester.tap(find.text('Postavke'));
+    await tester.pumpAndSettle();
+    final settings = find.byType(SettingsScreen);
+
+    // 5 subjects with counted hours, only 4 shown, the lowest first.
+    expect(
+      find.descendant(
+        of: settings,
+        matching: find.byType(LinearProgressIndicator),
+      ),
+      findsNWidgets(4),
+    );
+    final zero = tester.getTopLeft(find.text('0/2'));
+    final half = tester.getTopLeft(find.text('1/2'));
+    expect(zero.dy, lessThan(half.dy));
+    expect(find.text('Ispod 70 %'), findsNWidgets(2)); // 0 % and 50 %
+
+    // Sve: every subject, also the one with only "nije održano".
+    await tester.tap(find.text('Sve'));
+    await tester.pumpAndSettle();
+    expect(find.byType(AttendanceListScreen), findsOneWidget);
+    expect(find.text('Engleski jezik II'), findsOneWidget);
+    expect(find.text('0/0'), findsOneWidget);
+
+    // One subject: the summary and its classes, with the group.
+    await tester.tap(find.text('0/2'));
+    await tester.pumpAndSettle();
+    expect(find.text('Baze podataka · AV'), findsOneWidget);
+    expect(find.text('Pon, 19.10. · PI-AV1'), findsOneWidget);
+    expect(find.text('Odsutan · 0/2'), findsOneWidget);
+
+    // Its Detalji is complete: professor and count come from the mark.
+    await tester.tap(find.text('Pon, 19.10. · PI-AV1'));
+    await tester.pumpAndSettle();
+    expect(find.text('Marko Kovač').hitTestable(), findsOneWidget);
+    expect(find.text('4/15').hitTestable(), findsOneWidget);
   });
 
   testWidgets('tapping a class opens Detalji termina', (tester) async {
@@ -842,6 +1031,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(reminders.scheduled, isEmpty); // off by default
 
+    await _scrollToSwitch(tester);
     await tester.tap(find.byType(Switch));
     await tester.pumpAndSettle();
     expect(prefs.getBool('remindersEnabled'), isTrue);
@@ -857,6 +1047,7 @@ void main() {
     expect(reminders.scheduled.first.at, DateTime(2026, 10, 19, 7, 45));
 
     // Off again: everything is removed.
+    await _scrollToSwitch(tester);
     await tester.tap(find.byType(Switch));
     await tester.pumpAndSettle();
     expect(reminders.scheduled, isEmpty);
@@ -873,6 +1064,7 @@ void main() {
     await tester.tap(find.text('Postavke'));
     await tester.pumpAndSettle();
 
+    await _scrollToSwitch(tester);
     await tester.tap(find.byType(Switch));
     await tester.pumpAndSettle();
 

@@ -1,14 +1,19 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:ferit_raspored/models/attendance.dart';
 import 'package:ferit_raspored/models/lecture.dart';
+import 'package:ferit_raspored/providers/attendance_provider.dart';
 import 'package:ferit_raspored/providers/reminder_provider.dart';
 import 'package:ferit_raspored/providers/settings_provider.dart';
+import 'package:ferit_raspored/screens/attendance_list_screen.dart';
+import 'package:ferit_raspored/screens/attendance_subject_screen.dart';
 import 'package:ferit_raspored/screens/groups_screen.dart';
 import 'package:ferit_raspored/screens/study_category_screen.dart';
 import 'package:ferit_raspored/theme/app_colors.dart';
 import 'package:ferit_raspored/theme/lecture_type_colors.dart';
 import 'package:ferit_raspored/widgets/app_header.dart';
+import 'package:ferit_raspored/widgets/attendance_widgets.dart';
 
 const _actionColor = Color(0xFF1A45B8);
 
@@ -105,6 +110,8 @@ class SettingsScreen extends ConsumerWidget {
                   ],
                 ),
                 const SizedBox(height: 14),
+                const _AttendanceCard(),
+                const SizedBox(height: 14),
                 const _RemindersCard(),
               ],
             ),
@@ -127,10 +134,11 @@ class SettingsScreen extends ConsumerWidget {
       ),
     );
   }
+}
 
-  void _open(BuildContext context, Widget screen) {
-    Navigator.of(context).push(MaterialPageRoute(builder: (context) => screen));
-  }
+/// Opens [screen] on top of Postavke (it gets a back arrow).
+void _open(BuildContext context, Widget screen) {
+  Navigator.of(context).push(MaterialPageRoute(builder: (context) => screen));
 }
 
 /// White rounded card: icon tile + label + [trailing] in the top row,
@@ -218,6 +226,128 @@ class _CardAction extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [Text(label), const Icon(Icons.chevron_right, size: 20)],
+      ),
+    );
+  }
+}
+
+/// "Prisutnost": this semester's subjects with the lowest attendance first
+/// (at most 4); "Sve ›" opens the full list.
+class _AttendanceCard extends ConsumerWidget {
+  const _AttendanceCard();
+
+  static const _maxRows = 4;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final rows = [
+      for (final entry in ref.watch(semesterAttendanceProvider))
+        if (entry.summary.percent != null) entry,
+    ]..sort((a, b) => a.summary.percent!.compareTo(b.summary.percent!));
+
+    return _SettingsCard(
+      icon: Icons.checklist,
+      label: 'Prisutnost',
+      trailing: _CardAction(
+        label: 'Sve',
+        onTap: () => _open(context, const AttendanceListScreen()),
+      ),
+      children: [
+        if (rows.isEmpty)
+          const Padding(
+            padding: EdgeInsets.only(top: 6),
+            child: Text(
+              'Označi prisutnost u detaljima termina i ovdje ćeš vidjeti '
+              'koliko si sati bio na nastavi.',
+              style: TextStyle(fontSize: 15, color: AppColors.textMuted),
+            ),
+          ),
+        for (final entry in rows.take(_maxRows))
+          _AttendanceRow(
+            entry: entry,
+            onTap: () => _open(
+              context,
+              AttendanceSubjectScreen(subject: entry.subject, type: entry.type),
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+/// Programsko inženjerstvo   PR 14/16
+/// ▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬  88 %
+class _AttendanceRow extends StatelessWidget {
+  const _AttendanceRow({required this.entry, required this.onTap});
+
+  final SubjectAttendance entry;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final summary = entry.summary;
+
+    return InkWell(
+      borderRadius: BorderRadius.circular(12),
+      onTap: onTap,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 8),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    entry.subject,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w600,
+                      color: AppColors.text,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                TypeBadge(entry.type),
+                const SizedBox(width: 10),
+                Text(
+                  '${summary.attendedHours}/${summary.countedHours}',
+                  style: const TextStyle(
+                    fontSize: 17,
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.text,
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 6),
+            Row(
+              children: [
+                Expanded(
+                  child: AttendanceBar(summary: summary, type: entry.type),
+                ),
+                SizedBox(
+                  width: 56,
+                  child: Text(
+                    percentText(summary),
+                    textAlign: TextAlign.right,
+                    style: const TextStyle(
+                      fontSize: 15,
+                      color: AppColors.textMuted,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            if (summary.isBelowThreshold)
+              const Padding(
+                padding: EdgeInsets.only(top: 4),
+                child: LowAttendanceWarning(),
+              ),
+          ],
+        ),
       ),
     );
   }

@@ -1,6 +1,9 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:ferit_raspored/providers/time_provider.dart';
+import 'package:ferit_raspored/utils/dates.dart';
+
 /// Loaded once in main() before the app starts, then overridden there.
 final sharedPreferencesProvider = Provider<SharedPreferences>(
   (ref) => throw UnimplementedError('Overridden in main()'),
@@ -81,13 +84,73 @@ class MyGroupsNotifier extends Notifier<Set<String>?> {
     await ref
         .read(sharedPreferencesProvider)
         .setStringList(_key, groups.toList());
+    await ref.read(groupAddedDatesProvider.notifier).keepOnly(groups);
     state = groups;
   }
 
   Future<void> clear() async {
     await ref.read(sharedPreferencesProvider).remove(_key);
+    await ref.read(groupAddedDatesProvider.notifier).keepOnly({});
     state = null;
   }
+}
+
+/// The day each of my groups was added. A past unmarked class gets a "?"
+/// only from that day on, so attendance tracking starts when the student
+/// picks a group – and switching groups creates no false "?" marks.
+///
+/// Saved as ["PI-LV1=2026-11-09", …] next to the groups.
+class GroupAddedDatesNotifier extends Notifier<Map<String, DateTime>> {
+  static const key = 'groupAddedDates';
+
+  @override
+  Map<String, DateTime> build() =>
+      _read(ref.watch(sharedPreferencesProvider).getStringList(key));
+
+  /// Groups in [groups] that are new get today; ones that stay keep their
+  /// date; removed ones lose it (re-adding a group starts it again).
+  Future<void> keepOnly(Set<String> groups) async {
+    final today = ref.read(todayProvider);
+    state = {for (final group in groups) group: state[group] ?? today};
+    await ref.read(sharedPreferencesProvider).setStringList(key, _write(state));
+  }
+
+  static Map<String, DateTime> _read(List<String>? saved) => {
+    for (final entry in saved ?? <String>[])
+      // A broken date is just left out (?value skips nulls).
+      if (entry.split('=') case [final group, final date])
+        group: ?DateTime.tryParse(date),
+  };
+
+  static List<String> _write(Map<String, DateTime> dates) => [
+    for (final MapEntry(key: group, value: day) in dates.entries)
+      '$group=${day.year}-${day.month.toString().padLeft(2, '0')}-'
+          '${day.day.toString().padLeft(2, '0')}',
+  ];
+}
+
+final groupAddedDatesProvider =
+    NotifierProvider<GroupAddedDatesNotifier, Map<String, DateTime>>(
+      GroupAddedDatesNotifier.new,
+    );
+
+/// Groups saved by an app version without added dates count as added
+/// [today] – the day this version first runs. Called once in main().
+Future<void> addMissingGroupDates(
+  SharedPreferences prefs,
+  DateTime today,
+) async {
+  final groups = prefs.getStringList('myGroups') ?? [];
+  final dates = GroupAddedDatesNotifier._read(
+    prefs.getStringList(GroupAddedDatesNotifier.key),
+  );
+  if (groups.every(dates.containsKey)) return;
+  await prefs.setStringList(
+    GroupAddedDatesNotifier.key,
+    GroupAddedDatesNotifier._write({
+      for (final group in groups) group: dates[group] ?? dateOnly(today),
+    }),
+  );
 }
 
 final myGroupsProvider = NotifierProvider<MyGroupsNotifier, Set<String>?>(

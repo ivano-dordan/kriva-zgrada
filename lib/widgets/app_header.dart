@@ -94,19 +94,14 @@ class _BackButton extends StatelessWidget {
   }
 }
 
-/// Onboarding header title: "Odaberi studij" (+ optional subtitle) on the
-/// left, "Korak 1/2" on the right.
+/// Header title: "Odaberi studij" (+ optional subtitle) on the left and, in
+/// onboarding, "Korak 1/3" on the right.
 class StepTitle extends StatelessWidget {
-  const StepTitle({
-    super.key,
-    required this.title,
-    this.subtitle,
-    required this.step,
-  });
+  const StepTitle({super.key, required this.title, this.subtitle, this.step});
 
   final String title;
   final String? subtitle;
-  final String step;
+  final String? step;
 
   @override
   Widget build(BuildContext context) {
@@ -118,6 +113,9 @@ class StepTitle extends StatelessWidget {
             children: [
               Text(
                 title,
+                // Long subject names (attendance screens) wrap once, then …
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
                 style: const TextStyle(
                   fontSize: 24,
                   fontWeight: FontWeight.w700,
@@ -127,6 +125,8 @@ class StepTitle extends StatelessWidget {
               if (subtitle case final subtitle?)
                 Text(
                   subtitle,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
                     fontSize: 15,
                     color: AppColors.onNavyMuted,
@@ -135,14 +135,15 @@ class StepTitle extends StatelessWidget {
             ],
           ),
         ),
-        Text(
-          step,
-          style: const TextStyle(
-            fontSize: 15,
-            fontWeight: FontWeight.w600,
-            color: AppColors.onNavyMuted,
+        if (step case final step?)
+          Text(
+            step,
+            style: const TextStyle(
+              fontSize: 15,
+              fontWeight: FontWeight.w600,
+              color: AppColors.onNavyMuted,
+            ),
           ),
-        ),
       ],
     );
   }

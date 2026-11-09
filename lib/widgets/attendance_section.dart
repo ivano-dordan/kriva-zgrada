@@ -67,7 +67,14 @@ class _AttendanceSectionState extends ConsumerState<AttendanceSection> {
   Widget build(BuildContext context) {
     final lecture = widget.lecture;
     final myGroups = ref.watch(myGroupsProvider) ?? {};
-    if (!lecture.isForGroups(myGroups)) return const SizedBox.shrink();
+    // watch: redraw when any mark changes; then look up this class's one.
+    ref.watch(attendanceProvider);
+    final mark = _notifier.markOf(lecture);
+    // My class – or one I marked before (e.g. of a group I've since left,
+    // opened from the subject screen to fix it).
+    if (!lecture.isForGroups(myGroups) && mark == null) {
+      return const SizedBox.shrink();
+    }
 
     if (ref.watch(clockProvider)().isBefore(lecture.start)) {
       return const Padding(
@@ -80,9 +87,6 @@ class _AttendanceSectionState extends ConsumerState<AttendanceSection> {
       );
     }
 
-    // watch: redraw when any mark changes; then look up this class's one.
-    ref.watch(attendanceProvider);
-    final mark = _notifier.markOf(lecture);
     final accent = lecture.type.labelColor;
     final total = lecture.teachingHours;
 

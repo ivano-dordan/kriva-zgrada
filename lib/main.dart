@@ -23,6 +23,7 @@ Future<void> main() async {
   // Needed before using plugins (like shared_preferences) ahead of runApp.
   WidgetsFlutterBinding.ensureInitialized();
   final prefs = await SharedPreferences.getInstance();
+  await addMissingGroupDates(prefs, DateTime.now());
   // The app's private folder for files that aren't documents (Android:
   // /data/data/…/files, iOS: Library/Application Support).
   final appFolder = await getApplicationSupportDirectory();
