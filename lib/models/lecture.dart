@@ -1,3 +1,5 @@
+import 'package:ferit_raspored/utils/teaching_hours.dart';
+
 enum LectureType {
   pr('PR', 'Predavanja'),
   av('AV', 'Auditorne vježbe'),
@@ -52,6 +54,9 @@ class Lecture {
   /// FERIT's short note next to the subject, e.g. "kontrolna zadaća",
   /// "Nadoknada predavanja" or "Usmeni ispit". null if there's none.
   final String? note;
+
+  /// 45-minute teaching hours, e.g. 4 for 11:30–14:30.
+  int get teachingHours => teachingHoursBetween(start, end);
 
   /// A kolokvij, kontrolna zadaća or exam – highlighted in yellow.
   bool get isRevisionExam => note != null && _examPattern.hasMatch(note!);

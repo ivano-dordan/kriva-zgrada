@@ -5,13 +5,16 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:ferit_raspored/data/dummy_lectures.dart';
+import 'package:ferit_raspored/data/attendance_store.dart';
 import 'package:ferit_raspored/data/reminder_service.dart';
 import 'package:ferit_raspored/data/reminders.dart';
 import 'package:ferit_raspored/data/schedule_cache.dart';
 import 'package:ferit_raspored/main.dart';
+import 'package:ferit_raspored/models/attendance.dart';
 import 'package:ferit_raspored/models/lecture.dart';
 import 'package:ferit_raspored/models/study_program.dart';
 import 'package:ferit_raspored/models/week_schedule.dart';
+import 'package:ferit_raspored/providers/attendance_provider.dart';
 import 'package:ferit_raspored/providers/reminder_provider.dart';
 import 'package:ferit_raspored/providers/schedule_provider.dart';
 import 'package:ferit_raspored/providers/settings_provider.dart';
@@ -74,6 +77,9 @@ Future<SharedPreferences> _startApp(
   List<DateTime>? loads,
   List<DateTime>? downloads,
   _FakeReminders? reminders,
+  // Where attendance marks go; and what time it is (default Mon 19.10 7:00).
+  MemoryAttendanceStore? attendance,
+  DateTime? now,
 }) async {
   // Phone-sized screen, like the design frame (390 × 844).
   tester.view.physicalSize = const Size(390, 844) * 3;
@@ -89,7 +95,10 @@ Future<SharedPreferences> _startApp(
         sharedPreferencesProvider.overrideWithValue(prefs),
         todayProvider.overrideWithValue(_monday),
         // Monday 19.10.2026, 7:00 – before the day's first class.
-        clockProvider.overrideWithValue(() => DateTime(2026, 10, 19, 7)),
+        clockProvider.overrideWithValue(() => now ?? DateTime(2026, 10, 19, 7)),
+        attendanceStoreProvider.overrideWithValue(
+          attendance ?? MemoryAttendanceStore(),
+        ),
         reminderServiceProvider.overrideWithValue(
           reminders ?? _FakeReminders(),
         ),
@@ -321,23 +330,31 @@ void main() {
     final card = find
         .descendant(of: find.byType(Dialog), matching: find.byType(Material))
         .first;
+    // The equal-size part (info rows), above the Prisutnost section: the
+    // Stack holding the invisible sizing copy.
+    final infoBlock = find
+        .ancestor(of: find.byType(Visibility), matching: find.byType(Stack))
+        .first;
 
     await tester.tap(find.text(full.subject));
     await tester.pumpAndSettle();
     final fullCard = tester.getRect(card);
+    final fullInfo = tester.getRect(infoBlock);
     final fullBadge = tester.getRect(find.text('AV · Auditorne vježbe').first);
-    // The progress bar ends at the card's bottom padding (24 px).
+    // The progress bar ends at the bottom of the info part.
     expect(
       tester.getRect(find.byType(LinearProgressIndicator).first).bottom,
-      fullCard.bottom - 24,
+      fullInfo.bottom,
     );
     await tester.tap(find.byIcon(Icons.close));
     await tester.pumpAndSettle();
 
     await tester.tap(find.text(bare.subject));
     await tester.pumpAndSettle();
-    final bareCard = tester.getRect(card);
-    expect(bareCard.size, fullCard.size);
+    // Both haven't started yet (7:00), so both end with the same line.
+    expect(tester.getRect(card).size, fullCard.size);
+    final bareInfo = tester.getRect(infoBlock);
+    expect(bareInfo.size, fullInfo.size);
     // Info starts at the same height as in a full dialog…
     expect(tester.getRect(find.text('Nepoznato').first).top, fullBadge.top);
     // …and the note box ends where the progress bar would: at the bottom.
@@ -348,7 +365,169 @@ void main() {
           matching: find.byType(Container),
         )
         .first;
-    expect(tester.getRect(noteBox).bottom, bareCard.bottom - 24);
+    expect(tester.getRect(noteBox).bottom, bareInfo.bottom);
+  });
+
+  group('Prisutnost in Detalji', () {
+    // Monday's AV1 class: Baze podataka, 11:00–12:30 = 2 teaching hours.
+    final av1 = dummyLectures.firstWhere((l) => l.group == 'PI-AV1');
+    final afterClass = DateTime(2026, 10, 19, 13);
+
+    Future<void> openAv1(WidgetTester tester) async {
+      await tester.tap(find.textContaining('PI-AV1'));
+      await tester.pumpAndSettle();
+    }
+
+    Future<void> tapText(WidgetTester tester, String text) async {
+      await tester.ensureVisible(find.text(text));
+      await tester.tap(find.text(text));
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('before the class starts: only a hint', (tester) async {
+      await _startApp(tester, saved: _savedSetup); // 7:00
+      await openAv1(tester);
+
+      expect(
+        find.text('Prisutnost možeš označiti kad termin počne.'),
+        findsOneWidget,
+      );
+      expect(find.text('Prisutan'), findsNothing);
+    });
+
+    testWidgets('mark, partly there, unmark – and it is saved', (tester) async {
+      final store = MemoryAttendanceStore();
+      await _startApp(
+        tester,
+        saved: _savedSetup,
+        attendance: store,
+        now: afterClass,
+      );
+      await openAv1(tester);
+      expect(find.text('Bio sam samo dio termina'), findsNothing);
+
+      await tapText(tester, 'Prisutan');
+      expect(store.saved.single.status, AttendanceStatus.prisutan);
+      expect(store.saved.single.attendedHours, 2);
+
+      // Partly there: the stepper starts one hour lower, at 1 / 2.
+      await tapText(tester, 'Bio sam samo dio termina');
+      expect(find.text('1 / 2'), findsOneWidget);
+      expect(find.text('nastavna sata'), findsOneWidget);
+      await tapText(tester, 'Spremi');
+      expect(store.saved.single.status, AttendanceStatus.djelomicno);
+      expect(store.saved.single.attendedHours, 1);
+      expect(find.text('Djelomično · 1 / 2 nastavna sata'), findsOneWidget);
+      // Prisutan stays unselected-looking, filled light green for 1 of 2.
+      final fill = tester.widget<FractionallySizedBox>(
+        find.byType(FractionallySizedBox),
+      );
+      expect(fill.widthFactor, 0.5);
+
+      // Prisutan from "partly" = all of it; tapping it again unmarks.
+      await tapText(tester, 'Prisutan');
+      expect(store.saved.single.status, AttendanceStatus.prisutan);
+      await tapText(tester, 'Prisutan');
+      expect(store.saved, isEmpty);
+
+      // Odsutan: no "partly there" link.
+      await tapText(tester, 'Odsutan');
+      expect(store.saved.single.status, AttendanceStatus.odsutan);
+      expect(find.text('Bio sam samo dio termina'), findsNothing);
+    });
+
+    testWidgets('icon and label are centered in each button', (tester) async {
+      // Half-size text: narrower than the button, like Inter on a phone.
+      // (With the wide test font the labels fill the whole button, which
+      // would hide content stuck to the left.)
+      tester.platformDispatcher.textScaleFactorTestValue = 0.5;
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      await _startApp(tester, saved: _savedSetup, now: afterClass);
+      await openAv1(tester);
+      await tapText(tester, 'Prisutan');
+      await tapText(tester, 'Bio sam samo dio termina');
+      await tapText(tester, 'Spremi'); // partly there: the filled look
+
+      for (final (label, icon) in [
+        ('Prisutan', Icons.check),
+        ('Odsutan', Icons.close),
+        ('Nije održano', Icons.remove),
+      ]) {
+        final button = find
+            .ancestor(of: find.text(label), matching: find.byType(Material))
+            .first;
+        final center = tester.getRect(button).center.dx;
+        expect(tester.getCenter(find.text(label)).dx, center, reason: label);
+        expect(
+          tester
+              .getCenter(
+                find.descendant(of: button, matching: find.byIcon(icon)),
+              )
+              .dx,
+          center,
+          reason: label,
+        );
+      }
+    });
+
+    testWidgets('the stepper stays between 0 and all hours', (tester) async {
+      final store = MemoryAttendanceStore();
+      await _startApp(
+        tester,
+        saved: _savedSetup,
+        attendance: store,
+        now: afterClass,
+      );
+      await openAv1(tester);
+      await tapText(tester, 'Prisutan');
+      await tapText(tester, 'Bio sam samo dio termina');
+
+      for (var i = 0; i < 3; i++) {
+        await tester.tap(find.byTooltip('Više sati'));
+        await tester.pump();
+      }
+      expect(find.text('2 / 2'), findsOneWidget); // stops at all hours
+      await tapText(tester, 'Spremi');
+      // All hours "partly" is just Prisutan.
+      expect(store.saved.single.status, AttendanceStatus.prisutan);
+    });
+
+    testWidgets('a mark saved earlier shows when the app opens again', (
+      tester,
+    ) async {
+      final saved = AttendanceRecord.forLecture(
+        studyCode: '3-59',
+        lecture: av1,
+        status: AttendanceStatus.odsutan,
+      );
+      await _startApp(
+        tester,
+        saved: _savedSetup,
+        attendance: MemoryAttendanceStore([saved]),
+        now: afterClass,
+      );
+      await openAv1(tester);
+
+      final odsutan = tester.widget<Material>(
+        find
+            .ancestor(of: find.text('Odsutan'), matching: find.byType(Material))
+            .first,
+      );
+      expect(odsutan.color, const Color(0xFFC9382E)); // filled = selected
+    });
+
+    testWidgets('no Prisutnost for another group in Svi termini', (
+      tester,
+    ) async {
+      await _startApp(tester, saved: _savedSetup, now: afterClass);
+      await tester.tap(find.text('Svi termini'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.textContaining('PI-AV2'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Prisutnost'), findsNothing);
+      expect(find.text('Prisutan'), findsNothing);
+    });
   });
 
   testWidgets('tapping a class opens Detalji termina', (tester) async {

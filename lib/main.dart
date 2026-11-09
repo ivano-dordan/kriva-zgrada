@@ -7,8 +7,10 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:ferit_raspored/data/attendance_store.dart';
 import 'package:ferit_raspored/data/reminder_service.dart';
 import 'package:ferit_raspored/data/schedule_cache.dart';
+import 'package:ferit_raspored/providers/attendance_provider.dart';
 import 'package:ferit_raspored/providers/reminder_provider.dart';
 import 'package:ferit_raspored/providers/schedule_provider.dart';
 import 'package:ferit_raspored/providers/settings_provider.dart';
@@ -25,6 +27,10 @@ Future<void> main() async {
   // /data/data/…/files, iOS: Library/Application Support).
   final appFolder = await getApplicationSupportDirectory();
   final cache = FileScheduleCache(Directory('${appFolder.path}/schedule'));
+  // Attendance marks: read once here, so screens have them right away.
+  final attendance = await FileAttendanceStore.open(
+    File('${appFolder.path}/attendance.json'),
+  );
   // Tidy up weeks older than a year, without making the start wait for it.
   unawaited(
     cache.deleteWeeksBefore(DateTime.now().subtract(const Duration(days: 365))),
@@ -35,6 +41,7 @@ Future<void> main() async {
       overrides: [
         sharedPreferencesProvider.overrideWithValue(prefs),
         scheduleCacheProvider.overrideWithValue(cache),
+        attendanceStoreProvider.overrideWithValue(attendance),
         reminderServiceProvider.overrideWithValue(LocalReminderService()),
       ],
       child: const MyApp(),

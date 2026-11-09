@@ -4,6 +4,7 @@ import 'package:ferit_raspored/models/lecture.dart';
 import 'package:ferit_raspored/theme/app_colors.dart';
 import 'package:ferit_raspored/theme/lecture_type_colors.dart';
 import 'package:ferit_raspored/utils/dates.dart';
+import 'package:ferit_raspored/widgets/attendance_section.dart';
 
 /// Detalji termina – opens over the day view when a class card is tapped.
 Future<void> showLectureDetails(BuildContext context, Lecture lecture) {
@@ -33,18 +34,24 @@ class LectureDetailsDialog extends StatelessWidget {
           // Scrolls only if the screen is too short (small phone, big font).
           SingleChildScrollView(
             padding: const EdgeInsets.fromLTRB(24, 28, 24, 24),
-            // A Stack is as big as its biggest child. The invisible copy
-            // has every row (professor, "Termin u semestru"), so a class
-            // with less info (e.g. Nepoznato) opens just as big, whatever
-            // font size the phone uses. The real details fill that space:
-            // info at the top, count or note at the bottom.
-            child: Stack(
+            child: Column(
               children: [
-                Visibility.maintain(
-                  visible: false,
-                  child: _Details(lecture: lecture, forSizing: true),
+                // A Stack is as big as its biggest child. The invisible
+                // copy has every row (professor, "Termin u semestru"), so a
+                // class with less info (e.g. Nepoznato) opens just as big,
+                // whatever font size the phone uses. The real details fill
+                // that space: info at the top, count or note at the bottom.
+                Stack(
+                  children: [
+                    Visibility.maintain(
+                      visible: false,
+                      child: _Details(lecture: lecture, forSizing: true),
+                    ),
+                    Positioned.fill(child: _Details(lecture: lecture)),
+                  ],
                 ),
-                Positioned.fill(child: _Details(lecture: lecture)),
+                // Below the equal-size part: adds its own height per state.
+                AttendanceSection(lecture: lecture),
               ],
             ),
           ),
