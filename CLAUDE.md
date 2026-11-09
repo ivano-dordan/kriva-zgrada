@@ -85,7 +85,7 @@ Design: `design/16`–`23` (Detalji states, Postavke, full list, one subject), `
 - **Changing groups keeps all attendance data** (no warning dialog, nothing deleted):
   - Records of a removed group (e.g. old PI-LV2 after switching to PI-LV1) stay and keep counting. The overview groups by subject + type, not by group, so old and new labs add up together.
   - **Each group stores the date it was added** (in `shared_preferences`, next to the group). A past class gets "?" in Moji termini or "Nije označeno" in the subject screen only if it happened **on or after** its group's added date. Earlier unmarked classes of that group are ignored (not listed, not counted), so switching groups creates no false "?" marks or duplicate-looking rows.
-  - Groups picked during onboarding (and after a study change) count as added on the **first day of the current semester**, so past classes of the first weeks can still be marked.
+  - Every group counts as added on the **day it was saved**, also in onboarding and after a study change. So attendance tracking starts the day the student first picks their study and groups: earlier classes get no "?" and aren't listed as "Nije označeno" or counted. They can still be marked by opening their Detalji (e.g. via Kalendar); a marked class always counts.
   - The subject screen shows the group on every row ("Pon, 19.10. · PI-LV2"), so entries from an old group are clear.
 
 **Marking in Detalji termina** (only my study, only after the class has started; never in browse mode):
