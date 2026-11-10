@@ -8,15 +8,20 @@ import 'package:ferit_raspored/providers/settings_provider.dart';
 import 'package:ferit_raspored/theme/app_colors.dart';
 import 'package:ferit_raspored/widgets/app_header.dart';
 import 'package:ferit_raspored/widgets/big_button.dart';
+import 'package:ferit_raspored/widgets/browse_dialog.dart';
 import 'package:ferit_raspored/widgets/study_choice.dart';
 import 'package:ferit_raspored/widgets/error_message.dart';
 
 /// Korak 2/3 – program, year and smjer inside the [category] from Korak 1.
 /// The header's back arrow returns to Korak 1.
+///
+/// With [browse], it's the last step of "Pregledaj raspored": it shows the
+/// chosen study in Dan without saving anything (no Korak 3).
 class StudyScreen extends ConsumerStatefulWidget {
-  const StudyScreen({super.key, required this.category});
+  const StudyScreen({super.key, required this.category, this.browse = false});
 
   final StudyCategory category;
+  final bool browse;
 
   @override
   ConsumerState<StudyScreen> createState() => _StudyScreenState();
@@ -36,7 +41,10 @@ class _StudyScreenState extends ConsumerState<StudyScreen> {
   /// design).
   void _initFrom(List<StudyProgram> programs) {
     _initialized = true;
-    final savedCode = ref.read(studyProvider)?.code;
+    // Browsing: the study being viewed (a browsed one, or mine).
+    final savedCode = widget.browse
+        ? ref.read(browseStudyProvider)?.code ?? ref.read(studyProvider)?.code
+        : ref.read(studyProvider)?.code;
     for (final program in programs) {
       for (final option in program.options) {
         if (option.code == savedCode) {
@@ -66,6 +74,13 @@ class _StudyScreenState extends ConsumerState<StudyScreen> {
 
   void _toggleProgram(StudyProgram program) {
     setState(() => _openProgram = _openProgram == program ? null : program);
+  }
+
+  /// Browse mode: look at the chosen study in Dan; my study stays as it is.
+  void _showBrowsed() {
+    startBrowsing(ref, _program!, _option!);
+    // Close Korak 1 and 2 together: back to Dan.
+    Navigator.of(context).popUntil((route) => route.isFirst);
   }
 
   Future<void> _save() async {
@@ -110,8 +125,10 @@ class _StudyScreenState extends ConsumerState<StudyScreen> {
       backgroundColor: AppColors.bg,
       body: Column(
         children: [
-          const AppHeader(
-            title: StepTitle(title: 'Odaberi studij', step: 'Korak 2/3'),
+          AppHeader(
+            title: widget.browse
+                ? const StepTitle(title: 'Pregledaj raspored')
+                : const StepTitle(title: 'Odaberi studij', step: 'Korak 2/3'),
           ),
           Expanded(
             child: programs.when(
@@ -133,10 +150,19 @@ class _StudyScreenState extends ConsumerState<StudyScreen> {
               ),
               child: BigButton(
                 // Shows the choice: "Dalje: odaberi grupe · PI 3. godina".
-                label: program != null && option != null
-                    ? 'Dalje: odaberi grupe · ${program.displayName(option)}'
-                    : 'Dalje: odaberi grupe',
-                onPressed: option == null ? null : _save,
+                label: switch ((widget.browse, program, option)) {
+                  (true, final p?, final o?) =>
+                    'Prikaži raspored · ${p.displayName(o)}',
+                  (true, _, _) => 'Prikaži raspored',
+                  (false, final p?, final o?) =>
+                    'Dalje: odaberi grupe · ${p.displayName(o)}',
+                  (false, _, _) => 'Dalje: odaberi grupe',
+                },
+                onPressed: option == null
+                    ? null
+                    : widget.browse
+                    ? _showBrowsed
+                    : _save,
               ),
             ),
           ),

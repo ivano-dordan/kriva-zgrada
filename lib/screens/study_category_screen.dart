@@ -18,7 +18,10 @@ const _categoryOrder = [
 
 /// Korak 1/3 – vrsta studija (prijediplomski, stručni, diplomski…).
 class StudyCategoryScreen extends ConsumerWidget {
-  const StudyCategoryScreen({super.key});
+  const StudyCategoryScreen({super.key, this.browse = false});
+
+  /// true: "Pregledaj raspored" – look at another study, nothing saved.
+  final bool browse;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -28,8 +31,10 @@ class StudyCategoryScreen extends ConsumerWidget {
       backgroundColor: AppColors.bg,
       body: Column(
         children: [
-          const AppHeader(
-            title: StepTitle(title: 'Odaberi studij', step: 'Korak 1/3'),
+          AppHeader(
+            title: browse
+                ? const StepTitle(title: 'Pregledaj raspored')
+                : const StepTitle(title: 'Odaberi studij', step: 'Korak 1/3'),
           ),
           Expanded(
             child: programs.when(
@@ -67,7 +72,7 @@ class StudyCategoryScreen extends ConsumerWidget {
                         onTap: () => Navigator.of(context).push(
                           MaterialPageRoute(
                             builder: (context) =>
-                                StudyScreen(category: category),
+                                StudyScreen(category: category, browse: browse),
                           ),
                         ),
                       ),

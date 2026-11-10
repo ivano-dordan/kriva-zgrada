@@ -873,6 +873,37 @@ void main() {
       expect(find.text('PI 3. godina'), findsOneWidget);
     });
 
+    testWidgets('Drugi studij: Korak 1–2 in browse mode, nothing saved', (
+      tester,
+    ) async {
+      final prefs = await _startApp(tester, saved: _savedSetup);
+      await tester.tap(find.byTooltip('Pregledaj raspored drugog studija'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Drugi studij ili vrsta studija'));
+      await tester.pumpAndSettle();
+
+      // Korak 1 and 2 as "Pregledaj raspored", without step counters.
+      expect(find.text('Pregledaj raspored'), findsOneWidget);
+      expect(find.text('Korak 1/3'), findsNothing);
+      await tester.tap(find.text('Sveučilišni prijediplomski'));
+      await tester.pumpAndSettle();
+      expect(find.text('Pregledaj raspored'), findsOneWidget);
+      expect(find.text('Korak 2/3'), findsNothing);
+      // The viewed study (mine) is pre-selected.
+      expect(find.text('Prikaži raspored · PI 3. godina'), findsOneWidget);
+
+      await tester.tap(find.text('RI'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Prikaži raspored · RI 3. godina'));
+      await tester.pumpAndSettle();
+
+      // Straight to the browse view: no Korak 3, my study untouched.
+      expect(find.text('Pregledavaš:'), findsOneWidget);
+      expect(find.text('Korak 3/3'), findsNothing);
+      expect(prefs.getString('studyCode'), '3-59');
+      expect(prefs.getStringList('myGroups'), _myGroups);
+    });
+
     testWidgets('from Kalendar, Prikaži opens Dan', (tester) async {
       await _startApp(tester, saved: _savedSetup);
       await tester.tap(find.text('Kalendar'));

@@ -5,6 +5,7 @@ import 'package:ferit_raspored/models/study_program.dart';
 import 'package:ferit_raspored/providers/home_tab_provider.dart';
 import 'package:ferit_raspored/providers/schedule_provider.dart';
 import 'package:ferit_raspored/providers/settings_provider.dart';
+import 'package:ferit_raspored/screens/study_category_screen.dart';
 import 'package:ferit_raspored/theme/app_colors.dart';
 import 'package:ferit_raspored/widgets/error_message.dart';
 import 'package:ferit_raspored/widgets/study_choice.dart';
@@ -17,6 +18,27 @@ Future<void> showBrowseDialog(BuildContext context) {
     barrierColor: const Color(0x8C0F1B33), // dark scrim, like Detalji
     builder: (context) => const _BrowseDialog(),
   );
+}
+
+/// Shows [option] of [program] in Dan without changing my study – or just
+/// my normal schedule if it IS my study. Used by the dialog and by Korak 2
+/// in browse mode.
+void startBrowsing(WidgetRef ref, StudyProgram program, StudyOption option) {
+  final browse = ref.read(browseStudyProvider.notifier);
+  if (option.code == ref.read(studyProvider)?.code) {
+    browse.stop();
+  } else {
+    browse.browse(
+      SavedStudy(
+        code: option.code,
+        name: program.displayName(option),
+        subtitle: program.subtitle,
+        fullName: program.fullName,
+      ),
+    );
+  }
+  // The browse view is Dan (also when started from Kalendar).
+  ref.read(homeTabProvider.notifier).select(HomeTab.day);
 }
 
 class _BrowseDialog extends ConsumerStatefulWidget {
@@ -60,23 +82,7 @@ class _BrowseDialogState extends ConsumerState<_BrowseDialog> {
   }
 
   void _show() {
-    final program = _program!;
-    final option = _option!;
-    final browse = ref.read(browseStudyProvider.notifier);
-    if (option.code == ref.read(studyProvider)?.code) {
-      browse.stop(); // my own study: just my normal schedule
-    } else {
-      browse.browse(
-        SavedStudy(
-          code: option.code,
-          name: program.displayName(option),
-          subtitle: program.subtitle,
-          fullName: program.fullName,
-        ),
-      );
-    }
-    // The browse view is Dan (also when opened from Kalendar).
-    ref.read(homeTabProvider.notifier).select(HomeTab.day);
+    startBrowsing(ref, _program!, _option!);
     Navigator.of(context).pop();
   }
 
@@ -137,7 +143,42 @@ class _BrowseDialogState extends ConsumerState<_BrowseDialog> {
                 data: (_) => _choices(),
               ),
             ),
-            const SizedBox(height: 20),
+            const SizedBox(height: 16),
+            const Divider(height: 1, color: AppColors.borderLight),
+            // The full Korak 1 → 2 in browse mode, for another program or
+            // category.
+            InkWell(
+              onTap: () {
+                // Taken before pop: this dialog's context is gone after it.
+                final navigator = Navigator.of(context);
+                navigator.pop();
+                navigator.push(
+                  MaterialPageRoute(
+                    builder: (context) =>
+                        const StudyCategoryScreen(browse: true),
+                  ),
+                );
+              },
+              child: const Padding(
+                padding: EdgeInsets.fromLTRB(0, 14, 4, 14),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        'Drugi studij ili vrsta studija',
+                        style: TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w700,
+                          color: AppColors.primary,
+                        ),
+                      ),
+                    ),
+                    Icon(Icons.chevron_right, color: AppColors.primary),
+                  ],
+                ),
+              ),
+            ),
+            const SizedBox(height: 8),
             Padding(
               padding: const EdgeInsets.only(right: 4),
               child: Row(
