@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:ferit_raspored/models/study_program.dart';
+import 'package:ferit_raspored/providers/attendance_provider.dart';
 import 'package:ferit_raspored/providers/schedule_provider.dart';
 import 'package:ferit_raspored/providers/settings_provider.dart';
 import 'package:ferit_raspored/theme/app_colors.dart';
@@ -71,6 +72,7 @@ class _StudyScreenState extends ConsumerState<StudyScreen> {
   Future<void> _save() async {
     final program = _program!;
     final option = _option!;
+    final previousCode = ref.read(studyProvider)?.code;
     await ref
         .read(studyProvider.notifier)
         .save(
@@ -81,6 +83,12 @@ class _StudyScreenState extends ConsumerState<StudyScreen> {
             fullName: program.fullName,
           ),
         );
+    // A different study: its attendance marks no longer belong to me.
+    // Only now, once the new study is really saved – going back in
+    // Korak 1–2 keeps them.
+    if (previousCode != null && previousCode != option.code) {
+      await ref.read(attendanceProvider.notifier).clearAll();
+    }
     // Close Korak 1 and Korak 2 together. First launch: underneath,
     // main.dart has already switched to Korak 3. From Postavke: back there.
     if (mounted) {

@@ -719,6 +719,95 @@ void main() {
     expect(find.text('4/15').hitTestable(), findsOneWidget);
   });
 
+  group('changing my study', () {
+    final av1Mark = AttendanceRecord.forLecture(
+      studyCode: '3-59',
+      lecture: dummyLectures.firstWhere((l) => l.group == 'PI-AV1'),
+      status: AttendanceStatus.prisutan,
+    );
+    // The app's own Riverpod container, to look at the saved marks.
+    Map<String, AttendanceRecord> marks(WidgetTester tester) =>
+        ProviderScope.containerOf(tester.element(find.byType(MyApp)))
+            .read(attendanceProvider);
+
+    Future<void> openPromijeni(WidgetTester tester) async {
+      await tester.tap(find.text('Postavke'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Promijeni'));
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('no marks: straight to Korak 1, no warning', (tester) async {
+      await _startApp(tester, saved: _savedSetup);
+      await openPromijeni(tester);
+      expect(find.text('Promijeniti studij?'), findsNothing);
+      expect(find.text('Korak 1/3'), findsOneWidget);
+    });
+
+    testWidgets('marks: warning; kept unless another study is saved', (
+      tester,
+    ) async {
+      await _startApp(
+        tester,
+        saved: _savedSetup,
+        attendance: MemoryAttendanceStore([av1Mark]),
+      );
+
+      // Odustani: stay in Postavke.
+      await openPromijeni(tester);
+      expect(find.text('Promijeniti studij?'), findsOneWidget);
+      await tester.tap(find.text('Odustani'));
+      await tester.pumpAndSettle();
+      expect(find.text('Korak 1/3'), findsNothing);
+      expect(marks(tester), hasLength(1));
+
+      // Promijeni studij → Korak 1, then back: nothing deleted.
+      await tester.tap(find.text('Promijeni'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Promijeni studij'));
+      await tester.pumpAndSettle();
+      expect(find.text('Korak 1/3'), findsOneWidget);
+      await tester.tap(find.byIcon(Icons.arrow_back));
+      await tester.pumpAndSettle();
+      expect(marks(tester), hasLength(1));
+
+      // The same study again: still kept.
+      await tester.tap(find.text('Promijeni'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Promijeni studij'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Sveučilišni prijediplomski'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Dalje: odaberi grupe · PI 3. godina'));
+      await tester.pumpAndSettle();
+      expect(marks(tester), hasLength(1));
+
+      // Another study (RI): saved, so the marks are gone.
+      await tester.tap(find.text('Promijeni'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Promijeni studij'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Sveučilišni prijediplomski'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('RI'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Dalje: odaberi grupe · RI 3. godina'));
+      await tester.pumpAndSettle();
+      expect(marks(tester), isEmpty);
+    });
+
+    testWidgets('the program chip in Dan warns too', (tester) async {
+      await _startApp(
+        tester,
+        saved: _savedSetup,
+        attendance: MemoryAttendanceStore([av1Mark]),
+      );
+      await tester.tap(find.text('PI 3. godina'));
+      await tester.pumpAndSettle();
+      expect(find.text('Promijeniti studij?'), findsOneWidget);
+    });
+  });
+
   testWidgets('tapping a class opens Detalji termina', (tester) async {
     await _startApp(tester, saved: _savedSetup);
 

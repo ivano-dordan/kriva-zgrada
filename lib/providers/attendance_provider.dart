@@ -48,6 +48,12 @@ class AttendanceNotifier extends Notifier<Map<String, AttendanceRecord>> {
     await ref.read(attendanceStoreProvider).save(state.values);
   }
 
+  /// Deletes every mark – after I change to a different study.
+  Future<void> clearAll() async {
+    state = {};
+    await ref.read(attendanceStoreProvider).save([]);
+  }
+
   /// Removes [lecture]'s mark (tapping the selected button again).
   Future<void> unmark(Lecture lecture) async {
     final study = ref.read(studyProvider);

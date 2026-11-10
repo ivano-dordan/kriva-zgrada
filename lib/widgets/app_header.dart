@@ -2,9 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:ferit_raspored/providers/settings_provider.dart';
-import 'package:ferit_raspored/screens/study_category_screen.dart';
 import 'package:ferit_raspored/theme/app_colors.dart';
 import 'package:ferit_raspored/widgets/app_logo.dart';
+import 'package:ferit_raspored/widgets/change_study_warning.dart';
 
 // Side padding of headers and screen bodies (design: 20 px).
 const screenSidePadding = 20.0;
@@ -178,9 +178,8 @@ class ProgramChip extends ConsumerWidget {
       borderRadius: BorderRadius.circular(14),
       child: InkWell(
         borderRadius: BorderRadius.circular(14),
-        onTap: () => Navigator.of(context).push(
-          MaterialPageRoute(builder: (context) => const StudyCategoryScreen()),
-        ),
+        // Warns first if attendance marks would be lost.
+        onTap: () => openStudyChange(context, ref),
         // Always exactly as tall as the header row. The phone's text size
         // setting may enlarge the text only a little, so two lines still fit.
         child: MediaQuery.withClampedTextScaling(

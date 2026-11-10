@@ -9,11 +9,11 @@ import 'package:ferit_raspored/providers/settings_provider.dart';
 import 'package:ferit_raspored/screens/attendance_list_screen.dart';
 import 'package:ferit_raspored/screens/attendance_subject_screen.dart';
 import 'package:ferit_raspored/screens/groups_screen.dart';
-import 'package:ferit_raspored/screens/study_category_screen.dart';
 import 'package:ferit_raspored/theme/app_colors.dart';
 import 'package:ferit_raspored/theme/lecture_type_colors.dart';
 import 'package:ferit_raspored/widgets/app_header.dart';
 import 'package:ferit_raspored/widgets/attendance_widgets.dart';
+import 'package:ferit_raspored/widgets/change_study_warning.dart';
 
 const _actionColor = Color(0xFF1A45B8);
 
@@ -60,7 +60,8 @@ class SettingsScreen extends ConsumerWidget {
                   label: 'Moj studij',
                   trailing: _CardAction(
                     label: 'Promijeni',
-                    onTap: () => _open(context, const StudyCategoryScreen()),
+                    // Warns first if attendance marks would be lost.
+                    onTap: () => openStudyChange(context, ref),
                   ),
                   children: [
                     Text(
