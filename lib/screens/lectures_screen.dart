@@ -25,9 +25,11 @@ class LecturesScreen extends ConsumerWidget {
     // Watched directly (not through selectedWeekScheduleProvider): when it's
     // refreshed, .when() keeps showing the old week until the new one is in,
     // instead of a spinner.
-    final week = ref.watch(scheduleProvider(monday));
+    // Browsing another study: its week, and always all of its classes.
+    final browsing = ref.watch(browseStudyProvider);
+    final week = ref.watch(shownWeekProvider(browsing, monday));
     final myGroups = ref.watch(myGroupsProvider) ?? {};
-    final showAll = ref.watch(showAllProvider);
+    final showAll = browsing != null || ref.watch(showAllProvider);
     final seen = ref.watch(seenLecturesProvider);
     final study = ref.watch(studyProvider);
     final attendance = ref.watch(attendanceProvider);
@@ -39,6 +41,7 @@ class LecturesScreen extends ConsumerWidget {
       body: Column(
         children: [
           const _Header(),
+          if (browsing != null) _BrowseBanner(name: browsing.name),
           Expanded(
             child: _SwipeDays(
               day: day,
@@ -84,16 +87,21 @@ class LecturesScreen extends ConsumerWidget {
                             // The "mine" icon only makes sense when others are
                             // shown too.
                             isMine: (lecture) =>
-                                showAll && lecture.isForGroups(myGroups),
+                                browsing == null &&
+                                showAll &&
+                                lecture.isForGroups(myGroups),
                             // New/changed since the last download, or a
                             // makeup class – until it's tapped once.
                             isNew: (lecture) =>
+                                browsing == null &&
                                 (week.newIds.contains(lecture.id) ||
                                     lecture.isMakeup) &&
                                 !seen.contains(lecture.id),
                             onOpen: (lecture) => ref
                                 .read(seenLecturesProvider.notifier)
                                 .markSeen(lecture.id),
+                            // Not for a browsed study's classes.
+                            attendance: browsing == null,
                             // Attendance marks: only in Moji termini.
                             markOf: (lecture) => showAll || study == null
                                 ? null
@@ -121,14 +129,113 @@ class LecturesScreen extends ConsumerWidget {
   }
 }
 
-class _Header extends StatelessWidget {
+class _Header extends ConsumerWidget {
   const _Header();
 
   @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final browsing = ref.watch(browseStudyProvider) != null;
+    return AppHeader(
+      title: const ProgramChip(),
+      // Browsing: always all classes, so a title instead of the switch.
+      below: [
+        browsing ? const _AllClassesTitle() : const _ModeSwitch(),
+        const _DayButtons(),
+      ],
+    );
+  }
+}
+
+/// "Svi termini" in place of the Moji/Svi switch while browsing.
+class _AllClassesTitle extends StatelessWidget {
+  const _AllClassesTitle();
+
+  @override
   Widget build(BuildContext context) {
-    return const AppHeader(
-      title: ProgramChip(),
-      below: [_ModeSwitch(), _DayButtons()],
+    return const Padding(
+      padding: EdgeInsets.symmetric(vertical: 6),
+      child: Text(
+        'Svi termini',
+        textAlign: TextAlign.center,
+        style: TextStyle(
+          fontSize: 18,
+          fontWeight: FontWeight.w700,
+          color: Colors.white,
+        ),
+      ),
+    );
+  }
+}
+
+/// Blue banner under the header: "Pregledavaš: RI 2. godina" and the way
+/// back to my own schedule.
+class _BrowseBanner extends ConsumerWidget {
+  const _BrowseBanner({required this.name});
+
+  final String name;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    return Container(
+      color: AppColors.primary,
+      padding: const EdgeInsets.symmetric(
+        horizontal: screenSidePadding,
+        vertical: 12,
+      ),
+      child: Row(
+        children: [
+          const Icon(Icons.visibility_outlined, color: Colors.white),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text(
+                  'Pregledavaš:',
+                  style: TextStyle(fontSize: 13, color: Colors.white),
+                ),
+                Text(
+                  name,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontSize: 17,
+                    fontWeight: FontWeight.w700,
+                    color: Colors.white,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 10),
+          // May shrink (large font, narrow phone) instead of overflowing.
+          Flexible(
+            child: OutlinedButton(
+              onPressed: () {
+                ref.read(browseStudyProvider.notifier).stop();
+                // Back to today too: rebuilding the selected day gives its
+                // starting value again (today, or Monday on a Sunday).
+                ref.invalidate(selectedDayProvider);
+              },
+              style: OutlinedButton.styleFrom(
+                foregroundColor: Colors.white,
+                side: const BorderSide(color: Colors.white, width: 1.5),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                textStyle: const TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+              child: const FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text('Natrag na moj raspored'),
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
@@ -322,12 +429,13 @@ class _DayButtons extends ConsumerWidget {
     final monday = ref.watch(selectedWeekProvider);
     final selected = ref.watch(selectedDayProvider);
     final myGroups = ref.watch(myGroupsProvider) ?? {};
-    final showAll = ref.watch(showAllProvider);
+    final browsing = ref.watch(browseStudyProvider);
+    final showAll = browsing != null || ref.watch(showAllProvider);
     // Days with a kolokvij among the classes shown, so a yellow day button
     // always means a yellow card on that day. Empty while still loading.
     final examDays = {
       for (final lecture
-          in ref.watch(selectedWeekScheduleProvider).value?.lectures ??
+          in ref.watch(shownWeekProvider(browsing, monday)).value?.lectures ??
               <Lecture>[])
         if (lecture.isRevisionExam && _isShown(lecture, myGroups, showAll))
           lecture.start.weekday,
@@ -545,6 +653,7 @@ class _Timeline extends StatelessWidget {
     required this.isNew,
     required this.onOpen,
     required this.markOf,
+    required this.attendance,
   });
 
   static const _firstHour = 8;
@@ -559,6 +668,7 @@ class _Timeline extends StatelessWidget {
   final bool Function(Lecture lecture) isNew;
   final void Function(Lecture lecture) onOpen;
   final CardMark? Function(Lecture lecture) markOf;
+  final bool attendance; // Prisutnost in Detalji
 
   /// Y of a time on the timeline.
   double _y(DateTime time) =>
@@ -630,6 +740,7 @@ class _Timeline extends StatelessWidget {
         isNew: isNew(lecture),
         onOpen: () => onOpen(lecture),
         mark: markOf(lecture),
+        attendance: attendance,
       ),
     );
   }
@@ -642,6 +753,7 @@ class _LectureCard extends StatelessWidget {
     required this.isNew,
     required this.onOpen,
     required this.mark,
+    required this.attendance,
   });
 
   final Lecture lecture;
@@ -649,6 +761,7 @@ class _LectureCard extends StatelessWidget {
   final bool isNew; // blue dot before the time
   final VoidCallback onOpen; // tapped: the dot goes away
   final CardMark? mark; // attendance circle in Moji termini
+  final bool attendance; // Prisutnost in Detalji (not while browsing)
 
   @override
   Widget build(BuildContext context) {
@@ -657,7 +770,7 @@ class _LectureCard extends StatelessWidget {
     return GestureDetector(
       onTap: () {
         onOpen();
-        showLectureDetails(context, lecture);
+        showLectureDetails(context, lecture, attendance: attendance);
       },
       // The mark sits on top of the card (Positioned), so it doesn't push
       // the card's text around.

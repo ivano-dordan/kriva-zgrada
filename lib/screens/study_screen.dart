@@ -8,9 +8,8 @@ import 'package:ferit_raspored/providers/settings_provider.dart';
 import 'package:ferit_raspored/theme/app_colors.dart';
 import 'package:ferit_raspored/widgets/app_header.dart';
 import 'package:ferit_raspored/widgets/big_button.dart';
+import 'package:ferit_raspored/widgets/study_choice.dart';
 import 'package:ferit_raspored/widgets/error_message.dart';
-
-const _selectedText = Color(0xFF1A45B8);
 
 /// Korak 2/3 – program, year and smjer inside the [category] from Korak 1.
 /// The header's back arrow returns to Korak 1.
@@ -189,16 +188,16 @@ class _StudyScreenState extends ConsumerState<StudyScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const _FieldLabel('Godina'),
-        _ChoiceGrid(
+        const FieldLabel('Godina'),
+        ChoiceGrid(
           labels: [for (final y in program.years) '$y.'],
           selectedIndex: year == null ? null : program.years.indexOf(year),
           onTap: (index) => _pickYear(program, program.years[index]),
         ),
         if (options.length > 1) ...[
-          const _FieldLabel('Smjer'),
-          _ChoiceGrid(
-            labels: [for (final option in options) _trackLabel(option)],
+          const FieldLabel('Smjer'),
+          ChoiceGrid(
+            labels: [for (final option in options) trackLabel(option)],
             selectedIndex: isThis && _option != null
                 ? options.indexOf(_option!)
                 : null,
@@ -206,30 +205,6 @@ class _StudyScreenState extends ConsumerState<StudyScreen> {
           ),
         ],
       ],
-    );
-  }
-}
-
-/// Smjer box text: "(stari)" reads as "Stari plan", as in the design.
-String _trackLabel(StudyOption option) => switch (option.track) {
-  '' => 'Osnovni', // only next to e.g. "(ispiti)" in the same year
-  '(stari)' => 'Stari plan',
-  final track => track,
-};
-
-class _FieldLabel extends StatelessWidget {
-  const _FieldLabel(this.text);
-
-  final String text;
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.only(top: 12, bottom: 8),
-      child: Text(
-        text,
-        style: const TextStyle(fontSize: 13, color: AppColors.textMuted),
-      ),
     );
   }
 }
@@ -300,105 +275,6 @@ class _ExpandableCard extends StatelessWidget {
                   : const SizedBox(width: double.infinity),
             ),
           ],
-        ),
-      ),
-    );
-  }
-}
-
-/// Equal-width boxes, up to three per row (Godina 1. / 2. / 3., Smjer IKT / ET).
-class _ChoiceGrid extends StatelessWidget {
-  const _ChoiceGrid({
-    required this.labels,
-    required this.selectedIndex,
-    required this.onTap,
-  });
-
-  static const _maxPerRow = 3;
-  static const _gap = 10.0;
-
-  final List<String> labels;
-  final int? selectedIndex;
-  final void Function(int index) onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    // Two options -> two wide boxes; three or more -> three per row.
-    final perRow = labels.length < _maxPerRow ? labels.length : _maxPerRow;
-    final rows = (labels.length / perRow).ceil();
-
-    return Column(
-      children: [
-        for (var row = 0; row < rows; row++)
-          Padding(
-            padding: EdgeInsets.only(top: row == 0 ? 0 : _gap),
-            child: Row(
-              children: [
-                for (var col = 0; col < perRow; col++) ...[
-                  if (col > 0) const SizedBox(width: _gap),
-                  Expanded(
-                    // Empty space keeps the last row's boxes the same width.
-                    child: row * perRow + col < labels.length
-                        ? _ChoiceBox(
-                            label: labels[row * perRow + col],
-                            isSelected: selectedIndex == row * perRow + col,
-                            onTap: () => onTap(row * perRow + col),
-                          )
-                        : const SizedBox(),
-                  ),
-                ],
-              ],
-            ),
-          ),
-      ],
-    );
-  }
-}
-
-class _ChoiceBox extends StatelessWidget {
-  const _ChoiceBox({
-    required this.label,
-    required this.isSelected,
-    required this.onTap,
-  });
-
-  final String label;
-  final bool isSelected;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return Material(
-      color: isSelected ? AppColors.primarySoft : Colors.white,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(12),
-        side: isSelected
-            ? const BorderSide(color: AppColors.primary, width: 1.5)
-            : const BorderSide(color: AppColors.border),
-      ),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(12),
-        onTap: onTap,
-        child: SizedBox(
-          height: 44,
-          child: Center(
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 6),
-              // Long smjer names (e.g. "DRB (stari)") shrink instead of
-              // overflowing the box.
-              child: FittedBox(
-                fit: BoxFit.scaleDown,
-                child: Text(
-                  label,
-                  style: TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.w700,
-                    color: isSelected ? _selectedText : AppColors.text,
-                  ),
-                ),
-              ),
-            ),
-          ),
         ),
       ),
     );

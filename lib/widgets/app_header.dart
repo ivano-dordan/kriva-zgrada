@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:ferit_raspored/providers/schedule_provider.dart';
 import 'package:ferit_raspored/providers/settings_provider.dart';
 import 'package:ferit_raspored/theme/app_colors.dart';
 import 'package:ferit_raspored/widgets/app_logo.dart';
-import 'package:ferit_raspored/widgets/change_study_warning.dart';
+import 'package:ferit_raspored/widgets/browse_dialog.dart';
 
 // Side padding of headers and screen bodies (design: 20 px).
 const screenSidePadding = 20.0;
@@ -165,64 +166,82 @@ class _HeaderLogo extends StatelessWidget {
   }
 }
 
-/// Two-line chip with the chosen study. Tap -> change study.
+/// Two-line label with my study (or the browsed one), and next to it the
+/// search button for browsing another study. The label isn't tappable:
+/// my study changes only in Postavke.
 class ProgramChip extends ConsumerWidget {
   const ProgramChip({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final study = ref.watch(studyProvider);
+    final browsing = ref.watch(browseStudyProvider);
+    final study = browsing ?? ref.watch(studyProvider);
 
-    return Material(
-      color: AppColors.navyLight,
-      borderRadius: BorderRadius.circular(14),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(14),
-        // Warns first if attendance marks would be lost.
-        onTap: () => openStudyChange(context, ref),
-        // Always exactly as tall as the header row. The phone's text size
-        // setting may enlarge the text only a little, so two lines still fit.
-        child: MediaQuery.withClampedTextScaling(
-          maxScaleFactor: 1.15,
-          child: Container(
-            height: _titleRowHeight,
-            padding: const EdgeInsets.symmetric(horizontal: 12),
-            child: Row(
-              children: [
-                Expanded(
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
+    return Row(
+      children: [
+        Expanded(
+          // A label, not a button: screen readers say whose study it is.
+          child: Semantics(
+            container: true,
+            label: browsing == null ? 'Moj studij' : 'Pregledavaš',
+            // Always exactly as tall as the header row. The phone's text
+            // size may enlarge the text only a little, so two lines fit.
+            child: MediaQuery.withClampedTextScaling(
+              maxScaleFactor: 1.15,
+              child: Container(
+                height: _titleRowHeight,
+                padding: const EdgeInsets.symmetric(horizontal: 12),
+                decoration: BoxDecoration(
+                  color: AppColors.navyLight,
+                  borderRadius: BorderRadius.circular(14),
+                ),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      study?.name ?? '',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w700,
+                        color: Colors.white,
+                      ),
+                    ),
+                    if (study?.subtitle case final subtitle?)
                       Text(
-                        study?.name ?? '',
+                        subtitle,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.w700,
-                          color: Colors.white,
+                          fontSize: 12,
+                          color: AppColors.onNavyMuted,
                         ),
                       ),
-                      if (study?.subtitle case final subtitle?)
-                        Text(
-                          subtitle,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                            fontSize: 12,
-                            color: AppColors.onNavyMuted,
-                          ),
-                        ),
-                    ],
-                  ),
+                  ],
                 ),
-                const Icon(Icons.expand_more, color: Colors.white),
-              ],
+              ),
             ),
           ),
         ),
-      ),
+        const SizedBox(width: 10),
+        Material(
+          color: AppColors.navyLight,
+          borderRadius: BorderRadius.circular(14),
+          child: Tooltip(
+            message: 'Pregledaj raspored drugog studija',
+            child: InkWell(
+              borderRadius: BorderRadius.circular(14),
+              onTap: () => showBrowseDialog(context),
+              child: const SizedBox.square(
+                dimension: _titleRowHeight,
+                child: Icon(Icons.search, color: Colors.white),
+              ),
+            ),
+          ),
+        ),
+      ],
     );
   }
 }

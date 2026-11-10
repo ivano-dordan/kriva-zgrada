@@ -95,6 +95,8 @@ Future<SharedPreferences> _startApp(
   // Filled with the Mondays the app loads / downloads from (fake) FERIT.
   List<DateTime>? loads,
   List<DateTime>? downloads,
+  // …and the study code of each download.
+  List<String>? downloadedCodes,
   _FakeReminders? reminders,
   // Where attendance marks go; and what time it is (default Mon 19.10 7:00).
   MemoryAttendanceStore? attendance,
@@ -124,6 +126,7 @@ Future<SharedPreferences> _startApp(
         scheduleCacheProvider.overrideWithValue(MemoryScheduleCache()),
         weekDownloaderProvider.overrideWithValue((studyCode, monday) async {
           downloads?.add(monday);
+          downloadedCodes?.add(studyCode);
           return week ?? _dummyWeek;
         }),
         scheduleProvider.overrideWith((ref, monday) {
@@ -796,7 +799,7 @@ void main() {
       expect(marks(tester), isEmpty);
     });
 
-    testWidgets('the program chip in Dan warns too', (tester) async {
+    testWidgets('the program chip is only a label now', (tester) async {
       await _startApp(
         tester,
         saved: _savedSetup,
@@ -804,7 +807,93 @@ void main() {
       );
       await tester.tap(find.text('PI 3. godina'));
       await tester.pumpAndSettle();
-      expect(find.text('Promijeniti studij?'), findsOneWidget);
+      // My study changes only in Postavke.
+      expect(find.text('Promijeniti studij?'), findsNothing);
+      expect(find.text('Korak 1/3'), findsNothing);
+    });
+  });
+
+  group('browsing another study', () {
+    Future<void> browseRi(WidgetTester tester) async {
+      await tester.tap(find.byTooltip('Pregledaj raspored drugog studija'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('RI'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Prikaži'));
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('quick dialog → browse view → back to my schedule', (
+      tester,
+    ) async {
+      final codes = <String>[];
+      await _startApp(
+        tester,
+        saved: _savedSetup,
+        downloadedCodes: codes,
+        now: DateTime(2026, 10, 19, 13), // classes have started
+      );
+
+      await tester.tap(find.byTooltip('Pregledaj raspored drugog studija'));
+      await tester.pumpAndSettle();
+      // My study is pre-selected: Računarstvo, 3. godina, PI.
+      expect(find.text('Pregledaj drugi studij'), findsOneWidget);
+      expect(find.text('Sveučilišni prijediplomski'), findsOneWidget);
+      expect(find.text('Računarstvo'), findsOneWidget);
+      expect(find.text('3.'), findsOneWidget);
+      await tester.tap(find.text('RI'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Prikaži'));
+      await tester.pumpAndSettle();
+
+      // The browse view: banner, always all classes, RI's week.
+      expect(find.text('Pregledavaš:'), findsOneWidget);
+      expect(find.text('RI 3. godina'), findsNWidgets(2)); // chip + banner
+      expect(find.text('Moji termini'), findsNothing);
+      expect(find.text('Svi termini'), findsOneWidget);
+      expect(codes, contains('3-60'));
+      expect(find.byIcon(Icons.people_outline), findsNothing);
+
+      // A browsed class has no Prisutnost.
+      await tester.tap(find.textContaining('PI-AV1'));
+      await tester.pumpAndSettle();
+      expect(find.text('Prisutnost'), findsNothing);
+      await tester.tap(find.byTooltip('Zatvori'));
+      await tester.pumpAndSettle();
+
+      // Browse a later day, then back: my schedule, and today again.
+      await tester.tap(find.text('Sri'));
+      await tester.pumpAndSettle();
+      expect(find.text('Srijeda, 21. listopada'), findsOneWidget);
+      await tester.tap(find.text('Natrag na moj raspored'));
+      await tester.pumpAndSettle();
+      expect(find.text('Ponedjeljak, 19. listopada'), findsOneWidget);
+      expect(find.text('Pregledavaš:'), findsNothing);
+      expect(find.text('Moji termini'), findsOneWidget);
+      expect(find.text('PI 3. godina'), findsOneWidget);
+    });
+
+    testWidgets('from Kalendar, Prikaži opens Dan', (tester) async {
+      await _startApp(tester, saved: _savedSetup);
+      await tester.tap(find.text('Kalendar'));
+      await tester.pumpAndSettle();
+      await browseRi(tester);
+      expect(find.text('Pregledavaš:'), findsOneWidget);
+      expect(find.byType(LecturesScreen).hitTestable(), findsWidgets);
+    });
+
+    testWidgets('picking my own study ends browsing', (tester) async {
+      await _startApp(tester, saved: _savedSetup);
+      await browseRi(tester);
+
+      await tester.tap(find.byTooltip('Pregledaj raspored drugog studija'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('PI'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Prikaži'));
+      await tester.pumpAndSettle();
+      expect(find.text('Pregledavaš:'), findsNothing);
+      expect(find.text('Moji termini'), findsOneWidget);
     });
   });
 

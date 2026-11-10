@@ -7,18 +7,30 @@ import 'package:ferit_raspored/utils/dates.dart';
 import 'package:ferit_raspored/widgets/attendance_section.dart';
 
 /// Detalji termina – opens over the day view when a class card is tapped.
-Future<void> showLectureDetails(BuildContext context, Lecture lecture) {
+///
+/// [attendance]: false for a browsed study's class – no Prisutnost section.
+Future<void> showLectureDetails(
+  BuildContext context,
+  Lecture lecture, {
+  bool attendance = true,
+}) {
   return showDialog(
     context: context,
     barrierColor: const Color(0x8C0F1B33), // dark scrim
-    builder: (context) => LectureDetailsDialog(lecture: lecture),
+    builder: (context) =>
+        LectureDetailsDialog(lecture: lecture, attendance: attendance),
   );
 }
 
 class LectureDetailsDialog extends StatelessWidget {
-  const LectureDetailsDialog({super.key, required this.lecture});
+  const LectureDetailsDialog({
+    super.key,
+    required this.lecture,
+    this.attendance = true,
+  });
 
   final Lecture lecture;
+  final bool attendance;
 
   @override
   Widget build(BuildContext context) {
@@ -51,7 +63,7 @@ class LectureDetailsDialog extends StatelessWidget {
                   ],
                 ),
                 // Below the equal-size part: adds its own height per state.
-                AttendanceSection(lecture: lecture),
+                if (attendance) AttendanceSection(lecture: lecture),
               ],
             ),
           ),

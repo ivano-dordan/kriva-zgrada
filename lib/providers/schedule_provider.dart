@@ -92,26 +92,77 @@ final scheduleProvider = FutureProvider.family<WeekSchedule, DateTime>(
     if (study == null) {
       throw StateError('No study chosen yet');
     }
-    final download = ref.watch(weekDownloaderProvider);
-    return loadWeek(
-      cache: ref.watch(scheduleCacheProvider),
-      download: () => download(study.code, monday),
-      studyCode: study.code,
-      monday: monday,
-      now: DateTime.now(),
-    );
+    return _loadStudyWeek(ref, study.code, monday);
   },
   // No automatic retries: be polite to FERIT, the user can tap "Pokušaj ponovno".
   retry: (retryCount, error) => null,
 );
 
+/// One week of [studyCode], cache-first – shared by my study's weeks and
+/// the browsed study's weeks.
+Future<WeekSchedule> _loadStudyWeek(
+  Ref ref,
+  String studyCode,
+  DateTime monday,
+) {
+  final download = ref.watch(weekDownloaderProvider);
+  return loadWeek(
+    cache: ref.watch(scheduleCacheProvider),
+    download: () => download(studyCode, monday),
+    studyCode: studyCode,
+    monday: monday,
+    now: DateTime.now(),
+  );
+}
+
+/// The study I'm looking at through "Pregledaj drugi studij", or null for
+/// my own schedule. Not saved: after a restart it's always my own again.
+class BrowseStudyNotifier extends Notifier<SavedStudy?> {
+  @override
+  SavedStudy? build() => null;
+
+  void browse(SavedStudy study) => state = study;
+
+  /// "Natrag na moj raspored".
+  void stop() => state = null;
+}
+
+final browseStudyProvider = NotifierProvider<BrowseStudyNotifier, SavedStudy?>(
+  BrowseStudyNotifier.new,
+);
+
+/// One week of the browsed study. Separate from [scheduleProvider], so
+/// everything about MY study (reminders, attendance, the group search)
+/// never sees a browsed week.
+final browseScheduleProvider = FutureProvider.family<WeekSchedule, DateTime>((
+  ref,
+  monday,
+) async {
+  final study = ref.watch(browseStudyProvider);
+  if (study == null) {
+    throw StateError('Not browsing');
+  }
+  return _loadStudyWeek(ref, study.code, monday);
+}, retry: (retryCount, error) => null);
+
+/// The week shown in Dan: the browsed study's while browsing, else mine.
+FutureProvider<WeekSchedule> shownWeekProvider(
+  SavedStudy? browsing,
+  DateTime monday,
+) => browsing == null
+    ? scheduleProvider(monday)
+    : browseScheduleProvider(monday);
+
 /// Pull-to-refresh: downloads [monday]'s week from FERIT right now (even if
 /// the saved copy is fresh) and saves it, then reloads the provider, which
-/// finds the new copy on the phone. Offline, the old copy stays.
+/// finds the new copy on the phone. Offline, the old copy stays. Refreshes
+/// the browsed study while browsing.
 Future<void> refreshWeek(WidgetRef ref, DateTime monday) async {
-  final study = ref.read(studyProvider);
+  final browsing = ref.read(browseStudyProvider);
+  final study = browsing ?? ref.read(studyProvider);
   if (study == null) return;
   final download = ref.read(weekDownloaderProvider);
+  final shown = shownWeekProvider(browsing, monday);
   try {
     await loadWeek(
       cache: ref.read(scheduleCacheProvider),
@@ -121,9 +172,9 @@ Future<void> refreshWeek(WidgetRef ref, DateTime monday) async {
       now: DateTime.now(),
       forceDownload: true,
     );
-    ref.invalidate(scheduleProvider(monday));
+    ref.invalidate(shown);
     // Wait for it, so the pull-to-refresh spinner stays until it's shown.
-    await ref.read(scheduleProvider(monday).future);
+    await ref.read(shown.future);
   } catch (_) {
     // Offline with nothing saved: the screen keeps showing the error.
   }
