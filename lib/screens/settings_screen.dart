@@ -119,12 +119,13 @@ class SettingsScreen extends ConsumerWidget {
             ),
           ),
           Padding(
-            // 16 px of extra air between the footer and the nav pill.
+            // Close to the nav pill: bottomNavSpace leaves 22 px above it,
+            // 12 of them are taken back, so ~10 px stay.
             padding: EdgeInsets.fromLTRB(
               screenSidePadding,
               8,
               screenSidePadding,
-              bottomNavSpace(context) + 16,
+              bottomNavSpace(context) - 12,
             ),
             child: const Text(
               'Neslužbena aplikacija · podaci s ferit.unios.hr',
