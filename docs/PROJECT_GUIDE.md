@@ -20,8 +20,12 @@ study and groups are picked once and saved on the phone.
   asked again only when a copy is older than 3 hours (past weeks never).
 - **Riverpod** for state, with providers also used for **dependency
   injection**, which makes almost everything testable without the network.
-- **73 automated tests**: parser, caching rules, date logic, layout
-  algorithm and full widget tests of the screens.
+- **Attendance** is stored on the phone too: each mark is a self-contained
+  snapshot of its class, counted in 45-minute teaching hours.
+- **Browse mode** shows another study's schedule through a separate
+  provider, so nothing about *my* study (reminders, attendance) sees it.
+- **120 automated tests**: parser, caching rules, date logic, attendance
+  rules, layout algorithm and full widget tests of the screens.
 
 ---
 
@@ -48,9 +52,9 @@ Screens: filter by my groups, draw    lib/screens/, lib/widgets/
 
 | Folder | Holds | Depends on |
 |---|---|---|
-| [lib/models/](../lib/models/) | Plain data classes: `Lecture`, `WeekSchedule`, `StudyProgram` | nothing |
+| [lib/models/](../lib/models/) | Plain data classes: `Lecture`, `WeekSchedule`, `StudyProgram`, `AttendanceRecord` | nothing |
 | [lib/data/](../lib/data/) | Talking to the outside world: HTTP, parsing, files, notifications | models |
-| [lib/utils/](../lib/utils/) | Pure helpers: dates, timeline column layout | models |
+| [lib/utils/](../lib/utils/) | Pure helpers: dates, teaching hours, timeline column layout | models |
 | [lib/providers/](../lib/providers/) | State and wiring (Riverpod) | data, models |
 | [lib/screens/](../lib/screens/), [lib/widgets/](../lib/widgets/), [lib/theme/](../lib/theme/) | UI | providers, models |
 
@@ -61,7 +65,9 @@ layer be tested on its own.
 **App flow:** first launch → Početni zaslon → Korak 1 (vrsta studija) →
 Korak 2 (smjer, godina) → Korak 3 (grupe) → Moji termini. Later launches open
 Moji termini directly. [main.dart](../lib/main.dart) picks the start screen
-from what's saved (`studyProvider`, `myGroupsProvider`).
+from what's saved (`studyProvider`, `myGroupsProvider`). The search button
+next to the program chip opens browse mode: a quick dialog (or Korak 1 → 2
+without Korak 3) → Svi termini of another study, until the ← button.
 
 ---
 
@@ -74,8 +80,8 @@ from what's saved (`studyProvider`, `myGroupsProvider`).
 | Null safety (`?`, `!`, `??`, `?.`) | The compiler knows what can be `null`. `group` is `String?` because makeup classes have none. | [lecture.dart](../lib/models/lecture.dart) |
 | Enums with fields | `LectureType.pr('PR', 'Predavanja')` – data attached to each value. | [lecture.dart](../lib/models/lecture.dart) |
 | Extensions | Adding getters to a type you don't own: `type.background`, `type.labelColor`. | [lecture_type_colors.dart](../lib/theme/lecture_type_colors.dart) |
-| Records | Small anonymous tuples: `(i, type)` in `types.indexed`. | [groups_screen.dart](../lib/screens/groups_screen.dart) |
-| Pattern matching, `switch` expressions, `if-case` | `if (lecture.group case final group?)`, `switch (semester) { AsyncData(:final value) when … }` | [groups_screen.dart](../lib/screens/groups_screen.dart) |
+| Records | Small anonymous tuples: `(i, type)` in `types.indexed`; `(lecture, record)` rows; `(subject, type)` as a family key. | [groups_screen.dart](../lib/screens/groups_screen.dart), [attendance_subject_screen.dart](../lib/screens/attendance_subject_screen.dart) |
+| Pattern matching, `switch` expressions, `if-case` | `if (lecture.group case final group?)`, `switch (semester) { AsyncData(:final value) when … }`, `switch (record?.status) { null => …, final status => … }` | [groups_screen.dart](../lib/screens/groups_screen.dart), [attendance_subject_screen.dart](../lib/screens/attendance_subject_screen.dart) |
 | Sealed classes | A fixed set of subtypes the compiler can check. Riverpod's `AsyncValue` is `AsyncData` / `AsyncLoading` / `AsyncError`. | [groups_screen.dart](../lib/screens/groups_screen.dart) |
 | `factory` constructors, `toJson`/`fromJson` | Turning objects into JSON-ready maps and back. | [week_schedule.dart](../lib/models/week_schedule.dart) |
 | `abstract interface class` | A contract with no code; real and fake versions implement it. | [schedule_cache.dart](../lib/data/schedule_cache.dart), [reminder_service.dart](../lib/data/reminder_service.dart) |
@@ -104,9 +110,21 @@ from what's saved (`studyProvider`, `myGroupsProvider`).
 - `Stack` + `Positioned` for the timeline: each card's top is
   *minutes since 08:00 × 0.8 px*. Overlapping classes get columns from a
   small algorithm in [timeline_layout.dart](../lib/utils/timeline_layout.dart).
-- `LayoutBuilder` to know the available width; `SafeArea` and
-  `MediaQuery.paddingOf` for notches and the home indicator.
-- `foregroundDecoration` paints a border **on top** without moving content.
+- `LayoutBuilder` to know the available size. Class cards use it to pick a
+  layout from their **height**: full (time, subject, group · room), shorter
+  (time + subject) or one line for a 30-min class (subject first, so the
+  name is never the part that's cut off).
+- `SafeArea` and `MediaQuery.paddingOf` for notches and the home indicator.
+- `FittedBox(fit: BoxFit.scaleDown)` shrinks a label only when it doesn't
+  fit (nav labels on narrow phones). **Pitfall we hit:** two buttons each
+  with their own `FittedBox` shrink by different amounts, so "Odustani" and
+  "Promijeni studij" looked like different sizes. Fix: measure the longest
+  label once with a `TextPainter` and give both buttons that one font size
+  ([change_study_warning.dart](../lib/widgets/change_study_warning.dart)).
+- `foregroundDecoration` paints a border **on top** without moving content
+  (also used so a half-filled attendance circle can't cover its outline).
+- `CustomPainter` draws what widgets can't: the dashed "not marked" circle
+  is ten short arcs ([attendance_subject_screen.dart](../lib/screens/attendance_subject_screen.dart)).
 - `Visibility.maintain(visible: false)` keeps an invisible widget's size: the
   details dialog stacks an invisible "full" copy behind the real content so
   every dialog is the same size ([lecture_details_dialog.dart](../lib/widgets/lecture_details_dialog.dart)).
@@ -142,9 +160,9 @@ from what's saved (`studyProvider`, `myGroupsProvider`).
 | Type | Use here |
 |---|---|
 | `Provider` | Fixed values or objects: `clockProvider`, `scheduleCacheProvider`, `weekDownloaderProvider` |
-| `NotifierProvider` | State with methods: `studyProvider`, `myGroupsProvider`, `selectedDayProvider` (`nextDay()`, `moveWeeks()`), `seenLecturesProvider`, `reminderSettingsProvider` |
+| `NotifierProvider` | State with methods: `studyProvider`, `myGroupsProvider`, `selectedDayProvider` (`nextDay()`, `moveWeeks()`), `seenLecturesProvider`, `reminderSettingsProvider`, `attendanceProvider`, `browseStudyProvider` (`browse()`, `stop()`) |
 | `FutureProvider` | One async result: `studyProgramsProvider`, `reminderSyncProvider` |
-| `FutureProvider.family` | One result **per argument**: `scheduleProvider(monday)` – each week cached separately in memory |
+| `FutureProvider.family` | One result **per argument**: `scheduleProvider(monday)` – each week cached separately in memory; `browseScheduleProvider(monday)` for the browsed study; `unmarkedClassesProvider((subject, type))` |
 | `StreamProvider` | Many results over time: `semesterGroupsProvider` |
 
 **Key ideas**
@@ -162,7 +180,13 @@ from what's saved (`studyProvider`, `myGroupsProvider`).
 - **Pitfall we hit:** while reloading, `.value` still holds the *previous*
   result. After a study change Korak 3 auto-selected the old study's groups.
   Fix: match `AsyncData(...)` instead of reading `.value`.
-- `ref.invalidate` to force a re-check (retry button, app resume).
+- `ref.invalidate` to force a re-check (retry button, app resume) – or to
+  reset a notifier to its starting value: `backToMySchedule` invalidates
+  `selectedDayProvider`, so it rebuilds as today.
+- **Same loading, different inputs:** `scheduleProvider` and
+  `browseScheduleProvider` share one function (`_loadStudyWeek`) but are
+  separate families. The screen picks one (`shownWeekProvider`), while
+  reminders and attendance only ever watch *my* study's provider.
 - `retry: (_, _) => null` turns off Riverpod's automatic retries – be polite
   to FERIT.
 - `ref.mounted` after an `await`: stop if the provider was disposed meanwhile.
@@ -188,8 +212,10 @@ from what's saved (`studyProvider`, `myGroupsProvider`).
 - **JSON + files:** one ~5 KB JSON file per study and week in the app's
   private folder (`path_provider`). Times saved in **UTC** so time zones and
   summer time don't break them.
-- **shared_preferences** for small settings: study, groups, reminder
-  options, tapped "new" classes.
+- **shared_preferences** for small settings: study, groups (with the date
+  each was added), reminder options, tapped "new" classes.
+- **Old saved values keep working:** a "5 min" reminder from an older version
+  falls back to 15; groups saved without a date get one once in `main()`.
 - **Cache-first loading** ([schedule_repository.dart](../lib/data/schedule_repository.dart)):
 
   | Situation | Result |
@@ -211,7 +237,49 @@ from what's saved (`studyProvider`, `myGroupsProvider`).
 
 ---
 
-## 7. Platform and native
+## 7. Attendance and browse mode (phase 8)
+
+**Attendance** ([attendance.dart](../lib/models/attendance.dart),
+[attendance_store.dart](../lib/data/attendance_store.dart),
+[attendance_provider.dart](../lib/providers/attendance_provider.dart))
+- **Teaching hours:** a class counts `floor(minutes / 45)` hours, at least 1
+  ([teaching_hours.dart](../lib/utils/teaching_hours.dart)). 11:30–14:30 → 4.
+  Croatian plurals (1 nastavni sat, 2–4 nastavna sata, 5+ nastavnih sati)
+  are a small function with the 11–14 exception.
+- **Statuses** prisutan / djelomično / odsutan count; *nije održano* and
+  unmarked classes are left out of both numbers. Percentage = attended
+  hours ÷ counted hours.
+- **Snapshot records:** each mark stores everything about its class
+  (subject, time, room, professor, count, note). The list screens and
+  Detalji work from records alone – offline, or after FERIT removed the
+  class. *Pattern:* store what you need to show later, not just an ID.
+- **A key that survives changes:** study + subject + type + group + start.
+  Not `Lecture.id`, because a room or note change must not detach a mark.
+- **Group added dates:** a past class gets "?" only if it happened after its
+  group was picked, so changing groups never creates false "?" marks.
+- **Destructive action, confirmed:** changing study deletes all marks, so
+  Postavke first shows a warning – and data is deleted only after the new
+  study is really saved.
+- Saved as one JSON file in the app support folder with an **atomic write**
+  (write a temp file, then rename), so a crash mid-write can't corrupt it.
+
+**Browse mode** ([browse_dialog.dart](../lib/widgets/browse_dialog.dart),
+[schedule_provider.dart](../lib/providers/schedule_provider.dart))
+- Browsing is **in-memory state only** (`browseStudyProvider`), never saved:
+  after a restart it's always my own schedule.
+- One flag (`browse: true`) reuses Korak 1 and 2 with another title and
+  button; one shared function (`startBrowsing`) ends both the dialog and the
+  full flow.
+- While browsing, everything personal is switched off: attendance, blue
+  dots, people icons, reminders.
+
+**Reminders** ([reminders.dart](../lib/data/reminders.dart)): class reminders
+and the 20:00 "Sutra: …" evening reminders (not on Saturday – no classes on
+Sunday) are built as one list by a pure function, sorted, and cut to 60.
+
+---
+
+## 8. Platform and native
 
 - **Plugins with native code** (`path_provider`, notifications) need a full
   stop and run – hot reload can't load them.
@@ -231,13 +299,13 @@ from what's saved (`studyProvider`, `myGroupsProvider`).
 
 ---
 
-## 8. Testing
+## 9. Testing
 
-**73 tests** in [test/](../test/). Run with `flutter test`.
+**120 tests** in [test/](../test/). Run with `flutter test`.
 
 | Kind | Example | Why |
 |---|---|---|
-| Unit – pure functions | `planReminders`, `layoutColumns`, `mondayOf`, `loadWeek` rules | Fast, exact, no Flutter needed |
+| Unit – pure functions | `planReminders`, `layoutColumns`, `mondayOf`, `loadWeek` rules, teaching hours, attendance summaries | Fast, exact, no Flutter needed |
 | Unit – parsing with real HTML | real FERIT blocks for kolokvij, makeup class, TZK | Catches site quirks |
 | Unit – files | `FileScheduleCache` in a temporary folder | Real I/O, cleaned up after |
 | Provider tests | `ProviderContainer` + overrides | State logic without UI |
@@ -248,19 +316,24 @@ from what's saved (`studyProvider`, `myGroupsProvider`).
   provider overrides – no network or real notifications in tests.
 - **Inject time** (`clockProvider`, `now:` parameter) – test "4 hours later"
   without waiting.
-- Phone-size test screen (`tester.view.physicalSize = Size(390, 844) * 3`).
+- Phone-size test screen (`tester.view.physicalSize = Size(390, 844) * 3`),
+  and a narrow 340 px one to catch overflows and wrapping labels.
+- `tester.platformDispatcher.textScaleFactorTestValue` to test large and
+  small system fonts.
 - `pump` vs `pumpAndSettle`; `pump(Duration)` to stop mid-animation.
 - `find.ancestor(...).first` (closest), `.hitTestable()` (only what you
   could tap), `ensureVisible` (scroll first), `tester.fling` (swipe).
-- **Make a test fail first**: we checked the icon-position test against the
-  old buggy code to prove it catches the bug.
+- **Make a test fail first**: we checked the icon-position test and the
+  warning-buttons test against the old buggy code to prove they catch the
+  bug. (The buttons test first compared only `fontSize` – which was equal –
+  and passed on the bug; comparing the *visible* text height fixed it.)
 - **Gotchas we hit:** the test font makes every letter as wide as its size
   (text wraps earlier); `find.byType(Dialog)` is the whole screen, not the
   card; app lifecycle states must change one step at a time.
 
 ---
 
-## 9. Patterns to reuse in the next project
+## 10. Patterns to reuse in the next project
 
 1. **Layered folders** (models / data / providers / UI) with one-way
    dependencies.
@@ -278,6 +351,12 @@ from what's saved (`studyProvider`, `myGroupsProvider`).
 10. **Side-effect provider** listened to in a top widget
     (`reminderSyncProvider`) to keep something outside the app in sync.
 11. **Create once, dispose always** for controllers, listeners, animations.
+12. **Snapshot records** with a stable natural key for user data that must
+    outlive the source it came from (attendance marks).
+13. **Confirm destructive actions**, and delete only after the change is
+    really saved.
+14. **Pick a layout from the space you get** (`LayoutBuilder`), and measure
+    text (`TextPainter`) when several widgets must share one size.
 
 **New project checklist**
 - [ ] Choose the app ID on day one (your own domain or `io.github.<user>`).
@@ -291,7 +370,7 @@ from what's saved (`studyProvider`, `myGroupsProvider`).
 
 ---
 
-## 10. Key decisions and trade-offs
+## 11. Key decisions and trade-offs
 
 | Decision | Why | Trade-off |
 |---|---|---|
@@ -305,13 +384,20 @@ from what's saved (`studyProvider`, `myGroupsProvider`).
 | No background change alerts | Complex, unreliable on iOS, little extra value | Changes seen only when the app is opened |
 | Times stored in UTC | Correct across time zones and summer time | Convert to local for display |
 | Inexact Android alarms | No special permission | May be a minute late |
+| Attendance in 45-min hours, not classes | Matches how FERIT counts attendance | A partly attended class needs a stepper |
+| Attendance on the phone only, no export | No server, no account; phone backups include it | Lost if the phone isn't backed up |
+| Changing study deletes attendance | Marks of another study would be meaningless | Needs a warning dialog |
+| Browse mode not saved | A restart always shows my own schedule | Browsing must be started again |
 
 ---
 
-## 11. Known limitations
+## 12. Known limitations
 
 - Depends on FERIT's HTML structure staying similar.
 - Reminders cover this and next week; opened rarely → they run out.
 - Cancelled classes just disappear (no "Otkazano" card yet).
 - No background checks for changes.
 - Some phones (Xiaomi, Huawei) may block scheduled notifications.
+- The 70 % attendance limit is fixed; it isn't set per subject.
+- Attendance lives on one phone; a new phone gets it only through the
+  phone's own backup.

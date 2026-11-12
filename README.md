@@ -12,19 +12,20 @@ student only their own classes.**
 FERIT publishes its timetable as one large web page per study program, with
 every group's classes mixed together. Moj raspored downloads that page, finds
 your groups and shows a clean daily timeline of just your classes – with
-offline support, highlighted changes and class reminders.
+offline support, highlighted changes, class reminders and attendance tracking.
 
 Built with **Flutter** for Android and iOS. UI in Croatian.
 
 ## Screens
 
 <table>
-<tr><td align="center"><img src="design/07%20%C2%B7%20Moji%20termini.png" width="220" alt="Moji termini"><br><sub>Moji termini</sub></td><td align="center"><img src="design/08%20%C2%B7%20Svi%20termini.png" width="220" alt="Svi termini"><br><sub>Svi termini</sub></td><td align="center"><img src="design/11%20%C2%B7%20Ispit.png" width="220" alt="Kolokvij"><br><sub>Kolokvij</sub></td></tr>
-<tr><td align="center"><img src="design/12%20%C2%B7%20Kalendar.png" width="220" alt="Kalendar"><br><sub>Kalendar</sub></td><td align="center"><img src="design/10%20%C2%B7%20Dan%20bez%20nastave.png" width="220" alt="Dan bez nastave"><br><sub>Dan bez nastave</sub></td><td align="center"><img src="design/01%20%C2%B7%20Po%C4%8Detni%20zaslon.png" width="220" alt="Početni zaslon"><br><sub>Početni zaslon</sub></td></tr>
-<tr><td align="center"><img src="design/03%20%C2%B7%20Korak%202%20sveu%C4%8Dili%C5%A1ni%20prijediplomski.png" width="220" alt="Odabir studija"><br><sub>Odabir studija</sub></td><td align="center"><img src="design/05%20%C2%B7%20Korak%203%20grupe.png" width="220" alt="Odabir grupa"><br><sub>Odabir grupa</sub></td><td align="center"><img src="design/06%20%C2%B7%20Korak%203%20bez%20grupa.png" width="220" alt="Bez grupa"><br><sub>Bez grupa</sub></td></tr>
+<tr><td align="center"><img src="design/09%20%C2%B7%20Moji%20termini%20pro%C5%A1li%20dan.png" width="220" alt="Moji termini"><br><sub>Moji termini</sub></td><td align="center"><img src="design/08%20%C2%B7%20Svi%20termini.png" width="220" alt="Svi termini"><br><sub>Svi termini</sub></td><td align="center"><img src="design/17%20%C2%B7%20Detalji%20termina%20ozna%C4%8Deno.png" width="220" alt="Detalji termina"><br><sub>Detalji termina</sub></td></tr>
+<tr><td align="center"><img src="design/21%20%C2%B7%20Postavke.png" width="220" alt="Postavke"><br><sub>Postavke</sub></td><td align="center"><img src="design/22%20%C2%B7%20Prisutnost%20cijeli%20popis.png" width="220" alt="Prisutnost"><br><sub>Prisutnost</sub></td><td align="center"><img src="design/23%20%C2%B7%20Prisutnost%20jedan%20predmet.png" width="220" alt="Prisutnost – predmet"><br><sub>Prisutnost – predmet</sub></td></tr>
+<tr><td align="center"><img src="design/12%20%C2%B7%20Kalendar.png" width="220" alt="Kalendar"><br><sub>Kalendar</sub></td><td align="center"><img src="design/15%20%C2%B7%20Brza%20promjena%20studija.png" width="220" alt="Pregledaj drugi studij"><br><sub>Pregledaj drugi studij</sub></td><td align="center"><img src="design/14%20%C2%B7%20Pregled%20drugog%20studija.png" width="220" alt="Pregled drugog studija"><br><sub>Pregled drugog studija</sub></td></tr>
+<tr><td align="center"><img src="design/01%20%C2%B7%20Po%C4%8Detni%20zaslon.png" width="220" alt="Početni zaslon"><br><sub>Početni zaslon</sub></td><td align="center"><img src="design/03%20%C2%B7%20Korak%202%20sveu%C4%8Dili%C5%A1ni%20prijediplomski.png" width="220" alt="Odabir studija"><br><sub>Odabir studija</sub></td><td align="center"><img src="design/05%20%C2%B7%20Korak%203%20grupe.png" width="220" alt="Odabir grupa"><br><sub>Odabir grupa</sub></td></tr>
 </table>
 
-<sub>Screens from the app's design. The app follows them closely.</sub>
+<sub>Screenshots from the app on an iPhone.</sub>
 
 ## Features
 
@@ -33,15 +34,24 @@ Built with **Flutter** for Android and iOS. UI in Croatian.
   start later (e.g. construction exercises) aren't missed.
 - **Day timeline** from 08:00 with color-coded class types (lectures,
   auditory, lab and construction exercises). Overlapping classes sit side by
-  side. Swipe for the next day; swipe the day buttons for the next week.
+  side; even a 30-minute class shows its name. Swipe for the next day; swipe
+  the day buttons for the next week.
 - **All classes** view, with your own classes marked.
 - **Class details:** room, professor, group, which session of the semester
   it is (e.g. 5/15) and FERIT's notes.
+- **Attendance (Prisutnost).** Mark each class as attended, absent, partly
+  attended or not held. It's counted in 45-minute teaching hours, per
+  subject and class type, with a warning below 70 %. Past unmarked
+  classes get a "?" on the day view.
+- **Browse another study** – see any program's schedule without changing
+  your own choice.
 - **Kolokvij / exam days** highlighted in yellow.
 - **New, changed and makeup classes** get a blue dot until you open them.
 - **Works offline.** Weeks are saved on the phone; without internet the
   last saved copy is shown. Pull down to refresh.
-- **Class reminders** 5, 15 or 30 minutes before each of your classes.
+- **Reminders** 15 min, 30 min or 1 h before each of your classes, and every
+  evening at 20:00 a note about tomorrow's first class (or that you have
+  none).
 - **Calendar** to jump to any week, with the semester shown.
 
 ## How it works
@@ -61,7 +71,10 @@ FERIT web page (HTML)
   so the faculty's server is asked as little as possible.
 - **Riverpod** for state, also used to inject real or fake services
   (files, network, notifications, clock), which keeps everything testable.
-- **Tests:** 73 unit and widget tests (`flutter test`).
+- **Attendance stays on the phone** as JSON. Each mark is a full snapshot of
+  its class, so the history still works offline or after FERIT changes the
+  page.
+- **Tests:** 120 unit and widget tests (`flutter test`).
 
 A detailed walkthrough of the architecture, concepts and decisions is in
 [docs/PROJECT_GUIDE.md](docs/PROJECT_GUIDE.md).
@@ -86,7 +99,8 @@ browser (Flutter web) the site would be blocked by CORS.
 ## Status
 
 Feature-complete as a student project. Possible next steps: showing
-cancelled classes, background change alerts on Android, a home-screen widget.
+cancelled classes, background change alerts on Android, a home-screen widget,
+a configurable attendance limit.
 
 ## Author
 
