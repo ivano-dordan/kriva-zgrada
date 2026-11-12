@@ -7,7 +7,7 @@ import 'package:ferit_raspored/providers/settings_provider.dart';
 import 'package:ferit_raspored/utils/dates.dart';
 
 /// The choices in Postavke.
-const reminderMinuteOptions = [5, 15, 30];
+const reminderMinuteOptions = [15, 30, 60];
 
 /// Reminder settings from Postavke: off, or on with N minutes before.
 class ReminderSettings {
@@ -26,7 +26,12 @@ class ReminderSettingsNotifier extends Notifier<ReminderSettings> {
     final prefs = ref.watch(sharedPreferencesProvider);
     return ReminderSettings(
       enabled: prefs.getBool(_enabledKey) ?? false, // off until turned on
-      minutesBefore: prefs.getInt(_minutesKey) ?? 15,
+      // 15 unless a still-offered choice is saved (an older version
+      // offered 5 min).
+      minutesBefore: switch (prefs.getInt(_minutesKey)) {
+        final minutes? when reminderMinuteOptions.contains(minutes) => minutes,
+        _ => 15,
+      },
     );
   }
 
@@ -85,6 +90,8 @@ final reminderSyncProvider = FutureProvider<void>((ref) async {
       myGroups: myGroups,
       minutesBefore: settings.minutesBefore,
       now: ref.read(clockProvider)(),
+      // The evening reminders: the days whose schedule we just read.
+      days: [for (var i = 0; i < 14; i++) addDays(thisMonday, i)],
     ),
   );
 }, retry: (retryCount, error) => null);

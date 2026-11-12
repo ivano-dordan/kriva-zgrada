@@ -131,6 +131,14 @@ final browseStudyProvider = NotifierProvider<BrowseStudyNotifier, SavedStudy?>(
   BrowseStudyNotifier.new,
 );
 
+/// The browse view's back button: my own schedule again, at today.
+/// Rebuilding the selected day gives its starting value (today, or Monday
+/// on a Sunday).
+void backToMySchedule(WidgetRef ref) {
+  ref.read(browseStudyProvider.notifier).stop();
+  ref.invalidate(selectedDayProvider);
+}
+
 /// One week of the browsed study. Separate from [scheduleProvider], so
 /// everything about MY study (reminders, attendance, the group search)
 /// never sees a browsed week.

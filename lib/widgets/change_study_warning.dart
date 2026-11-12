@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -26,6 +28,33 @@ Future<void> openStudyChange(BuildContext context, WidgetRef ref) async {
   await Navigator.of(
     context,
   ).push(MaterialPageRoute(builder: (context) => const StudyCategoryScreen()));
+}
+
+const _buttonPadding = 12.0; // left and right inside each button
+
+/// 16 px bold – or smaller, so the widest of [labels] fits [maxWidth].
+/// Measured with a TextPainter (lays text out without drawing it), using the
+/// app's button font and the phone's text size setting.
+TextStyle _fittingLabelStyle(
+  BuildContext context,
+  List<String> labels,
+  double maxWidth,
+) {
+  final base = Theme.of(context).textTheme.labelLarge!
+      .copyWith(fontSize: 16, fontWeight: FontWeight.w700);
+  var widest = 0.0;
+  for (final label in labels) {
+    final painter = TextPainter(
+      text: TextSpan(text: label, style: base),
+      textDirection: TextDirection.ltr,
+      textScaler: MediaQuery.textScalerOf(context),
+      maxLines: 1,
+    )..layout();
+    widest = max(widest, painter.width);
+    painter.dispose();
+  }
+  if (widest <= maxWidth) return base;
+  return base.copyWith(fontSize: (16 * maxWidth / widest).floorToDouble());
 }
 
 /// "Promijeniti studij?" – returns true for "Promijeni studij".
@@ -78,53 +107,58 @@ class _ChangeStudyWarning extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 22),
-            Row(
-              children: [
-                Expanded(
-                  child: SizedBox(
-                    height: 52,
-                    child: OutlinedButton(
-                      onPressed: () => Navigator.of(context).pop(false),
-                      style: OutlinedButton.styleFrom(
-                        foregroundColor: AppColors.text,
-                        side: const BorderSide(color: AppColors.border),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(16),
+            // Both labels in one font size that fits the narrower button,
+            // so they always match (smaller on a narrow phone).
+            LayoutBuilder(
+              builder: (context, constraints) {
+                const gap = 10.0;
+                final style = _fittingLabelStyle(context, const [
+                  'Odustani',
+                  'Promijeni studij',
+                ], (constraints.maxWidth - gap) / 2 - 2 * _buttonPadding);
+                final shape = RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(16),
+                );
+                const padding = EdgeInsets.symmetric(
+                  horizontal: _buttonPadding,
+                );
+                return Row(
+                  children: [
+                    Expanded(
+                      child: SizedBox(
+                        height: 52,
+                        child: OutlinedButton(
+                          onPressed: () => Navigator.of(context).pop(false),
+                          style: OutlinedButton.styleFrom(
+                            foregroundColor: AppColors.text,
+                            side: const BorderSide(color: AppColors.border),
+                            shape: shape,
+                            padding: padding,
+                            textStyle: style,
+                          ),
+                          child: const Text('Odustani', maxLines: 1),
                         ),
-                        textStyle: const TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                      child: const Text('Odustani'),
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: SizedBox(
-                    height: 52,
-                    child: FilledButton(
-                      onPressed: () => Navigator.of(context).pop(true),
-                      style: FilledButton.styleFrom(
-                        backgroundColor: _danger,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(16),
-                        ),
-                        textStyle: const TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                      // Shrinks rather than wraps with a large font.
-                      child: const FittedBox(
-                        fit: BoxFit.scaleDown,
-                        child: Text('Promijeni studij'),
                       ),
                     ),
-                  ),
-                ),
-              ],
+                    const SizedBox(width: gap),
+                    Expanded(
+                      child: SizedBox(
+                        height: 52,
+                        child: FilledButton(
+                          onPressed: () => Navigator.of(context).pop(true),
+                          style: FilledButton.styleFrom(
+                            backgroundColor: _danger,
+                            shape: shape,
+                            padding: padding,
+                            textStyle: style,
+                          ),
+                          child: const Text('Promijeni studij', maxLines: 1),
+                        ),
+                      ),
+                    ),
+                  ],
+                );
+              },
             ),
           ],
         ),

@@ -167,70 +167,34 @@ class _AllClassesTitle extends StatelessWidget {
   }
 }
 
-/// Blue banner under the header: "Pregledavaš: RI 2. godina" and the way
-/// back to my own schedule.
-class _BrowseBanner extends ConsumerWidget {
+/// Thin blue line under the header: "Pregledavaš: RI 2. godina". The way
+/// back is the round button at the bottom left.
+class _BrowseBanner extends StatelessWidget {
   const _BrowseBanner({required this.name});
 
   final String name;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     return Container(
       color: AppColors.primary,
       padding: const EdgeInsets.symmetric(
         horizontal: screenSidePadding,
-        vertical: 12,
+        vertical: 8,
       ),
       child: Row(
         children: [
-          const Icon(Icons.visibility_outlined, color: Colors.white),
+          const Icon(Icons.visibility_outlined, size: 20, color: Colors.white),
           const SizedBox(width: 10),
           Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Text(
-                  'Pregledavaš:',
-                  style: TextStyle(fontSize: 13, color: Colors.white),
-                ),
-                Text(
-                  name,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    fontSize: 17,
-                    fontWeight: FontWeight.w700,
-                    color: Colors.white,
-                  ),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(width: 10),
-          // May shrink (large font, narrow phone) instead of overflowing.
-          Flexible(
-            child: OutlinedButton(
-              onPressed: () {
-                ref.read(browseStudyProvider.notifier).stop();
-                // Back to today too: rebuilding the selected day gives its
-                // starting value again (today, or Monday on a Sunday).
-                ref.invalidate(selectedDayProvider);
-              },
-              style: OutlinedButton.styleFrom(
-                foregroundColor: Colors.white,
-                side: const BorderSide(color: Colors.white, width: 1.5),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                textStyle: const TextStyle(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-              child: const FittedBox(
-                fit: BoxFit.scaleDown,
-                child: Text('Natrag na moj raspored'),
+            child: Text(
+              'Pregledavaš: $name',
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(
+                fontSize: 16,
+                fontWeight: FontWeight.w700,
+                color: Colors.white,
               ),
             ),
           ),
@@ -240,7 +204,6 @@ class _BrowseBanner extends ConsumerWidget {
   }
 }
 
-/// Segmented control: Moji termini / Svi termini.
 class _ModeSwitch extends ConsumerWidget {
   const _ModeSwitch();
 
@@ -763,6 +726,11 @@ class _LectureCard extends StatelessWidget {
   final CardMark? mark; // attendance circle in Moji termini
   final bool attendance; // Prisutnost in Detalji (not while browsing)
 
+  // Card heights (px) below which a smaller layout is used: a card is
+  // "minutes × 0.8" tall, so 30 min is only 24 px.
+  static const _fullHeight = 68.0; // time, subject, group · room
+  static const _twoLineHeight = 46.0; // time, subject
+
   @override
   Widget build(BuildContext context) {
     final type = lecture.type;
@@ -772,118 +740,184 @@ class _LectureCard extends StatelessWidget {
         onOpen();
         showLectureDetails(context, lecture, attendance: attendance);
       },
-      // The mark sits on top of the card (Positioned), so it doesn't push
-      // the card's text around.
-      child: Stack(
-        children: [
-          Container(
-            margin: const EdgeInsets.only(bottom: 2),
-            padding: const EdgeInsets.all(8),
-            decoration: BoxDecoration(
-              color: type.background,
-              borderRadius: BorderRadius.circular(12),
-            ),
-            // Painted on top of the card, so the border doesn't push the text
-            // inwards like a normal border would.
-            foregroundDecoration: lecture.isRevisionExam
-                ? BoxDecoration(
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: AppColors.accentYellow, width: 2),
-                  )
-                : null,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    // Takes all the free width, so the people icon after it
-                    // always sits at the right end. Inside, the time shrinks
-                    // (…) on a narrow card and the pen stays right after it.
-                    Expanded(
-                      child: Row(
-                        children: [
-                          if (isNew) ...[
-                            Semantics(
-                              label: 'Novo',
-                              child: Container(
-                                width: 7,
-                                height: 7,
-                                decoration: const BoxDecoration(
-                                  color: AppColors.primary,
-                                  shape: BoxShape.circle,
-                                ),
-                              ),
-                            ),
-                            const SizedBox(width: 5),
-                          ],
-                          Flexible(
-                            child: Text(
-                              '${formatTime(lecture.start)}–'
-                              '${formatTime(lecture.end)}',
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: TextStyle(
-                                fontSize: 12,
-                                fontWeight: FontWeight.w700,
-                                color: type.labelColor,
-                              ),
-                            ),
-                          ),
-                          if (lecture.isRevisionExam) ...[
-                            const SizedBox(width: 6),
-                            const Icon(
-                              Icons.edit_outlined,
-                              size: 14,
-                              color: AppColors.accentYellow,
-                              semanticLabel: 'Kolokvij',
-                            ),
-                          ],
-                        ],
-                      ),
-                    ),
-                    // Same icon as "Moje grupe" in Postavke.
-                    if (isMine)
-                      Icon(
-                        Icons.people_outline,
-                        size: 16,
-                        color: type.labelColor,
-                        semanticLabel: 'Moj termin',
-                      ),
-                    // Room for the mark circle drawn on top.
-                    if (mark != null) const SizedBox(width: 22),
-                  ],
+      // The card picks a layout from its own height: a short class shows
+      // at least its name.
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final height = constraints.maxHeight;
+          final compact = height < _twoLineHeight;
+          final markSize = compact ? 16.0 : 22.0;
+
+          return Stack(
+            children: [
+              Container(
+                height: height,
+                margin: const EdgeInsets.only(bottom: 2),
+                padding: compact
+                    ? const EdgeInsets.symmetric(horizontal: 8)
+                    : const EdgeInsets.all(8),
+                decoration: BoxDecoration(
+                  color: type.background,
+                  borderRadius: BorderRadius.circular(compact ? 8 : 12),
                 ),
-                // Flexible: in a short card the subject gives up space first,
-                // so the time and room lines always stay visible.
-                Flexible(
-                  child: Text(
-                    lecture.subject,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      fontSize: 15,
-                      height: 1.3,
-                      fontWeight: FontWeight.w700,
-                      color: AppColors.text,
-                    ),
+                // Painted on top of the card, so the border doesn't push the
+                // text inwards like a normal border would.
+                foregroundDecoration: lecture.isRevisionExam
+                    ? BoxDecoration(
+                        borderRadius: BorderRadius.circular(compact ? 8 : 12),
+                        border: Border.all(
+                          color: AppColors.accentYellow,
+                          width: 2,
+                        ),
+                      )
+                    : null,
+                child: compact
+                    ? _oneLine(type, markSize)
+                    : _lines(type, withGroup: height >= _fullHeight),
+              ),
+              if (mark case final mark?)
+                Positioned(
+                  // Centered on a short card, in the corner on a normal one.
+                  top: compact ? (height - 2 - markSize) / 2 : 6,
+                  right: compact ? 4 : 6,
+                  child: _MarkCircle(mark, size: markSize),
+                ),
+            ],
+          );
+        },
+      ),
+    );
+  }
+
+  Widget _newDot() => Semantics(
+    label: 'Novo',
+    child: Container(
+      width: 7,
+      height: 7,
+      decoration: const BoxDecoration(
+        color: AppColors.primary,
+        shape: BoxShape.circle,
+      ),
+    ),
+  );
+
+  String get _time => '${formatTime(lecture.start)}–${formatTime(lecture.end)}';
+
+  /// Short class: "Subject  08:00–08:30" on one line. The name comes first,
+  /// so if anything is cut ("…"), it's the time.
+  Widget _oneLine(LectureType type, double markSize) {
+    return Row(
+      children: [
+        if (isNew) ...[_newDot(), const SizedBox(width: 5)],
+        Expanded(
+          child: Text.rich(
+            TextSpan(
+              children: [
+                TextSpan(
+                  text: lecture.subject,
+                  style: const TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.text,
                   ),
                 ),
-                Text(
-                  '${lecture.groupLabel} · ${lecture.room}',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    fontSize: 12,
-                    color: AppColors.textMuted,
+                TextSpan(
+                  text: '  $_time',
+                  style: TextStyle(
+                    fontSize: 11,
+                    fontWeight: FontWeight.w700,
+                    color: type.labelColor,
                   ),
                 ),
               ],
             ),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
           ),
-          if (mark case final mark?)
-            Positioned(top: 6, right: 6, child: _MarkCircle(mark)),
-        ],
-      ),
+        ),
+        if (isMine)
+          Icon(
+            Icons.people_outline,
+            size: 14,
+            color: type.labelColor,
+            semanticLabel: 'Moj termin',
+          ),
+        if (mark != null) SizedBox(width: markSize),
+      ],
+    );
+  }
+
+  /// Normal card: time row, subject, and (if tall enough) group · room.
+  Widget _lines(LectureType type, {required bool withGroup}) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            // Takes all the free width, so the people icon after it always
+            // sits at the right end. Inside, the time shrinks (…) on a
+            // narrow card and the pen stays right after it.
+            Expanded(
+              child: Row(
+                children: [
+                  if (isNew) ...[_newDot(), const SizedBox(width: 5)],
+                  Flexible(
+                    child: Text(
+                      _time,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w700,
+                        color: type.labelColor,
+                      ),
+                    ),
+                  ),
+                  if (lecture.isRevisionExam) ...[
+                    const SizedBox(width: 6),
+                    const Icon(
+                      Icons.edit_outlined,
+                      size: 14,
+                      color: AppColors.accentYellow,
+                      semanticLabel: 'Kolokvij',
+                    ),
+                  ],
+                ],
+              ),
+            ),
+            // Same icon as "Moje grupe" in Postavke.
+            if (isMine)
+              Icon(
+                Icons.people_outline,
+                size: 16,
+                color: type.labelColor,
+                semanticLabel: 'Moj termin',
+              ),
+            // Room for the mark circle drawn on top.
+            if (mark != null) const SizedBox(width: 22),
+          ],
+        ),
+        Flexible(
+          child: Text(
+            lecture.subject,
+            maxLines: withGroup ? 2 : 1,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(
+              fontSize: 15,
+              height: 1.3,
+              fontWeight: FontWeight.w700,
+              color: AppColors.text,
+            ),
+          ),
+        ),
+        if (withGroup)
+          Text(
+            '${lecture.groupLabel} · ${lecture.room}',
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(fontSize: 12, color: AppColors.textMuted),
+          ),
+      ],
     );
   }
 }
@@ -891,29 +925,31 @@ class _LectureCard extends StatelessWidget {
 /// 22 px white circle at a card's top right: ✓ prisutan, half-filled ✓
 /// djelomično, ✗ odsutan, – nije održano, ? not marked yet.
 class _MarkCircle extends StatelessWidget {
-  const _MarkCircle(this.mark);
+  const _MarkCircle(this.mark, {this.size = 22});
 
   static const _present = Color(0xFF0B5A3E);
   static const _absent = Color(0xFFB3261E);
   static const _partlyFill = Color(0xFFBFE6D1); // as in Detalji
 
   final CardMark mark;
+  final double size; // 22, or 16 on a short card
 
   @override
   Widget build(BuildContext context) {
+    final iconSize = size * 0.55; // 12 px in the normal 22 px circle
     final Widget symbol = switch (mark) {
       CardMark.prisutan ||
-      CardMark.djelomicno => const Icon(Icons.check, size: 12, color: _present),
-      CardMark.odsutan => const Icon(Icons.close, size: 12, color: _absent),
-      CardMark.nijeOdrzano => const Icon(
+      CardMark.djelomicno => Icon(Icons.check, size: iconSize, color: _present),
+      CardMark.odsutan => Icon(Icons.close, size: iconSize, color: _absent),
+      CardMark.nijeOdrzano => Icon(
         Icons.remove,
-        size: 12,
+        size: iconSize,
         color: AppColors.textMuted,
       ),
-      CardMark.unmarked => const Text(
+      CardMark.unmarked => Text(
         '?',
         style: TextStyle(
-          fontSize: 12,
+          fontSize: iconSize,
           height: 1,
           fontWeight: FontWeight.w800,
           color: AppColors.textMuted,
@@ -925,8 +961,8 @@ class _MarkCircle extends StatelessWidget {
       label: mark.label,
       child: ExcludeSemantics(
         child: Container(
-          width: 22,
-          height: 22,
+          width: size,
+          height: size,
           // Keeps the half fill inside the circle.
           clipBehavior: Clip.antiAlias,
           decoration: const BoxDecoration(

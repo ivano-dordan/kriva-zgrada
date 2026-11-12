@@ -44,6 +44,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     // (not watch): HomeScreen doesn't need to rebuild when they're set.
     ref.listen(reminderSyncProvider, (previous, next) {});
     final tab = ref.watch(homeTabProvider);
+    // Browsing another study: no Postavke, and a back button instead.
+    final browsing = ref.watch(browseStudyProvider) != null;
 
     return Scaffold(
       backgroundColor: AppColors.bg,
@@ -59,13 +61,26 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               SettingsScreen(),
             ],
           ),
+          if (browsing)
+            Positioned(
+              left: 20,
+              bottom: 14,
+              child: SafeArea(
+                top: false,
+                child: _BackButton(onTap: () => backToMySchedule(ref)),
+              ),
+            ),
           Positioned(
-            left: 20,
-            right: 20,
+            // Browsing: moved right, next to the back button.
+            left: browsing ? 112 : 20,
+            right: browsing ? 70 : 20,
             bottom: 14,
             child: SafeArea(
               top: false,
               child: _NavPill(
+                tabs: browsing
+                    ? const [HomeTab.day, HomeTab.calendar]
+                    : HomeTab.values,
                 selected: tab,
                 onSelect: ref.read(homeTabProvider.notifier).select,
               ),
@@ -77,10 +92,43 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   }
 }
 
-/// Floating white pill: Dan / Kalendar / Postavke.
-class _NavPill extends StatelessWidget {
-  const _NavPill({required this.selected, required this.onSelect});
+/// Round blue "back to my schedule" button of the browse view.
+class _BackButton extends StatelessWidget {
+  const _BackButton({required this.onTap});
 
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: AppColors.primary,
+      shape: const CircleBorder(),
+      elevation: 6,
+      shadowColor: const Color(0x401F4FD8),
+      child: Tooltip(
+        message: 'Natrag na moj raspored',
+        child: InkWell(
+          customBorder: const CircleBorder(),
+          onTap: onTap,
+          child: const SizedBox.square(
+            dimension: 64,
+            child: Icon(Icons.arrow_back, color: Colors.white, size: 28),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Floating white pill: Dan / Kalendar / Postavke (fewer while browsing).
+class _NavPill extends StatelessWidget {
+  const _NavPill({
+    required this.tabs,
+    required this.selected,
+    required this.onSelect,
+  });
+
+  final List<HomeTab> tabs;
   final HomeTab selected;
   final void Function(HomeTab tab) onSelect;
 
@@ -102,7 +150,7 @@ class _NavPill extends StatelessWidget {
       ),
       child: Row(
         children: [
-          for (final tab in HomeTab.values)
+          for (final tab in tabs)
             Expanded(
               child: _NavItem(
                 tab: tab,
@@ -144,12 +192,17 @@ class _NavItem extends StatelessWidget {
           children: [
             Icon(tab.icon, size: 22, color: color),
             const SizedBox(height: 2),
-            Text(
-              tab.label,
-              style: TextStyle(
-                fontSize: 12,
-                fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-                color: color,
+            // Shrinks on a narrow pill instead of wrapping to two lines.
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(
+                tab.label,
+                maxLines: 1,
+                style: TextStyle(
+                  fontSize: 12,
+                  fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
+                  color: color,
+                ),
               ),
             ),
           ],

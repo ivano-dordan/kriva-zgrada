@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:ferit_raspored/data/reminders.dart';
 import 'package:ferit_raspored/models/attendance.dart';
 import 'package:ferit_raspored/models/lecture.dart';
 import 'package:ferit_raspored/providers/attendance_provider.dart';
@@ -40,7 +41,7 @@ class SettingsScreen extends ConsumerWidget {
             title: Text(
               'Postavke',
               style: TextStyle(
-                fontSize: 24, // same as "Odaberi studij" in onboarding
+                fontSize: headerTitleSize, // same in every header
                 fontWeight: FontWeight.w700,
                 color: Colors.white,
               ),
@@ -388,9 +389,11 @@ class _RemindersCard extends ConsumerWidget {
       children: [
         Text(
           settings.enabled
-              ? 'Obavijest ${settings.minutesBefore} min prije svakog tvog '
-                    'termina.'
-              : 'Uključi za obavijest prije svakog tvog termina.',
+              ? 'Obavijest ${minutesLabel(settings.minutesBefore)} prije '
+                    'svakog tvog termina i svaku večer u $eveningHour h za '
+                    'sutra.'
+              : 'Uključi za obavijest prije svakog tvog termina i svaku '
+                    'večer u $eveningHour h za sutra.',
           style: const TextStyle(fontSize: 15, color: AppColors.textMuted),
         ),
         // AnimatedSize: the minute choices slide open when turned on.
@@ -405,7 +408,7 @@ class _RemindersCard extends ConsumerWidget {
                     children: [
                       for (final minutes in reminderMinuteOptions)
                         ChoiceChip(
-                          label: Text('$minutes min'),
+                          label: Text(minutesLabel(minutes)),
                           selected: settings.minutesBefore == minutes,
                           showCheckmark: false,
                           selectedColor: AppColors.primarySoft,

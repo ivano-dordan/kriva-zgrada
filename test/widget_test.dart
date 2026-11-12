@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -687,6 +688,10 @@ void main() {
     await tester.tap(find.text('Postavke'));
     await tester.pumpAndSettle();
     final settings = find.byType(SettingsScreen);
+    expect(
+      tester.widget<Text>(find.text('Postavke').first).style?.fontSize,
+      headerTitleSize,
+    );
 
     // 5 subjects with counted hours, only 4 shown, the lowest first.
     expect(
@@ -711,7 +716,24 @@ void main() {
     // One subject: the summary and its classes, with the group.
     await tester.tap(find.text('0/2'));
     await tester.pumpAndSettle();
-    expect(find.text('Baze podataka · AV'), findsOneWidget);
+    // Header: the subject as the title, the type below it.
+    expect(
+      find.descendant(
+        of: find.byType(AppHeader),
+        matching: find.text('Baze podataka'),
+      ),
+      findsOneWidget,
+    );
+    expect(find.text('AV · Auditorne vježbe'), findsOneWidget);
+    // One line at the same size as every other header title.
+    final title = tester.widget<Text>(
+      find.descendant(
+        of: find.byType(AppHeader),
+        matching: find.text('Baze podataka'),
+      ),
+    );
+    expect(title.maxLines, 1);
+    expect(title.style?.fontSize, headerTitleSize);
     expect(find.text('Pon, 19.10. · PI-AV1'), findsOneWidget);
     expect(find.text('Odsutan · 0/2'), findsOneWidget);
 
@@ -799,6 +821,47 @@ void main() {
       expect(marks(tester), isEmpty);
     });
 
+    testWidgets('both warning buttons always use the same font size', (
+      tester,
+    ) async {
+      double fontSize(String label) => tester
+          .renderObject<RenderParagraph>(find.text(label))
+          .text
+          .style!
+          .fontSize!;
+
+      await _startApp(
+        tester,
+        saved: _savedSetup,
+        attendance: MemoryAttendanceStore([av1Mark]),
+      );
+      await tester.tap(find.text('Postavke'));
+      await tester.pumpAndSettle();
+
+      // A normal and a narrow phone.
+      for (final width in [390.0, 340.0]) {
+        tester.view.physicalSize = Size(width, 844) * 3;
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Promijeni'));
+        await tester.pumpAndSettle();
+
+        expect(
+          fontSize('Odustani'),
+          fontSize('Promijeni studij'),
+          reason: 'width $width',
+        );
+        // …and the same height on screen (a FittedBox would shrink one
+        // visually while keeping its font size).
+        expect(
+          tester.getRect(find.text('Odustani')).height,
+          tester.getRect(find.text('Promijeni studij')).height,
+          reason: 'width $width',
+        );
+        await tester.tap(find.text('Odustani'));
+        await tester.pumpAndSettle();
+      }
+    });
+
     testWidgets('the program chip is only a label now', (tester) async {
       await _startApp(
         tester,
@@ -847,8 +910,12 @@ void main() {
       await tester.pumpAndSettle();
 
       // The browse view: banner, always all classes, RI's week.
-      expect(find.text('Pregledavaš:'), findsOneWidget);
-      expect(find.text('RI 3. godina'), findsNWidgets(2)); // chip + banner
+      expect(find.textContaining('Pregledavaš:'), findsOneWidget);
+      expect(find.text('RI 3. godina'), findsOneWidget); // the chip
+      expect(find.text('Pregledavaš: RI 3. godina'), findsOneWidget);
+      // No Postavke while browsing; Dan and Kalendar stay.
+      expect(find.text('Postavke'), findsNothing);
+      expect(find.text('Kalendar'), findsOneWidget);
       expect(find.text('Moji termini'), findsNothing);
       expect(find.text('Svi termini'), findsOneWidget);
       expect(codes, contains('3-60'));
@@ -865,12 +932,13 @@ void main() {
       await tester.tap(find.text('Sri'));
       await tester.pumpAndSettle();
       expect(find.text('Srijeda, 21. listopada'), findsOneWidget);
-      await tester.tap(find.text('Natrag na moj raspored'));
+      await tester.tap(find.byTooltip('Natrag na moj raspored'));
       await tester.pumpAndSettle();
       expect(find.text('Ponedjeljak, 19. listopada'), findsOneWidget);
-      expect(find.text('Pregledavaš:'), findsNothing);
+      expect(find.textContaining('Pregledavaš:'), findsNothing);
       expect(find.text('Moji termini'), findsOneWidget);
       expect(find.text('PI 3. godina'), findsOneWidget);
+      expect(find.text('Postavke'), findsOneWidget); // back in the pill
     });
 
     testWidgets('Drugi studij: Korak 1–2 in browse mode, nothing saved', (
@@ -898,7 +966,7 @@ void main() {
       await tester.pumpAndSettle();
 
       // Straight to the browse view: no Korak 3, my study untouched.
-      expect(find.text('Pregledavaš:'), findsOneWidget);
+      expect(find.textContaining('Pregledavaš:'), findsOneWidget);
       expect(find.text('Korak 3/3'), findsNothing);
       expect(prefs.getString('studyCode'), '3-59');
       expect(prefs.getStringList('myGroups'), _myGroups);
@@ -909,7 +977,7 @@ void main() {
       await tester.tap(find.text('Kalendar'));
       await tester.pumpAndSettle();
       await browseRi(tester);
-      expect(find.text('Pregledavaš:'), findsOneWidget);
+      expect(find.textContaining('Pregledavaš:'), findsOneWidget);
       expect(find.byType(LecturesScreen).hitTestable(), findsWidgets);
     });
 
@@ -923,9 +991,48 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text('Prikaži'));
       await tester.pumpAndSettle();
-      expect(find.text('Pregledavaš:'), findsNothing);
+      expect(find.textContaining('Pregledavaš:'), findsNothing);
       expect(find.text('Moji termini'), findsOneWidget);
     });
+  });
+
+  testWidgets('short classes still show their name inside the card', (
+    tester,
+  ) async {
+    Lecture lecture(String subject, int startHour, int minutes) => Lecture(
+      subject: subject,
+      type: LectureType.unknown,
+      start: DateTime(2026, 10, 19, startHour),
+      end: DateTime(2026, 10, 19, startHour).add(Duration(minutes: minutes)),
+      room: 'P1',
+      professor: '',
+      occurrence: 0,
+      totalOccurrences: 0,
+    );
+    await _startApp(
+      tester,
+      saved: _savedSetup,
+      week: WeekSchedule(
+        lectures: [
+          lecture('Kratko', 9, 30), // 24 px tall
+          lecture('Srednje', 11, 60), // 48 px
+          lecture('Dugo', 13, 90), // 72 px
+        ],
+      ),
+    );
+
+    for (final name in ['Kratko', 'Srednje', 'Dugo']) {
+      final text = find.textContaining(name);
+      expect(text, findsOneWidget, reason: name);
+      final card = tester.getRect(
+        find.ancestor(of: text, matching: find.byType(GestureDetector)).first,
+      );
+      final rect = tester.getRect(text);
+      expect(rect.top, greaterThanOrEqualTo(card.top), reason: name);
+      expect(rect.bottom, lessThanOrEqualTo(card.bottom), reason: name);
+    }
+    // Only the tall card has room for "group · room".
+    expect(find.text('[nepoznata grupa] · P1'), findsOneWidget);
   });
 
   testWidgets('tapping a class opens Detalji termina', (tester) async {

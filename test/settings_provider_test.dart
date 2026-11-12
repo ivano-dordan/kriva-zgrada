@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:ferit_raspored/providers/reminder_provider.dart';
 import 'package:ferit_raspored/providers/settings_provider.dart';
 import 'package:ferit_raspored/providers/time_provider.dart';
 
@@ -94,5 +95,16 @@ void main() {
         'PI-LV1=2026-11-09', // filled in, without the time of day
       ]),
     );
+  });
+
+  test('a saved "5 min" (no longer offered) falls back to 15', () async {
+    SharedPreferences.setMockInitialValues({'reminderMinutes': 5});
+    final prefs = await SharedPreferences.getInstance();
+    final container = ProviderContainer(
+      overrides: [sharedPreferencesProvider.overrideWithValue(prefs)],
+    );
+    addTearDown(container.dispose);
+
+    expect(container.read(reminderSettingsProvider).minutesBefore, 15);
   });
 }

@@ -53,4 +53,50 @@ void main() {
     );
     expect(reminders.length, lessThanOrEqualTo(maxReminders));
   });
+
+  group('evening reminders', () {
+    final week = [for (var i = 0; i < 7; i++) DateTime(2026, 10, 19 + i)];
+
+    List<Reminder> plan({required DateTime now, int minutes = 15}) =>
+        planReminders(
+          lectures: dummyLectures,
+          myGroups: myGroups,
+          minutesBefore: minutes,
+          now: now,
+          days: week,
+        );
+
+    test('20:00 the day before: the first class, or none', () {
+      final reminders = plan(now: DateTime(2026, 10, 18, 12)); // Sunday
+      final sundayEvening = reminders.firstWhere(
+        (r) => r.at == DateTime(2026, 10, 18, 20),
+      );
+      expect(sundayEvening.title, 'Sutra: Baze podataka u 08:15');
+      expect(sundayEvening.body, 'Predavanja · P1 · 08:15–10:45');
+
+      // Saturday (24.10.) has no classes of mine.
+      final fridayEvening = reminders.firstWhere(
+        (r) => r.at == DateTime(2026, 10, 23, 20),
+      );
+      expect(fridayEvening.title, 'Sutra nemaš nastave');
+    });
+
+    test('evenings already past are skipped, all in time order', () {
+      final reminders = plan(now: DateTime(2026, 10, 20, 21)); // Tue 21:00
+      expect(
+        reminders.where((r) => r.title.startsWith('Sutra')).first.at,
+        DateTime(2026, 10, 21, 20), // Wednesday evening, for Thursday
+      );
+      for (var i = 1; i < reminders.length; i++) {
+        expect(reminders[i].at.isAfter(reminders[i - 1].at), isTrue);
+      }
+    });
+
+    test('an hour before reads "Za 1 h"', () {
+      final reminders = plan(now: DateTime(2026, 10, 19, 6), minutes: 60);
+      expect(reminders.first.title, 'Za 1 h: Baze podataka');
+      expect(reminders.first.at, DateTime(2026, 10, 19, 7, 15));
+      expect(minutesLabel(15), '15 min');
+    });
+  });
 }

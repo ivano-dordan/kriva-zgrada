@@ -10,6 +10,9 @@ import 'package:ferit_raspored/widgets/browse_dialog.dart';
 // Side padding of headers and screen bodies (design: 20 px).
 const screenSidePadding = 20.0;
 
+/// Font size of every header title (onboarding, Postavke, attendance).
+const headerTitleSize = 20.0;
+
 // Height of the header's first row = the program chip's height. Postavke
 // (logo + title) gets the same row, so every tab's header is equally tall.
 const _titleRowHeight = 48.0;
@@ -114,11 +117,11 @@ class StepTitle extends StatelessWidget {
             children: [
               Text(
                 title,
-                // Long subject names (attendance screens) wrap once, then …
-                maxLines: 2,
+                // One line, the same size in every header; too long → "…".
+                maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: const TextStyle(
-                  fontSize: 24,
+                  fontSize: headerTitleSize,
                   fontWeight: FontWeight.w700,
                   color: Colors.white,
                 ),

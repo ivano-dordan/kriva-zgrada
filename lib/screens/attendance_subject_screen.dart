@@ -50,7 +50,13 @@ class AttendanceSubjectScreen extends ConsumerWidget {
       backgroundColor: AppColors.bg,
       body: Column(
         children: [
-          AppHeader(title: StepTitle(title: '$subject · ${type.code}')),
+          // Subject as the title, type below: long names fit better.
+          AppHeader(
+            title: StepTitle(
+              title: subject,
+              subtitle: '${type.code} · ${type.label}',
+            ),
+          ),
           Expanded(
             child: ListView(
               padding: const EdgeInsets.fromLTRB(
