@@ -31,7 +31,7 @@ String minutesLabel(int minutes) =>
 /// - one [minutesBefore] each of my classes in [lectures];
 /// - every evening at 20:00, the next day's first class ("Sutra: …") or
 ///   "Sutra nemaš nastave" – for each of [days] (only days whose schedule
-///   is known, so "no classes" is true).
+///   is known, so "no classes" is true). Never on Saturday evening.
 ///
 /// Only ones still ahead of [now].
 List<Reminder> planReminders({
@@ -54,7 +54,9 @@ List<Reminder> planReminders({
               title: 'Za ${minutesLabel(minutesBefore)}: ${lecture.subject}',
               body: _details(lecture),
             ),
-          for (final day in days) _evening(day, mine),
+          // No classes on Sunday, so no "Sutra" on Saturday evening.
+          for (final day in days)
+            if (day.weekday != DateTime.sunday) _evening(day, mine),
         ].where((draft) => draft.at.isAfter(now)).toList()
         ..sort((a, b) => a.at.compareTo(b.at));
 

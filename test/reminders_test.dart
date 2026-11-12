@@ -81,6 +81,14 @@ void main() {
       expect(fridayEvening.title, 'Sutra nemaš nastave');
     });
 
+    test('no evening reminder on Saturday (no classes on Sunday)', () {
+      final reminders = plan(now: DateTime(2026, 10, 18, 12));
+      expect(
+        reminders.where((r) => r.at == DateTime(2026, 10, 24, 20)),
+        isEmpty,
+      );
+    });
+
     test('evenings already past are skipped, all in time order', () {
       final reminders = plan(now: DateTime(2026, 10, 20, 21)); // Tue 21:00
       expect(
