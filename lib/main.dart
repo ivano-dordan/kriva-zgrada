@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:path_provider/path_provider.dart';
@@ -22,6 +23,10 @@ import 'package:ferit_raspored/theme/app_colors.dart';
 Future<void> main() async {
   // Needed before using plugins (like shared_preferences) ahead of runApp.
   WidgetsFlutterBinding.ensureInitialized();
+  // Portrait only: the timeline is built for a tall screen. (Also set in
+  // AndroidManifest.xml and Info.plist, so even the launch screen
+  // doesn't rotate.)
+  await SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
   final prefs = await SharedPreferences.getInstance();
   await addMissingGroupDates(prefs, DateTime.now());
   // The app's private folder for files that aren't documents (Android:

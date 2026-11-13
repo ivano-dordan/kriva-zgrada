@@ -21,6 +21,7 @@
 An unofficial, better-designed schedule app for FERIT that shows each student **only their own classes**.
 
 - Platform: Android/iOS only (Flutter web is not a goal – CORS would block reading FERIT's site).
+- Portrait only (no landscape): `SystemChrome.setPreferredOrientations` in `main()`, `android:screenOrientation="portrait"` in AndroidManifest.xml, and portrait-only `UISupportedInterfaceOrientations` (+ `~ipad`, with `UIRequiresFullScreen`) in Info.plist.
 - UI language: Croatian.
 - App ID: `io.github.ivanodordan.mojraspored` on Android and iOS (GitHub user `ivano-dordan`; no separator because Android IDs can't have `-` and iOS IDs can't have `_`). Icon source: `assets/icon/schedule-app-icon.svg` (full navy `#12294D` square). iOS + pre-Android-8 icons come from its PNG render (`assets/icon/app_icon.png`, via `qlmanage`) with `flutter_launcher_icons` (steps in `pubspec.yaml`). Android 8+ adaptive icon (navy background + calendar foreground, scaled 72%), Android 13 themed icon and the notification icon (white calendar, tinted navy) are VectorDrawables written from the same SVG shapes: `res/drawable/ic_launcher_foreground.xml`, `ic_launcher_monochrome.xml`, `ic_notification.xml`, `mipmap-anydpi-v26/ic_launcher.xml`. The in-app logo (`AppLogo`) is still `assets/images/logo.png`.
 - **No login.** The student picks study program → year → their groups once, and the choice is saved on the phone. There are no accounts and no guest mode. (AAI@EduHr login is out of scope; it would only be considered with FERIT's permission.)
