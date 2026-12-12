@@ -2,9 +2,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import 'package:ferit_raspored/providers/reminder_provider.dart';
-import 'package:ferit_raspored/providers/settings_provider.dart';
-import 'package:ferit_raspored/providers/time_provider.dart';
+import 'package:kriva_zgrada/providers/reminder_provider.dart';
+import 'package:kriva_zgrada/providers/settings_provider.dart';
+import 'package:kriva_zgrada/providers/time_provider.dart';
 
 /// "Today" for the container; change it, then invalidate todayProvider.
 var _today = DateTime(2026, 11, 9);

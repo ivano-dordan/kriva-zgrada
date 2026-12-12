@@ -2,9 +2,9 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:ferit_raspored/data/attendance_store.dart';
-import 'package:ferit_raspored/data/dummy_lectures.dart';
-import 'package:ferit_raspored/models/attendance.dart';
+import 'package:kriva_zgrada/data/attendance_store.dart';
+import 'package:kriva_zgrada/data/dummy_lectures.dart';
+import 'package:kriva_zgrada/models/attendance.dart';
 
 void main() {
   late Directory folder;

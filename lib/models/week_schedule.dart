@@ -1,4 +1,4 @@
-import 'package:ferit_raspored/models/lecture.dart';
+import 'package:kriva_zgrada/models/lecture.dart';
 
 /// Everything one downloaded schedule page tells us about its week.
 class WeekSchedule {

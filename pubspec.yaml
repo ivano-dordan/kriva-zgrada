@@ -1,5 +1,5 @@
-name: ferit_raspored
-description: "A new Flutter project."
+name: kriva_zgrada
+description: "Kriva zgrada – neslužbeni raspored nastave za studente FERIT-a."
 # The following line prevents the package from being accidentally published to
 # pub.dev using `flutter pub publish`. This is preferred for private packages.
 publish_to: 'none' # Remove this line if you wish to publish to pub.dev
@@ -95,14 +95,20 @@ flutter:
   # For details regarding fonts from package dependencies,
   # see https://flutter.dev/to/font-from-package
 
-# App icons. Source: assets/icon/schedule-app-icon.svg.
-# 1. SVG -> PNG (QuickLook, built into macOS):
-#      qlmanage -t -s 1024 -o /tmp assets/icon/schedule-app-icon.svg
-#      cp /tmp/schedule-app-icon.svg.png assets/icon/app_icon.png
+# App icons. Source: assets/icon/kriva-zgrada-icon.svg.
+# 1. SVG -> PNG (QuickLook, built into macOS). The phone rounds the corners
+#    itself, so the launcher PNG is rendered with square corners (rx removed):
+#      sed 's/ rx="112"//' assets/icon/kriva-zgrada-icon.svg > /tmp/square.svg
+#      qlmanage -t -s 1024 -o /tmp /tmp/square.svg
+#      cp /tmp/square.svg.png assets/icon/app_icon.png
+#    The in-app logo is the same square render at 720 px (AppLogo rounds
+#    the corners; qlmanage would paint "transparent" corners white):
+#      qlmanage -t -s 720 -o /tmp /tmp/square.svg
+#      cp /tmp/square.svg.png assets/images/logo.png
 # 2. dart run flutter_launcher_icons
 # This makes the iOS icons and the older Android ones (before Android 8).
 # The Android 8+ adaptive icon, the Android 13 themed icon and the
-# notification icon are vectors made from the same SVG by hand:
+# notification icon are vectors made from the same SVG shapes:
 # android/app/src/main/res/drawable/ic_launcher_*.xml, ic_notification.xml
 # and mipmap-anydpi-v26/ic_launcher.xml.
 flutter_launcher_icons:

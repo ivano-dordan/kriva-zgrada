@@ -1,4 +1,4 @@
-import 'package:ferit_raspored/models/lecture.dart';
+import 'package:kriva_zgrada/models/lecture.dart';
 
 /// A lecture plus where it goes when classes overlap in time.
 class PlacedLecture {

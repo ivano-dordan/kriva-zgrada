@@ -1,6 +1,6 @@
-import 'package:ferit_raspored/data/schedule_cache.dart';
-import 'package:ferit_raspored/models/week_schedule.dart';
-import 'package:ferit_raspored/utils/dates.dart';
+import 'package:kriva_zgrada/data/schedule_cache.dart';
+import 'package:kriva_zgrada/models/week_schedule.dart';
+import 'package:kriva_zgrada/utils/dates.dart';
 
 /// How long a saved copy of this or a future week counts as up to date.
 /// After that the app asks FERIT again (e.g. for new makeup classes).

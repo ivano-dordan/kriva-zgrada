@@ -1,14 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import 'package:ferit_raspored/models/attendance.dart';
-import 'package:ferit_raspored/models/lecture.dart';
-import 'package:ferit_raspored/providers/attendance_provider.dart';
-import 'package:ferit_raspored/providers/schedule_provider.dart';
-import 'package:ferit_raspored/providers/settings_provider.dart';
-import 'package:ferit_raspored/theme/app_colors.dart';
-import 'package:ferit_raspored/theme/lecture_type_colors.dart';
-import 'package:ferit_raspored/utils/teaching_hours.dart';
+import 'package:kriva_zgrada/models/attendance.dart';
+import 'package:kriva_zgrada/models/lecture.dart';
+import 'package:kriva_zgrada/providers/attendance_provider.dart';
+import 'package:kriva_zgrada/providers/schedule_provider.dart';
+import 'package:kriva_zgrada/providers/settings_provider.dart';
+import 'package:kriva_zgrada/theme/app_colors.dart';
+import 'package:kriva_zgrada/theme/lecture_type_colors.dart';
+import 'package:kriva_zgrada/utils/teaching_hours.dart';
 
 const _presentColor = Color(0xFF0B5A3E);
 const _partlyFill = Color(0xFFBFE6D1); // light green: hours attended

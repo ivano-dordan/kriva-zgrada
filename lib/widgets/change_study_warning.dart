@@ -3,9 +3,9 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import 'package:ferit_raspored/providers/attendance_provider.dart';
-import 'package:ferit_raspored/screens/study_category_screen.dart';
-import 'package:ferit_raspored/theme/app_colors.dart';
+import 'package:kriva_zgrada/providers/attendance_provider.dart';
+import 'package:kriva_zgrada/screens/study_category_screen.dart';
+import 'package:kriva_zgrada/theme/app_colors.dart';
 
 const _danger = Color(0xFFB3261E);
 const _dangerSoft = Color(0xFFFDECEA);

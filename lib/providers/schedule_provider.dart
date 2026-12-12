@@ -1,19 +1,19 @@
 // Moved to their own file; still reachable through this one.
-export 'package:ferit_raspored/providers/time_provider.dart'
+export 'package:kriva_zgrada/providers/time_provider.dart'
     show clockProvider, todayProvider;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import 'package:ferit_raspored/data/ferit_api.dart';
-import 'package:ferit_raspored/data/schedule_cache.dart';
-import 'package:ferit_raspored/data/schedule_parser.dart';
-import 'package:ferit_raspored/data/schedule_repository.dart';
-import 'package:ferit_raspored/data/study_parser.dart';
-import 'package:ferit_raspored/models/study_program.dart';
-import 'package:ferit_raspored/models/week_schedule.dart';
-import 'package:ferit_raspored/providers/settings_provider.dart';
-import 'package:ferit_raspored/providers/time_provider.dart';
-import 'package:ferit_raspored/utils/dates.dart';
+import 'package:kriva_zgrada/data/ferit_api.dart';
+import 'package:kriva_zgrada/data/schedule_cache.dart';
+import 'package:kriva_zgrada/data/schedule_parser.dart';
+import 'package:kriva_zgrada/data/schedule_repository.dart';
+import 'package:kriva_zgrada/data/study_parser.dart';
+import 'package:kriva_zgrada/models/study_program.dart';
+import 'package:kriva_zgrada/models/week_schedule.dart';
+import 'package:kriva_zgrada/providers/settings_provider.dart';
+import 'package:kriva_zgrada/providers/time_provider.dart';
+import 'package:kriva_zgrada/utils/dates.dart';
 
 /// All study programs, for Korak 1.
 final studyProgramsProvider = FutureProvider<List<StudyProgram>>(

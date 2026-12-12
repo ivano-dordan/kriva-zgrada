@@ -1,7 +1,7 @@
 import 'package:html/dom.dart';
 import 'package:html/parser.dart' as html_parser;
 
-import 'package:ferit_raspored/models/study_program.dart';
+import 'package:kriva_zgrada/models/study_program.dart';
 
 // ".../2026-10-19/3-59#raspored" -> year 3, code 3-59
 final _codePattern = RegExp(r'/(\d+)-(\d+)#raspored');

@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import 'package:ferit_raspored/models/attendance.dart';
-import 'package:ferit_raspored/providers/attendance_provider.dart';
-import 'package:ferit_raspored/providers/settings_provider.dart';
-import 'package:ferit_raspored/screens/attendance_subject_screen.dart';
-import 'package:ferit_raspored/theme/app_colors.dart';
-import 'package:ferit_raspored/widgets/app_header.dart';
-import 'package:ferit_raspored/widgets/attendance_widgets.dart';
+import 'package:kriva_zgrada/models/attendance.dart';
+import 'package:kriva_zgrada/providers/attendance_provider.dart';
+import 'package:kriva_zgrada/providers/settings_provider.dart';
+import 'package:kriva_zgrada/screens/attendance_subject_screen.dart';
+import 'package:kriva_zgrada/theme/app_colors.dart';
+import 'package:kriva_zgrada/widgets/app_header.dart';
+import 'package:kriva_zgrada/widgets/attendance_widgets.dart';
 
 /// Prisutnost – every subject of this semester, a row per class type.
 class AttendanceListScreen extends ConsumerWidget {

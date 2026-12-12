@@ -3,10 +3,10 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:ferit_raspored/data/schedule_cache.dart';
-import 'package:ferit_raspored/data/schedule_repository.dart';
-import 'package:ferit_raspored/models/lecture.dart';
-import 'package:ferit_raspored/models/week_schedule.dart';
+import 'package:kriva_zgrada/data/schedule_cache.dart';
+import 'package:kriva_zgrada/data/schedule_repository.dart';
+import 'package:kriva_zgrada/models/lecture.dart';
+import 'package:kriva_zgrada/models/week_schedule.dart';
 
 final _lecture = Lecture(
   subject: 'Matematika I',

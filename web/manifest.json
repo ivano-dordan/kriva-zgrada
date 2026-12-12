@@ -1,6 +1,6 @@
 {
-    "name": "ferit_raspored",
-    "short_name": "ferit_raspored",
+    "name": "kriva_zgrada",
+    "short_name": "kriva_zgrada",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#0175C2",

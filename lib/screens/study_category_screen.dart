@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import 'package:ferit_raspored/models/study_program.dart';
-import 'package:ferit_raspored/providers/schedule_provider.dart';
-import 'package:ferit_raspored/screens/study_screen.dart';
-import 'package:ferit_raspored/theme/app_colors.dart';
-import 'package:ferit_raspored/widgets/app_header.dart';
-import 'package:ferit_raspored/widgets/error_message.dart';
+import 'package:kriva_zgrada/models/study_program.dart';
+import 'package:kriva_zgrada/providers/schedule_provider.dart';
+import 'package:kriva_zgrada/screens/study_screen.dart';
+import 'package:kriva_zgrada/theme/app_colors.dart';
+import 'package:kriva_zgrada/widgets/app_header.dart';
+import 'package:kriva_zgrada/widgets/error_message.dart';
 
 /// Order of the cards, as in the design.
 const _categoryOrder = [

@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:ferit_raspored/models/lecture.dart';
+import 'package:kriva_zgrada/models/lecture.dart';
 
 void main() {
   test('class type from a group label', () {

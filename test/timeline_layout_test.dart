@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:ferit_raspored/models/lecture.dart';
-import 'package:ferit_raspored/utils/timeline_layout.dart';
+import 'package:kriva_zgrada/models/lecture.dart';
+import 'package:kriva_zgrada/utils/timeline_layout.dart';
 
 Lecture _lecture(String group, int startHour, int endHour) => Lecture(
   subject: 'Predmet',

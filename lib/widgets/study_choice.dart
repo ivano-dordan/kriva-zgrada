@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
-import 'package:ferit_raspored/models/study_program.dart';
-import 'package:ferit_raspored/theme/app_colors.dart';
+import 'package:kriva_zgrada/models/study_program.dart';
+import 'package:kriva_zgrada/theme/app_colors.dart';
 
 // Godina / Smjer boxes, shared by Korak 2 and "Pregledaj drugi studij".
 

@@ -3,7 +3,7 @@ import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:timezone/data/latest_all.dart' as tz_data;
 import 'package:timezone/timezone.dart' as tz;
 
-import 'package:ferit_raspored/data/reminders.dart';
+import 'package:kriva_zgrada/data/reminders.dart';
 
 /// Shows reminders as phone notifications. An interface, like
 /// ScheduleCache: the app uses [LocalReminderService], tests a fake.
@@ -28,7 +28,8 @@ class LocalReminderService implements ReminderService {
       channelDescription: 'Obavijest prije svakog tvog termina',
       importance: Importance.high,
       priority: Priority.high,
-      // The small icon (the logo's calendar, white) is tinted navy.
+      // The small icon (the building and pin, white) is tinted in the app
+      // icon's navy (AppColors.logoNavy).
       color: Color(0xFF12294D),
     ),
     iOS: DarwinNotificationDetails(),

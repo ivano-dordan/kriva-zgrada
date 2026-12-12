@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import 'package:ferit_raspored/providers/home_tab_provider.dart';
-import 'package:ferit_raspored/providers/reminder_provider.dart';
-import 'package:ferit_raspored/providers/schedule_provider.dart';
-import 'package:ferit_raspored/screens/calendar_screen.dart';
-import 'package:ferit_raspored/screens/lectures_screen.dart';
-import 'package:ferit_raspored/screens/settings_screen.dart';
-import 'package:ferit_raspored/theme/app_colors.dart';
+import 'package:kriva_zgrada/providers/home_tab_provider.dart';
+import 'package:kriva_zgrada/providers/reminder_provider.dart';
+import 'package:kriva_zgrada/providers/schedule_provider.dart';
+import 'package:kriva_zgrada/screens/calendar_screen.dart';
+import 'package:kriva_zgrada/screens/lectures_screen.dart';
+import 'package:kriva_zgrada/screens/settings_screen.dart';
+import 'package:kriva_zgrada/theme/app_colors.dart';
 
 /// The main app after onboarding: three tabs + the floating nav pill.
 class HomeScreen extends ConsumerStatefulWidget {

@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import 'package:ferit_raspored/providers/schedule_provider.dart';
-import 'package:ferit_raspored/providers/settings_provider.dart';
-import 'package:ferit_raspored/theme/app_colors.dart';
-import 'package:ferit_raspored/widgets/app_logo.dart';
-import 'package:ferit_raspored/widgets/browse_dialog.dart';
+import 'package:kriva_zgrada/providers/schedule_provider.dart';
+import 'package:kriva_zgrada/providers/settings_provider.dart';
+import 'package:kriva_zgrada/theme/app_colors.dart';
+import 'package:kriva_zgrada/widgets/app_logo.dart';
+import 'package:kriva_zgrada/widgets/browse_dialog.dart';
 
 // Side padding of headers and screen bodies (design: 20 px).
 const screenSidePadding = 20.0;

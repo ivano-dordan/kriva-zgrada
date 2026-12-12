@@ -1,18 +1,18 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import 'package:ferit_raspored/models/attendance.dart';
-import 'package:ferit_raspored/models/lecture.dart';
-import 'package:ferit_raspored/providers/attendance_provider.dart';
-import 'package:ferit_raspored/providers/schedule_provider.dart';
-import 'package:ferit_raspored/providers/settings_provider.dart';
-import 'package:ferit_raspored/theme/app_colors.dart';
-import 'package:ferit_raspored/theme/lecture_type_colors.dart';
-import 'package:ferit_raspored/utils/dates.dart';
-import 'package:ferit_raspored/utils/timeline_layout.dart';
-import 'package:ferit_raspored/widgets/app_header.dart';
-import 'package:ferit_raspored/widgets/error_message.dart';
-import 'package:ferit_raspored/widgets/lecture_details_dialog.dart';
+import 'package:kriva_zgrada/models/attendance.dart';
+import 'package:kriva_zgrada/models/lecture.dart';
+import 'package:kriva_zgrada/providers/attendance_provider.dart';
+import 'package:kriva_zgrada/providers/schedule_provider.dart';
+import 'package:kriva_zgrada/providers/settings_provider.dart';
+import 'package:kriva_zgrada/theme/app_colors.dart';
+import 'package:kriva_zgrada/theme/lecture_type_colors.dart';
+import 'package:kriva_zgrada/utils/dates.dart';
+import 'package:kriva_zgrada/utils/timeline_layout.dart';
+import 'package:kriva_zgrada/widgets/app_header.dart';
+import 'package:kriva_zgrada/widgets/error_message.dart';
+import 'package:kriva_zgrada/widgets/lecture_details_dialog.dart';
 
 /// The day view: Moji termini, or Svi termini with the switch in the header.
 class LecturesScreen extends ConsumerWidget {

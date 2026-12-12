@@ -5,10 +5,10 @@
 // 'flutter create' template.
 
 // The application's name. By default this is also the title of the Flutter window.
-PRODUCT_NAME = ferit_raspored
+PRODUCT_NAME = kriva_zgrada
 
 // The application's bundle identifier
-PRODUCT_BUNDLE_IDENTIFIER = io.github.ivanodordan.mojraspored
+PRODUCT_BUNDLE_IDENTIFIER = io.github.ivanodordan.krivazgrada
 
 // The copyright displayed in application information
 PRODUCT_COPYRIGHT = Copyright © 2026 Ivano Đordan. All rights reserved.

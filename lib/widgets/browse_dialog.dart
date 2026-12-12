@@ -1,14 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import 'package:ferit_raspored/models/study_program.dart';
-import 'package:ferit_raspored/providers/home_tab_provider.dart';
-import 'package:ferit_raspored/providers/schedule_provider.dart';
-import 'package:ferit_raspored/providers/settings_provider.dart';
-import 'package:ferit_raspored/screens/study_category_screen.dart';
-import 'package:ferit_raspored/theme/app_colors.dart';
-import 'package:ferit_raspored/widgets/error_message.dart';
-import 'package:ferit_raspored/widgets/study_choice.dart';
+import 'package:kriva_zgrada/models/study_program.dart';
+import 'package:kriva_zgrada/providers/home_tab_provider.dart';
+import 'package:kriva_zgrada/providers/schedule_provider.dart';
+import 'package:kriva_zgrada/providers/settings_provider.dart';
+import 'package:kriva_zgrada/screens/study_category_screen.dart';
+import 'package:kriva_zgrada/theme/app_colors.dart';
+import 'package:kriva_zgrada/widgets/error_message.dart';
+import 'package:kriva_zgrada/widgets/study_choice.dart';
 
 /// "Pregledaj drugi studij": another year or smjer of the program I'm
 /// looking at, then its schedule in Dan – without changing my study.

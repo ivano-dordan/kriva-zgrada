@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:ferit_raspored/utils/dates.dart';
+import 'package:kriva_zgrada/utils/dates.dart';
 
 void main() {
   test('Monday of any day in the week', () {

@@ -1,4 +1,4 @@
-package io.github.ivanodordan.mojraspored
+package io.github.ivanodordan.krivazgrada
 
 import io.flutter.embedding.android.FlutterActivity
 

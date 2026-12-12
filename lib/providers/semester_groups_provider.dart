@@ -1,10 +1,10 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import 'package:ferit_raspored/models/lecture.dart';
-import 'package:ferit_raspored/models/week_schedule.dart';
-import 'package:ferit_raspored/providers/schedule_provider.dart';
-import 'package:ferit_raspored/providers/settings_provider.dart';
-import 'package:ferit_raspored/utils/dates.dart';
+import 'package:kriva_zgrada/models/lecture.dart';
+import 'package:kriva_zgrada/models/week_schedule.dart';
+import 'package:kriva_zgrada/providers/schedule_provider.dart';
+import 'package:kriva_zgrada/providers/settings_provider.dart';
+import 'package:kriva_zgrada/utils/dates.dart';
 
 /// Groups found so far while walking through the semester's weeks.
 class SemesterGroups {

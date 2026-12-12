@@ -1,8 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import 'package:ferit_raspored/providers/time_provider.dart';
-import 'package:ferit_raspored/utils/dates.dart';
+import 'package:kriva_zgrada/providers/time_provider.dart';
+import 'package:kriva_zgrada/utils/dates.dart';
 
 /// Loaded once in main() before the app starts, then overridden there.
 final sharedPreferencesProvider = Provider<SharedPreferences>(

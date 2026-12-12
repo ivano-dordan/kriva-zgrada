@@ -1,7 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:ferit_raspored/providers/schedule_provider.dart';
+import 'package:kriva_zgrada/providers/schedule_provider.dart';
 
 /// A container whose "today" is [today], so the selected day starts there.
 ProviderContainer _startingOn(DateTime today) {

@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:ferit_raspored/data/dummy_lectures.dart';
-import 'package:ferit_raspored/data/reminders.dart';
+import 'package:kriva_zgrada/data/dummy_lectures.dart';
+import 'package:kriva_zgrada/data/reminders.dart';
 
 void main() {
   const myGroups = {'PI-PR', 'PI-AV1', 'PI-LV1'};

@@ -1,7 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:ferit_raspored/models/attendance.dart';
+import 'package:kriva_zgrada/models/attendance.dart';
 
 /// Where attendance marks are kept. Like ScheduleCache: the app uses
 /// [FileAttendanceStore], tests use [MemoryAttendanceStore].

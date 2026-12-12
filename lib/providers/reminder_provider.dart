@@ -1,10 +1,10 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import 'package:ferit_raspored/data/reminder_service.dart';
-import 'package:ferit_raspored/data/reminders.dart';
-import 'package:ferit_raspored/providers/schedule_provider.dart';
-import 'package:ferit_raspored/providers/settings_provider.dart';
-import 'package:ferit_raspored/utils/dates.dart';
+import 'package:kriva_zgrada/data/reminder_service.dart';
+import 'package:kriva_zgrada/data/reminders.dart';
+import 'package:kriva_zgrada/providers/schedule_provider.dart';
+import 'package:kriva_zgrada/providers/settings_provider.dart';
+import 'package:kriva_zgrada/utils/dates.dart';
 
 /// The choices in Postavke.
 const reminderMinuteOptions = [15, 30, 60];

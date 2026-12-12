@@ -1,4 +1,4 @@
-import 'package:ferit_raspored/utils/teaching_hours.dart';
+import 'package:kriva_zgrada/utils/teaching_hours.dart';
 
 enum LectureType {
   pr('PR', 'Predavanja'),

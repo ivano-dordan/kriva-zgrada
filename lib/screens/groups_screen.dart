@@ -1,14 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import 'package:ferit_raspored/models/lecture.dart';
-import 'package:ferit_raspored/providers/semester_groups_provider.dart';
-import 'package:ferit_raspored/providers/settings_provider.dart';
-import 'package:ferit_raspored/theme/app_colors.dart';
-import 'package:ferit_raspored/theme/lecture_type_colors.dart';
-import 'package:ferit_raspored/widgets/app_header.dart';
-import 'package:ferit_raspored/widgets/big_button.dart';
-import 'package:ferit_raspored/widgets/error_message.dart';
+import 'package:kriva_zgrada/models/lecture.dart';
+import 'package:kriva_zgrada/providers/semester_groups_provider.dart';
+import 'package:kriva_zgrada/providers/settings_provider.dart';
+import 'package:kriva_zgrada/theme/app_colors.dart';
+import 'package:kriva_zgrada/theme/lecture_type_colors.dart';
+import 'package:kriva_zgrada/widgets/app_header.dart';
+import 'package:kriva_zgrada/widgets/big_button.dart';
+import 'package:kriva_zgrada/widgets/error_message.dart';
 
 /// Korak 3/3 – the student ticks the groups they're in.
 class GroupsScreen extends ConsumerStatefulWidget {

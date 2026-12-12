@@ -2,8 +2,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import 'package:ferit_raspored/models/lecture.dart';
-import 'package:ferit_raspored/providers/settings_provider.dart';
+import 'package:kriva_zgrada/models/lecture.dart';
+import 'package:kriva_zgrada/providers/settings_provider.dart';
 
 Lecture _lecture({
   String room = 'K2-1',

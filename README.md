@@ -1,4 +1,6 @@
-# Moj raspored
+# Kriva zgrada
+
+*Trpimirova ili Kampus?*
 
 **An unofficial schedule app for students of FERIT Osijek that shows each
 student only their own classes.**
@@ -10,7 +12,7 @@ student only their own classes.**
 > faculty's public website.*
 
 FERIT publishes its timetable as one large web page per study program, with
-every group's classes mixed together. Moj raspored downloads that page, finds
+every group's classes mixed together. Kriva zgrada downloads that page, finds
 your groups and shows a clean daily timeline of just your classes – with
 offline support, highlighted changes, class reminders and attendance tracking.
 

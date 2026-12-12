@@ -1,4 +1,4 @@
-import 'package:ferit_raspored/models/lecture.dart';
+import 'package:kriva_zgrada/models/lecture.dart';
 
 // Made-up week (19. – 23. 10. 2026) for Računarstvo 3.g. PI.
 // Replaced by real downloaded data in phase 3.

@@ -4,11 +4,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import 'package:ferit_raspored/models/lecture.dart';
-import 'package:ferit_raspored/models/week_schedule.dart';
-import 'package:ferit_raspored/providers/schedule_provider.dart';
-import 'package:ferit_raspored/providers/semester_groups_provider.dart';
-import 'package:ferit_raspored/providers/settings_provider.dart';
+import 'package:kriva_zgrada/models/lecture.dart';
+import 'package:kriva_zgrada/models/week_schedule.dart';
+import 'package:kriva_zgrada/providers/schedule_provider.dart';
+import 'package:kriva_zgrada/providers/semester_groups_provider.dart';
+import 'package:kriva_zgrada/providers/settings_provider.dart';
 
 Lecture _lecture(String group, LectureType type) => Lecture(
   subject: 'Predmet',

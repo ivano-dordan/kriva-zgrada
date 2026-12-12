@@ -1,8 +1,8 @@
 import 'package:html/dom.dart';
 import 'package:html/parser.dart' as html_parser;
 
-import 'package:ferit_raspored/models/lecture.dart';
-import 'package:ferit_raspored/models/week_schedule.dart';
+import 'package:kriva_zgrada/models/lecture.dart';
+import 'package:kriva_zgrada/models/week_schedule.dart';
 
 // "(16/30)" -> 16 and 30
 final _countPattern = RegExp(r'\((\d+)/(\d+)\)');

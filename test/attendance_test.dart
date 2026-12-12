@@ -2,10 +2,10 @@ import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:ferit_raspored/models/attendance.dart';
-import 'package:ferit_raspored/models/lecture.dart';
-import 'package:ferit_raspored/utils/dates.dart';
-import 'package:ferit_raspored/utils/teaching_hours.dart';
+import 'package:kriva_zgrada/models/attendance.dart';
+import 'package:kriva_zgrada/models/lecture.dart';
+import 'package:kriva_zgrada/utils/dates.dart';
+import 'package:kriva_zgrada/utils/teaching_hours.dart';
 
 /// A lab on Monday 19.10.2026 from 11:30, [minutes] long (180 = 4 hours).
 Lecture _lab({int minutes = 180, String room = 'K3-13', String? group}) =>

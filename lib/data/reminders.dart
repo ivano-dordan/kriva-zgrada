@@ -1,5 +1,5 @@
-import 'package:ferit_raspored/models/lecture.dart';
-import 'package:ferit_raspored/utils/dates.dart';
+import 'package:kriva_zgrada/models/lecture.dart';
+import 'package:kriva_zgrada/utils/dates.dart';
 
 /// One notification to show at [at], e.g. "Za 15 min: Programiranje I".
 class Reminder {

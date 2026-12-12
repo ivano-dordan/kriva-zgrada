@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:ferit_raspored/data/schedule_parser.dart';
-import 'package:ferit_raspored/models/lecture.dart';
+import 'package:kriva_zgrada/data/schedule_parser.dart';
+import 'package:kriva_zgrada/models/lecture.dart';
 
 // One real block from 2026-10-19/3-59, and one made-up block without a group.
 const _html = '''

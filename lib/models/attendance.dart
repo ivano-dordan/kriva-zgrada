@@ -1,5 +1,5 @@
-import 'package:ferit_raspored/models/lecture.dart';
-import 'package:ferit_raspored/utils/dates.dart';
+import 'package:kriva_zgrada/models/lecture.dart';
+import 'package:kriva_zgrada/utils/dates.dart';
 
 /// How the student marked a class in Detalji.
 enum AttendanceStatus {

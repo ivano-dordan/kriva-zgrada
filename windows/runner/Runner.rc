@@ -90,12 +90,12 @@ BEGIN
         BLOCK "040904e4"
         BEGIN
             VALUE "CompanyName", "Ivano Đordan" "\0"
-            VALUE "FileDescription", "ferit_raspored" "\0"
+            VALUE "FileDescription", "kriva_zgrada" "\0"
             VALUE "FileVersion", VERSION_AS_STRING "\0"
-            VALUE "InternalName", "ferit_raspored" "\0"
+            VALUE "InternalName", "kriva_zgrada" "\0"
             VALUE "LegalCopyright", "Copyright (C) 2026 Ivano Đordan. All rights reserved." "\0"
-            VALUE "OriginalFilename", "ferit_raspored.exe" "\0"
-            VALUE "ProductName", "ferit_raspored" "\0"
+            VALUE "OriginalFilename", "kriva_zgrada.exe" "\0"
+            VALUE "ProductName", "kriva_zgrada" "\0"
             VALUE "ProductVersion", VERSION_AS_STRING "\0"
         END
     END

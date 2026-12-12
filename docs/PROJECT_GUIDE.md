@@ -1,4 +1,4 @@
-# Moj raspored – project guide
+# Kriva zgrada – project guide
 
 What this app does, how it's built, and the concepts and patterns it uses.
 File links point to where each idea lives in the code – open them while
@@ -8,7 +8,7 @@ reading.
 
 ## 1. Overview
 
-Moj raspored is an unofficial Flutter app for students of FERIT Osijek. The
+Kriva zgrada is an unofficial Flutter app for students of FERIT Osijek. The
 faculty publishes its schedule only as a large HTML page per study program,
 with every group mixed together. The app downloads that page, parses it and
 shows each student only the classes of their own groups. There's no login:
@@ -294,8 +294,22 @@ Sunday) are built as one list by a pure function, sorted, and cut to 60.
   **adaptive** icon (foreground + background, the phone cuts the shape);
   Android 13 **themed** icon is monochrome; notification icons are white
   silhouettes. Ours are **VectorDrawables** from the SVG.
-- **App ID** `io.github.ivanodordan.mojraspored` – can't change after
-  release, and must not use someone else's domain.
+  - In a one-colour icon, details must be **holes**, not another colour:
+    windows, door and the pin's dot are extra subpaths with
+    `fillType="evenOdd"`. **Pitfall we hit:** the same window listed twice
+    made two holes that cancelled out, so it was filled again.
+  - **Pitfall we hit:** `flutter_launcher_icons` fills transparent corners
+    with white, not with `background_color_ios`, and QuickLook (`qlmanage`)
+    paints them white too. Fix: render square PNGs; the phone rounds the
+    launcher icon itself, and the in-app logo is rounded with `ClipRRect`.
+- **App ID** `io.github.ivanodordan.krivazgrada` – can't change after
+  release, and must not use someone else's domain. Changing it before
+  release (it was `…mojraspored`) means the phone sees a *new* app; the
+  old one's saved data doesn't carry over.
+- **Renaming an app** touches more than you'd think: the launcher name
+  (`android:label`, `CFBundleDisplayName`/`CFBundleName`), `MaterialApp.title`,
+  the app ID (Gradle, Xcode, and the Kotlin package folder), and the Dart
+  package name in `pubspec.yaml`, which every `package:` import uses.
 
 ---
 

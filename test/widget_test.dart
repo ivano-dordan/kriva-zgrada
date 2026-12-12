@@ -5,26 +5,26 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import 'package:ferit_raspored/data/dummy_lectures.dart';
-import 'package:ferit_raspored/data/attendance_store.dart';
-import 'package:ferit_raspored/data/reminder_service.dart';
-import 'package:ferit_raspored/data/reminders.dart';
-import 'package:ferit_raspored/data/schedule_cache.dart';
-import 'package:ferit_raspored/main.dart';
-import 'package:ferit_raspored/models/attendance.dart';
-import 'package:ferit_raspored/models/lecture.dart';
-import 'package:ferit_raspored/models/study_program.dart';
-import 'package:ferit_raspored/models/week_schedule.dart';
-import 'package:ferit_raspored/providers/attendance_provider.dart';
-import 'package:ferit_raspored/providers/reminder_provider.dart';
-import 'package:ferit_raspored/providers/schedule_provider.dart';
-import 'package:ferit_raspored/providers/settings_provider.dart';
-import 'package:ferit_raspored/screens/attendance_list_screen.dart';
-import 'package:ferit_raspored/screens/lectures_screen.dart';
-import 'package:ferit_raspored/screens/settings_screen.dart';
-import 'package:ferit_raspored/theme/app_colors.dart';
-import 'package:ferit_raspored/widgets/app_header.dart';
-import 'package:ferit_raspored/widgets/app_logo.dart';
+import 'package:kriva_zgrada/data/dummy_lectures.dart';
+import 'package:kriva_zgrada/data/attendance_store.dart';
+import 'package:kriva_zgrada/data/reminder_service.dart';
+import 'package:kriva_zgrada/data/reminders.dart';
+import 'package:kriva_zgrada/data/schedule_cache.dart';
+import 'package:kriva_zgrada/main.dart';
+import 'package:kriva_zgrada/models/attendance.dart';
+import 'package:kriva_zgrada/models/lecture.dart';
+import 'package:kriva_zgrada/models/study_program.dart';
+import 'package:kriva_zgrada/models/week_schedule.dart';
+import 'package:kriva_zgrada/providers/attendance_provider.dart';
+import 'package:kriva_zgrada/providers/reminder_provider.dart';
+import 'package:kriva_zgrada/providers/schedule_provider.dart';
+import 'package:kriva_zgrada/providers/settings_provider.dart';
+import 'package:kriva_zgrada/screens/attendance_list_screen.dart';
+import 'package:kriva_zgrada/screens/lectures_screen.dart';
+import 'package:kriva_zgrada/screens/settings_screen.dart';
+import 'package:kriva_zgrada/theme/app_colors.dart';
+import 'package:kriva_zgrada/widgets/app_header.dart';
+import 'package:kriva_zgrada/widgets/app_logo.dart';
 
 const _myGroups = ['PI-PR', 'PI-PR1', 'PI-AV', 'PI-AV1', 'PI-LV1', 'PI-KV1'];
 const _savedSetup = {
@@ -1467,6 +1467,8 @@ void main() {
       find.text('Neslužbena aplikacija, nije povezana s FERIT-om.'),
       findsOneWidget,
     );
+    expect(find.text('Kriva zgrada'), findsOneWidget);
+    expect(find.text('Trpimirova ili Kampus?'), findsOneWidget);
     await tester.tap(find.text('Započni'));
     await tester.pumpAndSettle();
 

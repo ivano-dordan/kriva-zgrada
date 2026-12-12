@@ -8,17 +8,17 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import 'package:ferit_raspored/data/attendance_store.dart';
-import 'package:ferit_raspored/data/reminder_service.dart';
-import 'package:ferit_raspored/data/schedule_cache.dart';
-import 'package:ferit_raspored/providers/attendance_provider.dart';
-import 'package:ferit_raspored/providers/reminder_provider.dart';
-import 'package:ferit_raspored/providers/schedule_provider.dart';
-import 'package:ferit_raspored/providers/settings_provider.dart';
-import 'package:ferit_raspored/screens/groups_screen.dart';
-import 'package:ferit_raspored/screens/home_screen.dart';
-import 'package:ferit_raspored/screens/welcome_screen.dart';
-import 'package:ferit_raspored/theme/app_colors.dart';
+import 'package:kriva_zgrada/data/attendance_store.dart';
+import 'package:kriva_zgrada/data/reminder_service.dart';
+import 'package:kriva_zgrada/data/schedule_cache.dart';
+import 'package:kriva_zgrada/providers/attendance_provider.dart';
+import 'package:kriva_zgrada/providers/reminder_provider.dart';
+import 'package:kriva_zgrada/providers/schedule_provider.dart';
+import 'package:kriva_zgrada/providers/settings_provider.dart';
+import 'package:kriva_zgrada/screens/groups_screen.dart';
+import 'package:kriva_zgrada/screens/home_screen.dart';
+import 'package:kriva_zgrada/screens/welcome_screen.dart';
+import 'package:kriva_zgrada/theme/app_colors.dart';
 
 Future<void> main() async {
   // Needed before using plugins (like shared_preferences) ahead of runApp.
@@ -75,9 +75,9 @@ class MyApp extends ConsumerWidget {
     }
 
     return MaterialApp(
-      // Launcher / recent-apps name. The welcome screen still says
-      // "Neslužbeni FERIT raspored".
-      title: 'Moj raspored',
+      // Name in the recent-apps list (the launcher name is set in
+      // AndroidManifest.xml and Info.plist).
+      title: 'Kriva zgrada',
       theme: ThemeData(
         colorScheme: ColorScheme.fromSeed(seedColor: AppColors.navy),
         textTheme: GoogleFonts.interTextTheme(),

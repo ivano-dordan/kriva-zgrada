@@ -1,16 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import 'package:ferit_raspored/models/study_program.dart';
-import 'package:ferit_raspored/providers/attendance_provider.dart';
-import 'package:ferit_raspored/providers/schedule_provider.dart';
-import 'package:ferit_raspored/providers/settings_provider.dart';
-import 'package:ferit_raspored/theme/app_colors.dart';
-import 'package:ferit_raspored/widgets/app_header.dart';
-import 'package:ferit_raspored/widgets/big_button.dart';
-import 'package:ferit_raspored/widgets/browse_dialog.dart';
-import 'package:ferit_raspored/widgets/study_choice.dart';
-import 'package:ferit_raspored/widgets/error_message.dart';
+import 'package:kriva_zgrada/models/study_program.dart';
+import 'package:kriva_zgrada/providers/attendance_provider.dart';
+import 'package:kriva_zgrada/providers/schedule_provider.dart';
+import 'package:kriva_zgrada/providers/settings_provider.dart';
+import 'package:kriva_zgrada/theme/app_colors.dart';
+import 'package:kriva_zgrada/widgets/app_header.dart';
+import 'package:kriva_zgrada/widgets/big_button.dart';
+import 'package:kriva_zgrada/widgets/browse_dialog.dart';
+import 'package:kriva_zgrada/widgets/study_choice.dart';
+import 'package:kriva_zgrada/widgets/error_message.dart';
 
 /// Korak 2/3 – program, year and smjer inside the [category] from Korak 1.
 /// The header's back arrow returns to Korak 1.

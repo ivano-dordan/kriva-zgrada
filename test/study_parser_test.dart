@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:ferit_raspored/data/study_parser.dart';
-import 'package:ferit_raspored/models/study_program.dart';
+import 'package:kriva_zgrada/data/study_parser.dart';
+import 'package:kriva_zgrada/models/study_program.dart';
 
 // Shortened copy of the real "ODABIR STUDIJA I GODINE" block.
 const _html = '''

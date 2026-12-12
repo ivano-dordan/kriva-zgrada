@@ -1,20 +1,20 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import 'package:ferit_raspored/data/reminders.dart';
-import 'package:ferit_raspored/models/attendance.dart';
-import 'package:ferit_raspored/models/lecture.dart';
-import 'package:ferit_raspored/providers/attendance_provider.dart';
-import 'package:ferit_raspored/providers/reminder_provider.dart';
-import 'package:ferit_raspored/providers/settings_provider.dart';
-import 'package:ferit_raspored/screens/attendance_list_screen.dart';
-import 'package:ferit_raspored/screens/attendance_subject_screen.dart';
-import 'package:ferit_raspored/screens/groups_screen.dart';
-import 'package:ferit_raspored/theme/app_colors.dart';
-import 'package:ferit_raspored/theme/lecture_type_colors.dart';
-import 'package:ferit_raspored/widgets/app_header.dart';
-import 'package:ferit_raspored/widgets/attendance_widgets.dart';
-import 'package:ferit_raspored/widgets/change_study_warning.dart';
+import 'package:kriva_zgrada/data/reminders.dart';
+import 'package:kriva_zgrada/models/attendance.dart';
+import 'package:kriva_zgrada/models/lecture.dart';
+import 'package:kriva_zgrada/providers/attendance_provider.dart';
+import 'package:kriva_zgrada/providers/reminder_provider.dart';
+import 'package:kriva_zgrada/providers/settings_provider.dart';
+import 'package:kriva_zgrada/screens/attendance_list_screen.dart';
+import 'package:kriva_zgrada/screens/attendance_subject_screen.dart';
+import 'package:kriva_zgrada/screens/groups_screen.dart';
+import 'package:kriva_zgrada/theme/app_colors.dart';
+import 'package:kriva_zgrada/theme/lecture_type_colors.dart';
+import 'package:kriva_zgrada/widgets/app_header.dart';
+import 'package:kriva_zgrada/widgets/attendance_widgets.dart';
+import 'package:kriva_zgrada/widgets/change_study_warning.dart';
 
 const _actionColor = Color(0xFF1A45B8);
 

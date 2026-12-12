@@ -1,7 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:ferit_raspored/models/week_schedule.dart';
+import 'package:kriva_zgrada/models/week_schedule.dart';
 
 /// Weeks saved on the phone, so the app works offline and doesn't ask
 /// FERIT for the same week again and again.

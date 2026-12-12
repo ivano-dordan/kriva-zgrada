@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 
-import 'package:ferit_raspored/models/lecture.dart';
-import 'package:ferit_raspored/theme/app_colors.dart';
-import 'package:ferit_raspored/theme/lecture_type_colors.dart';
-import 'package:ferit_raspored/utils/dates.dart';
-import 'package:ferit_raspored/widgets/attendance_section.dart';
+import 'package:kriva_zgrada/models/lecture.dart';
+import 'package:kriva_zgrada/theme/app_colors.dart';
+import 'package:kriva_zgrada/theme/lecture_type_colors.dart';
+import 'package:kriva_zgrada/utils/dates.dart';
+import 'package:kriva_zgrada/widgets/attendance_section.dart';
 
 /// Detalji termina – opens over the day view when a class card is tapped.
 ///

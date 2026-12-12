@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import 'package:ferit_raspored/theme/app_colors.dart';
+import 'package:kriva_zgrada/theme/app_colors.dart';
 
 /// Full-width blue 56 px button: "Dalje: odaberi grupe", "Prikaži
 /// raspored", "Prikaži tjedan …". [onPressed] null = disabled.

@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 
-import 'package:ferit_raspored/screens/study_category_screen.dart';
-import 'package:ferit_raspored/theme/app_colors.dart';
-import 'package:ferit_raspored/widgets/app_logo.dart';
+import 'package:kriva_zgrada/screens/study_category_screen.dart';
+import 'package:kriva_zgrada/theme/app_colors.dart';
+import 'package:kriva_zgrada/widgets/app_logo.dart';
 
 /// Početni zaslon – shown until the student has chosen a study.
 class WelcomeScreen extends StatelessWidget {
@@ -31,12 +31,21 @@ class WelcomeScreen extends StatelessWidget {
                     AppLogo(size: 96),
                     SizedBox(height: 24),
                     Text(
-                      'Neslužbeni FERIT raspored',
+                      'Kriva zgrada',
                       style: TextStyle(
                         fontSize: 34,
                         height: 1.15,
                         fontWeight: FontWeight.w700,
                         color: AppColors.navy,
+                      ),
+                    ),
+                    SizedBox(height: 6),
+                    Text(
+                      'Trpimirova ili Kampus?',
+                      style: TextStyle(
+                        fontSize: 20,
+                        fontWeight: FontWeight.w600,
+                        color: AppColors.primary,
                       ),
                     ),
                     SizedBox(height: 20),

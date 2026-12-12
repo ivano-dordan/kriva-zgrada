@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 
-import 'package:ferit_raspored/models/attendance.dart';
-import 'package:ferit_raspored/models/lecture.dart';
-import 'package:ferit_raspored/theme/lecture_type_colors.dart';
+import 'package:kriva_zgrada/models/attendance.dart';
+import 'package:kriva_zgrada/models/lecture.dart';
+import 'package:kriva_zgrada/theme/lecture_type_colors.dart';
 
 /// Red for "below 70 %": the bar, the warning and the numbers.
 const attendanceWarningColor = Color(0xFFB3261E);

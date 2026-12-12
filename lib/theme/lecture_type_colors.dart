@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import 'package:ferit_raspored/models/lecture.dart';
+import 'package:kriva_zgrada/models/lecture.dart';
 
 // Class-type colors from the design (CLAUDE.md).
 extension LectureTypeColors on LectureType {

@@ -1,4 +1,4 @@
-# FERIT Raspored – project brief for Claude
+# Kriva zgrada – project brief for Claude
 
 ## Who I am and how to help me
 - 3rd-year undergraduate Computer Science student at FERIT Osijek (Programsko inženjerstvo, PI).
@@ -13,17 +13,17 @@
 
 ## The app
 - **Names:**
-  - Home-screen / launcher name: **"Moj raspored"**. Set it in `android:label` (AndroidManifest.xml), `CFBundleDisplayName` (Info.plist), and `MaterialApp(title:)`.
-  - In-app title on the welcome screen: **"Neslužbeni FERIT raspored"**.
+  - App name (launcher, store, everywhere): **"Kriva zgrada"** (was "Moj raspored" until 12.12.2026). Set it in `android:label` (AndroidManifest.xml), `CFBundleDisplayName` (Info.plist), and `MaterialApp(title:)`.
+  - Welcome screen: title **"Kriva zgrada"**, tagline **"Trpimirova ili Kampus?"** below it.
   - Don't put "FERIT" in the launcher name or store title, and don't use FERIT's logo.
-- **Publishing:** the application ID / bundle ID must not use FERIT's domain (no `hr.ferit…`). Use my own ID, e.g. `io.github.<my-github-username>.mojraspored`. It can't change after the first release.
+- **Publishing:** the application ID / bundle ID must not use FERIT's domain (no `hr.ferit…`). Use my own ID, e.g. `io.github.<my-github-username>.krivazgrada`. It can't change after the first release.
 
 An unofficial, better-designed schedule app for FERIT that shows each student **only their own classes**.
 
 - Platform: Android/iOS only (Flutter web is not a goal – CORS would block reading FERIT's site).
 - Portrait only (no landscape): `SystemChrome.setPreferredOrientations` in `main()`, `android:screenOrientation="portrait"` in AndroidManifest.xml, and portrait-only `UISupportedInterfaceOrientations` (+ `~ipad`, with `UIRequiresFullScreen`) in Info.plist.
 - UI language: Croatian.
-- App ID: `io.github.ivanodordan.mojraspored` on Android and iOS (GitHub user `ivano-dordan`; no separator because Android IDs can't have `-` and iOS IDs can't have `_`). Icon source: `assets/icon/schedule-app-icon.svg` (full navy `#12294D` square). iOS + pre-Android-8 icons come from its PNG render (`assets/icon/app_icon.png`, via `qlmanage`) with `flutter_launcher_icons` (steps in `pubspec.yaml`). Android 8+ adaptive icon (navy background + calendar foreground, scaled 72%), Android 13 themed icon and the notification icon (white calendar, tinted navy) are VectorDrawables written from the same SVG shapes: `res/drawable/ic_launcher_foreground.xml`, `ic_launcher_monochrome.xml`, `ic_notification.xml`, `mipmap-anydpi-v26/ic_launcher.xml`. The in-app logo (`AppLogo`) is still `assets/images/logo.png`.
+- App ID: `io.github.ivanodordan.krivazgrada` on Android and iOS (was `…mojraspored` before the first release; GitHub user `ivano-dordan`; no separator because Android IDs can't have `-` and iOS IDs can't have `_`). Dart package: `kriva_zgrada`. Icon source: `assets/icon/kriva-zgrada-icon.svg` (tilted white building + yellow `#FFB224` pin on navy `#12294D`, rounded corners `rx=112`). iOS + pre-Android-8 icons come from its PNG render with the corners squared (`assets/icon/app_icon.png`, via `qlmanage`) with `flutter_launcher_icons`; the in-app logo (`AppLogo`, `assets/images/logo.png`) is the same square render at 720 px, rounded in Flutter with `ClipRRect` (radius = size × 112/512), because qlmanage paints transparent corners white (steps in `pubspec.yaml`). Android 8+ adaptive icon (`#12294D` background + the drawing, scaled 72% and centred), Android 13 themed icon and the notification icon (white building + pin with windows, door and the pin's dot as `evenOdd` holes, tinted `#12294D`) are VectorDrawables from the same SVG shapes: `res/drawable/ic_launcher_foreground.xml`, `ic_launcher_monochrome.xml`, `ic_notification.xml`, `mipmap-anydpi-v26/ic_launcher.xml`. The old calendar icon (`schedule-app-icon.svg`) is no longer used.
 - **No login.** The student picks study program → year → their groups once, and the choice is saved on the phone. There are no accounts and no guest mode. (AAI@EduHr login is out of scope; it would only be considered with FERIT's permission.)
 - The app must clearly say it's unofficial: "Neslužbena aplikacija, nije povezana s FERIT-om."
 
@@ -135,7 +135,7 @@ Phone frame 390×844. Font: **Inter** (400/500/600/700).
 |---|---|---|
 | navy | `#0F2A5C` | header background, primary text on white |
 | navyLight | `#1B3F85` | chips, day buttons, segmented control bg |
-| logoNavy | `#12294D` | app icon background |
+| logoNavy | `#12294D` | app icon background, notification tint |
 | primary | `#1F4FD8` | main buttons, selected calendar day |
 | primarySoft | `#E5ECFD` | selected states, active nav pill |
 | bg | `#F4F6FA` | screen background |
@@ -160,7 +160,7 @@ Choosing MY study always ends with Korak 3 (the group search); there's no way to
 Browsing another study (search button next to the program chip): **quick dialog "Pregledaj drugi studij"** (or full Korak 1 → Korak 2 via "Drugi studij ili vrsta studija") **→ Svi termini** for that program, in browse mode. No Korak 3 and nothing is saved, see *Browsing another study* below.
 
 ### Screens
-1. **Početni zaslon (welcome):** logo (96 px), title "Neslužbeni FERIT raspored", subtitle "Odaberi studij i grupe jednom i odmah vidi samo svoje termine." Navy curved bottom half with a graduation-cap icon, one white button **"Započni"**, and the small disclaimer "Neslužbena aplikacija, nije povezana s FERIT-om." Shown only on first launch.
+1. **Početni zaslon (welcome):** logo (96 px), title "Kriva zgrada", tagline "Trpimirova ili Kampus?" (20 px semibold, primary blue), subtitle "Odaberi studij i grupe jednom i odmah vidi samo svoje termine." Navy curved bottom half with a graduation-cap icon, one white button **"Započni"**, and the small disclaimer "Neslužbena aplikacija, nije povezana s FERIT-om." Shown only on first launch.
 2. **Korak 1/3 – Vrsta studija:** navy header "Odaberi studij" + "Korak 1/3". Title "Vrsta studija", hint *Odaberi vrstu studija, a u idućem koraku smjer i godinu.* Big white cards with ›: Sveučilišni prijediplomski, Stručni prijediplomski, Sveučilišni diplomski, Razlikovne obveze (only categories FERIT currently lists). Tap → Korak 2 for that category.
 3. **Korak 2/3 – Smjer i godina:** header "Odaberi studij" + "Korak 2/3" with a back arrow in place of the logo (back to Korak 1; changed from the canvas, which had a "‹ Vrsta studija" link). Category as title, then that category's programs as accordion cards (one open; open = blue outline). An open card shows **Godina** boxes (1. / 2. / 3.) and **Smjer** boxes (e.g. IKT / ET) – equal width, as many per row as options, max 3. Old programs FERIT hides (`display:none`) are not listed. Button **"Dalje: odaberi grupe · IKT 1. godina"** (plain "Dalje: odaberi grupe", disabled, until chosen); saving closes Korak 1 and 2 together. The boxes map to a `{year}-{programId}` from the "ODABIR STUDIJA I GODINE" list. Opened from Postavke, the saved study is pre-selected and its card open. (In browse mode Korak 2 is the last step, see *Browsing another study*.) Pushed onboarding screens (Korak 1 and 2) show a back arrow in place of the logo, since they have no AppBar.
 4. **Korak 3/3 – Odaberi grupe:** header shows the chosen program (e.g. "IKT 1. godina") and "Korak 3/3". Helper text: *Označi grupe u kojima si. Samo će se ti termini prikazivati u "Moji termini".* Groups are listed in sections by type: **Predavanja** (PR…), **Auditorne vježbe** (AV…), **Laboratorijske vježbe** (LV…), **Konstrukcijske vježbe** (KV…). Each group is a toggle chip outlined in its type color (e.g. LV chips `#8F3208`). The list is built from group labels found in the schedule, not hardcoded: starting from this week, the app downloads the semester's weeks one at a time (back and forward until an exam week, `N. ispitni tj.`; max 24), with a big centered spinner "Tražim grupe…" / "Pregledavam sve tjedne semestra." (no count); when the scan ends, the helper text and type cards fade in and slide up one after another, top to bottom (staggered, 350 ms each, 90 ms apart), and "Prikaži raspored" is disabled until then. Saving keeps only groups the scan found; changing study clears the saved groups. Outside a teaching week only this week's groups are used. A type with a single group is pre-selected on a fresh choice (after the scan finishes). After the scan, "Prikaži raspored" works with no groups selected. If the whole semester has no group labels (e.g. Računarstvo – Vinkovci), Korak 3 shows only a centered 88 px `#E5ECFD` circle with a crossed people icon (`Icons.group_off_outlined`, `#1A45B8`) and "Za ovaj studijski program nije pronađena niti jedna grupa", and the button reads **"Nastavi bez grupe"** (`design/06 · Korak 3 bez grupa.png`). Bottom button: **"Prikaži raspored"**.

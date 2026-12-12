@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 abstract final class AppColors {
   static const navy = Color(0xFF0F2A5C);
   static const navyLight = Color(0xFF1B3F85);
-  static const logoNavy = Color(0xFF12294D);
+  static const logoNavy = Color(0xFF12294D); // app icon background
   static const primary = Color(0xFF1F4FD8);
   static const primarySoft = Color(0xFFE5ECFD);
   static const bg = Color(0xFFF4F6FA);

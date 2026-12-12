@@ -1,63 +1,26 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Notification icon: Android only uses the shape, so it's all white
-     (tinted navy in the notification).
-     Made from assets/icon/schedule-app-icon.svg (same shapes and colors). -->
+     with holes for the windows, door and the pin's dot.
+     Generated from assets/icon/kriva-zgrada-icon.svg (same shapes). -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="24dp"
     android:height="24dp"
-    android:viewportWidth="260"
-    android:viewportHeight="260">
-    <group android:translateX="-50"
-        android:translateY="-47">
+    android:viewportWidth="360"
+    android:viewportHeight="360">
+    <group android:translateX="-104"
+        android:translateY="-81">
+        <group
+            android:pivotX="176"
+            android:pivotY="400"
+            android:rotation="-12">
+            <path
+                android:pathData="M188,150 H324 A12,12 0 0 1 336,162 V388 A12,12 0 0 1 324,400 H188 A12,12 0 0 1 176,388 V162 A12,12 0 0 1 188,150 Z M204,178 H224 A4,4 0 0 1 228,182 V204 A4,4 0 0 1 224,208 H204 A4,4 0 0 1 200,204 V182 A4,4 0 0 1 204,178 Z M248,178 H268 A4,4 0 0 1 272,182 V204 A4,4 0 0 1 268,208 H248 A4,4 0 0 1 244,204 V182 A4,4 0 0 1 248,178 Z M292,178 H312 A4,4 0 0 1 316,182 V204 A4,4 0 0 1 312,208 H292 A4,4 0 0 1 288,204 V182 A4,4 0 0 1 292,178 Z M204,222 H224 A4,4 0 0 1 228,226 V248 A4,4 0 0 1 224,252 H204 A4,4 0 0 1 200,248 V226 A4,4 0 0 1 204,222 Z M248,222 H268 A4,4 0 0 1 272,226 V248 A4,4 0 0 1 268,252 H248 A4,4 0 0 1 244,248 V226 A4,4 0 0 1 248,222 Z M292,222 H312 A4,4 0 0 1 316,226 V248 A4,4 0 0 1 312,252 H292 A4,4 0 0 1 288,248 V226 A4,4 0 0 1 292,222 Z M204,266 H224 A4,4 0 0 1 228,270 V292 A4,4 0 0 1 224,296 H204 A4,4 0 0 1 200,292 V270 A4,4 0 0 1 204,266 Z M248,266 H268 A4,4 0 0 1 272,270 V292 A4,4 0 0 1 268,296 H248 A4,4 0 0 1 244,292 V270 A4,4 0 0 1 248,266 Z M292,266 H312 A4,4 0 0 1 316,270 V292 A4,4 0 0 1 312,296 H292 A4,4 0 0 1 288,292 V270 A4,4 0 0 1 292,266 Z M204,310 H224 A4,4 0 0 1 228,314 V336 A4,4 0 0 1 224,340 H204 A4,4 0 0 1 200,336 V314 A4,4 0 0 1 204,310 Z M292,310 H312 A4,4 0 0 1 316,314 V336 A4,4 0 0 1 312,340 H292 A4,4 0 0 1 288,336 V314 A4,4 0 0 1 292,310 Z M242,342 H270 A6,6 0 0 1 276,348 V394 A6,6 0 0 1 270,400 H242 A6,6 0 0 1 236,394 V348 A6,6 0 0 1 242,342 Z"
+                android:fillColor="#FFFFFFFF"
+                android:fillType="evenOdd" />
+        </group>
         <path
-            android:pathData="M94,90 H266 A24,24 0 0 1 290,114 V266 A24,24 0 0 1 266,290 H94 A24,24 0 0 1 70,266 V114 A24,24 0 0 1 94,90 Z"
-            android:strokeColor="#FFFFFFFF"
-            android:strokeWidth="10" />
-        <path
-            android:pathData="M70,145 H290"
-            android:strokeColor="#FFFFFFFF"
-            android:strokeWidth="10" />
-        <path
-            android:pathData="M125,65 V110"
-            android:strokeColor="#FFFFFFFF"
-            android:strokeWidth="12"
-            android:strokeLineCap="round" />
-        <path
-            android:pathData="M235,65 V110"
-            android:strokeColor="#FFFFFFFF"
-            android:strokeWidth="12"
-            android:strokeLineCap="round" />
-        <path
-            android:pathData="M120,185 H180 V225 H240 V265"
-            android:strokeColor="#FFFFFFFF"
-            android:strokeWidth="6"
-            android:strokeLineJoin="round" />
-        <path
-            android:pathData="M171,185 a9,9 0 1,0 18,0 a9,9 0 1,0 -18,0 Z"
-            android:fillColor="#FFFFFFFF" />
-        <path
-            android:pathData="M231,185 a9,9 0 1,0 18,0 a9,9 0 1,0 -18,0 Z"
-            android:fillColor="#FFFFFFFF" />
-        <path
-            android:pathData="M111,225 a9,9 0 1,0 18,0 a9,9 0 1,0 -18,0 Z"
-            android:fillColor="#FFFFFFFF" />
-        <path
-            android:pathData="M111,265 a9,9 0 1,0 18,0 a9,9 0 1,0 -18,0 Z"
-            android:fillColor="#FFFFFFFF" />
-        <path
-            android:pathData="M171,265 a9,9 0 1,0 18,0 a9,9 0 1,0 -18,0 Z"
-            android:fillColor="#FFFFFFFF" />
-        <path
-            android:pathData="M109,185 a11,11 0 1,0 22,0 a11,11 0 1,0 -22,0 Z"
-            android:fillColor="#FFFFFFFF" />
-        <path
-            android:pathData="M169,225 a11,11 0 1,0 22,0 a11,11 0 1,0 -22,0 Z"
-            android:fillColor="#FFFFFFFF" />
-        <path
-            android:pathData="M229,225 a11,11 0 1,0 22,0 a11,11 0 1,0 -22,0 Z"
-            android:fillColor="#FFFFFFFF" />
-        <path
-            android:pathData="M226,265 a14,14 0 1,0 28,0 a14,14 0 1,0 -28,0 Z"
-            android:fillColor="#FFFFFFFF" />
+            android:pathData="M392,198 c-29,0 -52,23 -52,52 c0,40 52,130 52,130 s52,-90 52,-130 c0,-29 -23,-52 -52,-52 Z M372,250 a20,20 0 1,0 40,0 a20,20 0 1,0 -40,0 Z"
+            android:fillColor="#FFFFFFFF"
+            android:fillType="evenOdd" />
     </group>
 </vector>
